@@ -1,0 +1,764 @@
+import {
+  useMemo,
+  useState,
+  useEffect,
+  useRef,
+  lazy,
+  Suspense,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  LayoutDashboard,
+  Sparkles,
+  ListRestart,
+  BookOpen,
+  NotebookPen,
+  Bookmark,
+  PencilLine,
+  LibraryBig,
+  PanelLeft,
+  Search,
+  Flame,
+  ChevronDown,
+  ChevronRight,
+  ArrowRight,
+  ArrowLeft,
+  ChartNoAxesColumn,
+  ChartPie,
+  ChartLine,
+  Table2,
+  Layers3,
+  Workflow,
+  Map,
+  GraduationCap,
+  BookOpenText,
+  LayoutGrid,
+  List,
+  X,
+  Check,
+  Trophy,
+  CircleCheck,
+  Menu,
+  FilePenLine,
+  Target,
+  SlidersHorizontal,
+} from 'lucide-react'
+import { bookLength, chapters, lessons, taskCount, twoDigits, type CourseLesson } from './course'
+import { useProgress, streak, type Store } from './progress'
+import Study from './Study'
+import { GradingPage } from './ai/Grading'
+import { GradingContext, useGrading } from './ai/useGrading'
+import ReviewList from './ReviewList'
+import { findReviews } from './attempts'
+import { readBooks } from './books'
+import '@fontsource/be-vietnam-pro/400.css'
+import '@fontsource/be-vietnam-pro/500.css'
+import '@fontsource/be-vietnam-pro/600.css'
+import '@fontsource/be-vietnam-pro/700.css'
+import '@fontsource/be-vietnam-pro/800.css'
+import './styles.css'
+
+const Original = lazy(() => import('./Original'))
+const Reader = lazy(() => import('./Reader'))
+const links = [
+  ['tong-quan', 'Tổng quan', LayoutDashboard],
+  ['luyen-tap', 'Luyện tập', PencilLine],
+  ['cham-ai', 'Chấm AI', Sparkles],
+  ['on-lai', 'Câu cần ôn', ListRestart],
+  ['da-luu', 'Đã lưu', Bookmark],
+  ['ghi-chu', 'Ghi chú', NotebookPen],
+] as const
+const kinds = [ChartLine, ChartNoAxesColumn, ChartPie, Table2, Layers3, Workflow, Map]
+const theme = [
+  ['#007c70', '#d6f6ed'],
+  ['#2368bc', '#dfedff'],
+  ['#b25e08', '#ffedcf'],
+  ['#7f49c1', '#eee5ff'],
+  ['#218664', '#dcf6e4'],
+  ['#038797', '#d8f5f7'],
+  ['#4b61b7', '#e3eaff'],
+  ['#c55042', '#ffe5df'],
+  ['#98721a', '#fff2c8'],
+]
+const filters = ['Tất cả chương', 'Chưa học', 'Đang học', 'Đã hoàn thành', 'Theo sách', 'Bổ trợ']
+const fraction = (part: number, total: number) => Math.round((100 * part) / total)
+const styleFor = (index: number) =>
+  ({
+    '--accent': theme[index % 9][0],
+    '--pale': theme[index % 9][1],
+    '--x': 50 * (index % 3) + '%',
+    '--y': 50 * Math.floor((index % 9) / 3) + '%',
+  }) as CSSProperties
+const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+const pathFor = (index: number) => '#chuong/' + (index + 1)
+
+function Sidebar({
+  reviewCount,
+  route,
+  current,
+  store,
+  close,
+}: {
+  route: string
+  reviewCount: number
+  current: number
+  store: Store
+  close: () => void
+}) {
+  const { progress } = store
+  const count = progress.done.length
+  const percent = fraction(count, lessons.length)
+  return (
+    <aside className="sidebar">
+      <a className="brand" href="#tong-quan" onClick={close}>
+        <img src="/logo.svg" alt="" />
+        <span>
+          IELTS <strong>Studio</strong>
+        </span>
+      </a>
+      <nav
+        onClick={(e) => {
+          if ((e.target as Element).closest('a')) close()
+        }}
+      >
+        <div className="side-links">
+          {links.map(([slug, title, Icon]) => (
+            <a href={'#' + slug} key={slug} className={route === slug ? 'active' : ''}>
+              <Icon />
+              {title}
+              {slug === 'on-lai' && reviewCount > 0 && (
+                <small className="review-badge">{reviewCount}</small>
+              )}
+              {slug === 'da-luu' && progress.saved.length > 0 && <small>{progress.saved.length}</small>}
+            </a>
+          ))}
+        </div>
+        <div className="side-links formats">
+          <h4>DẠNG BÀI TASK 1</h4>
+          {kinds.map((Icon, i) => (
+            <a
+              href={pathFor(i + 1 + bookLength)}
+              key={i}
+              className={current === i + 1 + bookLength ? 'active' : ''}
+            >
+              <Icon color={theme[i + 1][0]} />
+              {chapters[i + 1 + bookLength].title}
+            </a>
+          ))}
+        </div>
+        <div className="side-links resources">
+          <a href="#sach" className={route === 'sach' ? 'active' : ''}>
+            <LibraryBig /> Sách gốc
+          </a>
+        </div>
+      </nav>
+      <a href="#tien-do" className="progress-box">
+        <div className="between-row">
+          <span>
+            <Trophy size={18} /> Tiến độ học
+          </span>
+          <b>{percent}%</b>
+        </div>
+        <progress value={percent} max="100" />
+        <small>
+          {count}/{lessons.length} bài học đã hoàn thành
+        </small>
+      </a>
+    </aside>
+  )
+}
+
+function Hero({ store }: { store: Store }) {
+  const { progress } = store
+  const last =
+    lessons.find((l) => l.id === progress.last && !progress.done.includes(l.id)) ??
+    lessons.find((l) => !progress.done.includes(l.id))
+  return (
+    <section className="hero">
+      <div className="hero-copy">
+        <div className="eyebrow">
+          <GraduationCap size={23} /> IELTS ACADEMIC
+        </div>
+        <h1>
+          Writing <span>Task 1</span>
+        </h1>
+        <div className="stats">
+          <span>
+            <Layers3 />
+            {chapters.length} chương
+          </span>
+          <span>
+            <BookOpen />
+            {lessons.length} bài học
+          </span>
+          <span>
+            <PencilLine />
+            {taskCount} bài tập
+          </span>
+        </div>
+        <a className="start" href={'#hoc/' + (last?.id ?? lessons[0].id)}>
+          {!last ? 'Ôn tập lại' : progress.last ? 'Tiếp tục học' : 'Bắt đầu học'}{' '}
+          <ArrowRight size={19} />
+        </a>
+      </div>
+      <div className="rings" aria-hidden="true" />
+      <img className="hero-art" src="/course.webp" alt="Sách mở, bút máy và các biểu đồ IELTS" />
+    </section>
+  )
+}
+
+function Save({ index, store }: { index: number; store: Store }) {
+  const {
+    progress: { saved },
+    update,
+  } = store
+  const active = saved.includes(index)
+  return (
+    <button
+      className={'save icon' + (active ? ' saved' : '')}
+      aria-pressed={active}
+      title={active ? 'Bỏ lưu chương' : 'Lưu chương'}
+      onClick={() => update({ saved: active ? saved.filter((n) => n !== index) : [...saved, index] })}
+    >
+      <Bookmark fill={active ? 'currentColor' : 'none'} />
+    </button>
+  )
+}
+
+function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: boolean }) {
+  const [filter, setFilter] = useState(0)
+  const { progress, update } = store
+  const shown = chapters
+    .map((chapter, i) => {
+      const members = lessons.filter((l) => l.chapterIndex === i)
+      const pc = fraction(members.filter((l) => progress.done.includes(l.id)).length, members.length)
+      const started = members.some(
+        (l) => l.id === progress.last || l.tasks.some((_, n) => progress.answers[l.id + '-' + n]),
+      )
+      const status = pc === 100 ? 3 : pc || started ? 2 : 1
+      return { chapter, i, pc, status, count: members.reduce((total, l) => total + l.tasks.length, 0) }
+    })
+    .filter(({ i, status }) =>
+      bookmarks
+        ? progress.saved.includes(i)
+        : filter === 4
+          ? i < bookLength
+          : filter === 5
+            ? i >= bookLength
+            : filter === 0 || status === filter,
+    )
+  return (
+    <>
+      {!bookmarks && <Hero store={store} />}
+      <div className="section-title">
+        <h2>{bookmarks ? 'Chương đã lưu' : 'Lộ trình học'}</h2>
+        <div className="toolbar">
+          {!bookmarks && (
+            <div className="filter">
+              <SlidersHorizontal size={17} />
+              <span>{filters[filter]}</span>
+              <ChevronDown size={15} />
+              <select
+                aria-label="Lọc chương theo tiến độ"
+                value={filter}
+                onChange={(e) => setFilter(Number(e.target.value))}
+              >
+                {filters.map((f, i) => (
+                  <option key={f} value={i}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <div className="toggle">
+            {[LayoutGrid, List].map((Icon, i) => (
+              <button
+                key={i}
+                className={'icon ' + (Number(progress.list) === i ? 'picked' : '')}
+                title={i ? 'Dạng danh sách' : 'Dạng lưới'}
+                aria-pressed={Number(progress.list) === i}
+                onClick={() => update({ list: !!i })}
+              >
+                <Icon />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      {!shown.length && (
+        <Empty
+          icon={<Bookmark />}
+          title={bookmarks ? 'Bạn chưa lưu chương nào' : 'Chưa có chương phù hợp'}
+        >
+          {bookmarks ? (
+            <a className="text" href="#tong-quan">
+              Chọn biểu tượng đánh dấu trên một chương để lưu <ArrowRight />
+            </a>
+          ) : (
+            <button className="text" onClick={() => setFilter(0)}>
+              Xem tất cả chương
+            </button>
+          )}
+        </Empty>
+      )}
+      <div className={'cards' + (progress.list ? ' list' : '')}>
+        {shown.map(({ chapter, i, pc, count }) => (
+          <div className="course-card" key={i} style={styleFor(i)}>
+            <a href={pathFor(i)}>
+              <div className="card-image">
+                <div className="art" />
+                <span className="tag">
+                  {i < bookLength ? 'Chương' : 'Bổ trợ'} {twoDigits((i % bookLength) + 1)}
+                </span>
+              </div>
+              <div className="card-text">
+                <h3>{chapter.title}</h3>
+                <p>{chapter.subtitle}</p>
+                <div className="stats">
+                  <span>
+                    <BookOpenText />
+                    {chapter.lessons.length} bài học
+                  </span>
+                  <span>
+                    <FilePenLine />
+                    {count} bài tập
+                  </span>
+                </div>
+                <div className="card-pc">
+                  <progress max="100" value={pc} />
+                  {pc}%
+                </div>
+              </div>
+            </a>
+            <Save index={i} store={store} />
+          </div>
+        ))}
+      </div>
+      <p className="credit">
+        <a href="#sach">IELTS từ A đến Z · Writing Task 1</a> · 9 chương theo sách và 9 chương bổ trợ do
+        IELTS Studio biên soạn.
+      </p>
+    </>
+  )
+}
+
+function Empty({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
+  return (
+    <div className="panel empty">
+      {icon}
+      <h3>{title}</h3>
+      {children}
+    </div>
+  )
+}
+
+function LessonList({ members, store, mode }: { members: CourseLesson[]; store: Store; mode: string }) {
+  const { progress } = store
+  return (
+    <div className="lesson-list panel">
+      {members.map((l) => {
+        const done = progress.done.includes(l.id)
+        const answered = l.tasks.filter((_, i) => progress.answers[l.id + '-' + i]?.submitted).length
+        return (
+          <a
+            key={l.id}
+            href={
+              (mode === 'luyen-tap' ? '#tap/' : '#hoc/') + l.id + (mode === 'ghi-chu' ? '/ghi-chu' : '')
+            }
+          >
+            <div className={'number' + (done ? ' done' : '')}>
+              {done ? <Check /> : twoDigits(l.index + 1)}
+            </div>
+            <div>
+              <small>
+                {l.pages ? 'Tr. ' + l.pages[0] : 'Bổ trợ'} · {l.chapter.title} · {answered}/
+                {l.tasks.length} bài tập đã nộp
+              </small>
+              <h3>{l.title}</h3>
+              {mode === 'ghi-chu' && <p>{progress.notes[l.id]}</p>}
+            </div>
+            <ChevronRight />
+          </a>
+        )
+      })}
+    </div>
+  )
+}
+
+function Library({
+  route,
+  chapterIndex,
+  store,
+}: {
+  route: string
+  chapterIndex: number
+  store: Store
+}) {
+  const [selected, setSelected] = useState(-1)
+  const { progress } = store
+  const [books, setBooks] = useState<string[]>([])
+  const chapter = chapters[chapterIndex]
+  useEffect(() => {
+    if (chapter)
+      readBooks()
+        .then((items) =>
+          setBooks(items.filter((book) => book.chapter === chapterIndex).map((book) => book.name)),
+        )
+        .catch(() => setBooks([]))
+  }, [chapterIndex])
+  const members = lessons.filter((l) => {
+    if (chapter) return l.chapterIndex === chapterIndex
+    if (route === 'ghi-chu') return !!progress.notes[l.id]?.trim()
+    return selected === -1 || l.chapterIndex === selected
+  })
+  const items = members.filter((l) => !progress.done.includes(l.id))
+  const submitted = Object.values(progress.answers).filter((v) => v.submitted).length
+  return (
+    <>
+      <a className="text" href="#tong-quan">
+        <ArrowLeft /> Tổng quan
+      </a>
+      {chapter ? (
+        <div style={styleFor(chapterIndex)} className="chapter-heading">
+          <div>
+            <strong>
+              {chapterIndex < bookLength ? 'Chương' : 'Bổ trợ'}{' '}
+              {twoDigits((chapterIndex % bookLength) + 1)}
+            </strong>
+            <h1>{chapter.title}</h1>
+            <p>{chapter.subtitle}</p>
+            <a className="primary" href={'#hoc/' + (items[0] || members[0]).id}>
+              {items.length === 0
+                ? 'Ôn lại chương'
+                : items.length === members.length
+                  ? 'Bắt đầu chương'
+                  : 'Tiếp tục học'}
+              <ArrowRight />
+            </a>
+          </div>
+          <div className="art" />
+          <Save index={chapterIndex} store={store} />
+        </div>
+      ) : (
+        <h1 className="page-name">
+          {route === 'ghi-chu'
+            ? 'Ghi chú của tôi'
+            : route === 'tien-do'
+              ? 'Tiến độ của tôi'
+              : 'Luyện tập'}
+        </h1>
+      )}
+      {books.map((name) => (
+        <a key={name} className="book panel" href={'#tu-sach/' + encodeURIComponent(name)}>
+          <BookOpen /> {name}
+          <small>Đọc sách gốc</small>
+          <ChevronRight />
+        </a>
+      ))}
+      {route === 'tien-do' && (
+        <div className="metrics">
+          <div>
+            <Trophy />
+            <b>
+              {progress.done.length}/{lessons.length}
+            </b>{' '}
+            bài đã học
+          </div>
+          <div>
+            <Target />
+            <b>
+              {submitted}/{taskCount}
+            </b>{' '}
+            bài tập đã nộp
+          </div>
+          <div>
+            <Flame />
+            <b>{streak(progress.dates)}</b> ngày liên tiếp
+          </div>
+        </div>
+      )}
+      <div className="section-title">
+        <h2>{chapter ? 'Bài học trong chương' : members.length + ' bài học'}</h2>
+        {!chapter && route !== 'ghi-chu' && (
+          <div className="filter">
+            <SlidersHorizontal size={16} />
+            {chapters[selected]?.title ?? 'Tất cả chương'}
+            <ChevronDown size={16} />
+            <select
+              value={selected}
+              aria-label="Chọn chương"
+              onChange={(e) => setSelected(Number(e.target.value))}
+            >
+              <option value={-1}>Tất cả chương</option>
+              {chapters.map((c, i) => (
+                <option key={i} value={i}>
+                  {i >= bookLength ? 'Bổ trợ · ' : ''}
+                  {c.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+      {members.length ? (
+        <LessonList members={members} mode={route} store={store} />
+      ) : (
+        <Empty icon={<NotebookPen />} title="Chưa có ghi chú">
+          <a className="text" href="#tong-quan">
+            Mở bài học để ghi chú <ArrowRight />
+          </a>
+        </Empty>
+      )}
+    </>
+  )
+}
+
+function Modal({ close, children }: { close: () => void; children: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    dialog.current?.showModal()
+  }, [])
+  return (
+    <dialog
+      ref={dialog}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === dialog.current) close()
+      }}
+    >
+      <div className="modal">
+        <button onClick={close} className="icon dismiss" title="Đóng">
+          <X />
+        </button>
+        {children}
+      </div>
+    </dialog>
+  )
+}
+
+function SearchBox({ close }: { close: () => void }) {
+  const [query, setQuery] = useState('')
+  const results = lessons.filter((l) =>
+    normalize(
+      [
+        l.chapter.title,
+        l.chapter.subtitle,
+        l.pages?.map((p) => 'trang ' + p).join(' '),
+        l.title,
+        ...l.steps,
+        l.example,
+        l.tip,
+        ...l.tasks.map((t) => t.prompt),
+      ].join(' '),
+    ).includes(normalize(query.trim())),
+  )
+  return (
+    <Modal close={close}>
+      <label className="search-input">
+        <Search />
+        <input
+          placeholder="Tìm bài học, dạng bài…"
+          autoFocus
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && results.length) {
+              location.hash = 'hoc/' + results[0].id
+              close()
+            }
+          }}
+        />
+      </label>
+      <div className="results">
+        {results.length === 0 && <p>Chưa tìm thấy bài học phù hợp.</p>}
+        {results.map((l) => (
+          <a key={l.id} onClick={close} href={'#hoc/' + l.id}>
+            <small>{l.chapter.title}</small>
+            {l.title}
+          </a>
+        ))}
+      </div>
+    </Modal>
+  )
+}
+
+function App() {
+  const store = useProgress()
+  const grading = useGrading(store)
+  const { progress, update } = store
+  const [path, setPath] = useState(location.hash)
+  const reviews = useMemo(() => findReviews(progress.answers), [progress.answers])
+  const [route = 'tong-quan', id, option] = path.slice(1).split('/').filter(Boolean)
+  const [modal, setModal] = useState('')
+  const [compact, setCompact] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const lesson = ['hoc', 'tap'].includes(route) ? lessons.find((l) => l.id === id) : undefined
+  const chapterIndex = route === 'chuong' ? Number(id) - 1 : (lesson?.chapterIndex ?? -1)
+  const title =
+    links.find(([key]) => route === key)?.[1] ||
+    (route === 'sach'
+      ? 'Sách gốc'
+      : route === 'tu-sach'
+        ? 'Tủ sách PDF'
+        : route === 'tien-do'
+          ? 'Tiến độ học'
+          : chapters[chapterIndex]?.title) ||
+    'Tổng quan'
+  const initials = progress.name
+    .split(/\s+/)
+    .slice(-2)
+    .map((s) => s[0])
+    .join('')
+    .toUpperCase()
+  const days = streak(progress.dates)
+  useEffect(() => {
+    const onRoute = () => {
+      setPath(location.hash)
+      setDrawer(false)
+      setModal('')
+      window.scrollTo(0, 0)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setModal('search')
+      }
+      if (e.key === 'Escape') setDrawer(false)
+    }
+    window.addEventListener('hashchange', onRoute)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('hashchange', onRoute)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [])
+  useEffect(() => {
+    document.title = (lesson?.title || title) + ' · Writing Task 1 | IELTS Studio'
+    if (lesson) update({ last: lesson.id })
+  }, [path])
+  const close = () => setModal('')
+  return (
+    <div className={'layout' + (compact ? ' compact' : '') + (drawer ? ' drawer-open' : '')}>
+      {drawer && <button className="scrim" aria-label="Đóng menu" onClick={() => setDrawer(false)} />}
+      <Sidebar
+        reviewCount={reviews.length}
+        route={route}
+        current={chapterIndex}
+        store={store}
+        close={() => setDrawer(false)}
+      />
+      <div className="workspace">
+        <header>
+          <div className="header-left">
+            <button
+              className="icon desktop"
+              title="Thu gọn hoặc mở rộng menu"
+              onClick={() => setCompact(!compact)}
+            >
+              <PanelLeft />
+            </button>
+            <button className="icon mobile" title="Mở menu" onClick={() => setDrawer(true)}>
+              <Menu />
+            </button>
+            <span className="divider" />
+            <strong>{title}</strong>
+          </div>
+          <div className="header-right">
+            <button className="search" onClick={() => setModal('search')} aria-label="Tìm kiếm">
+              <Search />
+              <span>Tìm bài học, dạng bài...</span>
+              <kbd>⌘ K</kbd>
+            </button>
+            <a className="streak" href="#tien-do" title="Chuỗi ngày nộp bài liên tiếp">
+              <Flame fill="#ffae32" color="#f4921d" />
+              {days} ngày
+            </a>
+            <span className="divider" />
+            <button className="profile" title="Hồ sơ học tập" onClick={() => setModal('profile')}>
+              <span>{initials}</span>
+              <ChevronDown size={16} />
+            </button>
+          </div>
+        </header>
+        <GradingContext.Provider value={grading}>
+          <main>
+            {store.failed && (
+              <p role="alert">
+                Bộ nhớ trình duyệt đã đầy hoặc bị khóa. Tiến độ mới chỉ có trong phiên này.
+              </p>
+            )}
+            {lesson ? (
+              <Study
+                key={path}
+                lesson={lesson}
+                store={store}
+                practice={route === 'tap'}
+                openNote={option === 'ghi-chu'}
+              />
+            ) : route === 'cham-ai' ? (
+              <GradingPage from={id} />
+            ) : route === 'on-lai' ? (
+              <ReviewList items={reviews} store={store} />
+            ) : route === 'sach' ? (
+              <Suspense fallback={<p>Đang mở sách…</p>}>
+                <Original page={Number(id)} />
+              </Suspense>
+            ) : route === 'tu-sach' ? (
+              <Suspense fallback={<p>Đang mở tủ sách…</p>}>
+                <Reader key={path} section={id} />
+              </Suspense>
+            ) : ['ghi-chu', 'luyen-tap', 'tien-do'].includes(route) || chapters[chapterIndex] ? (
+              <Library key={path} route={route} chapterIndex={chapterIndex} store={store} />
+            ) : (
+              <Overview key={path} store={store} bookmarks={route === 'da-luu'} />
+            )}
+          </main>
+        </GradingContext.Provider>
+      </div>
+      {modal === 'search' && <SearchBox close={close} />}
+      {modal === 'profile' && (
+        <Modal close={close}>
+          <h2>Hồ sơ học tập</h2>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              const name = String(new FormData(e.currentTarget).get('name')).trim()
+              if (name) {
+                update({ name })
+                close()
+              }
+            }}
+          >
+            <label>
+              Tên hiển thị
+              <input
+                name="name"
+                defaultValue={progress.name}
+                maxLength={40}
+                required
+                pattern=".*\S.*"
+              />
+            </label>
+            <small>Tiến độ, ghi chú và bài làm được lưu trong trình duyệt này.</small>
+            <div className="between-row">
+              <a className="text" onClick={close} href="#tien-do">
+                <CircleCheck /> Xem tiến độ
+              </a>
+              <button className="primary">Lưu</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </div>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(<App />)
