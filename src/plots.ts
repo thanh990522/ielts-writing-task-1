@@ -93,7 +93,7 @@ export const plots: Record<string, Panel[]> = {
   ],
   mobile: [
     table(
-      '6 · Mobile phone features (%)',
+      '6 · Percentages of mobile phone owners using various mobile phone features',
       ['Feature', '2006', '2008', '2010'],
       ['Make calls', 100, 100, 99],
       ['Take photos', 66, 71, 76],
@@ -106,7 +106,7 @@ export const plots: Record<string, Panel[]> = {
   ],
   leisure: [
     bar(
-      'Leisure time per week · 1998–99 (hours)',
+      'Leisure time in a typical week by sex and employment status, 1998–99 (hours)',
       ['Full time', 'Part time', 'Unemployed', 'Retired', 'Housewives'],
       { Males: [48, 0, 85, 85, 0], Females: [37, 42, 75, 75, 51] },
     ),
@@ -146,7 +146,7 @@ export const plots: Record<string, Panel[]> = {
     ),
   ],
   paper: [diagram('Waste paper recycling', 'paper')],
-  map: [diagram('Chorleywood · 1868–1994', 'map')],
+  map: [diagram('Village of Chorleywood showing development between 1868 and 1994', 'map')],
   weather: [diagram('Australian Bureau of Meteorology', 'weather')],
   online: [
     pie(
@@ -163,7 +163,7 @@ export const plots: Record<string, Panel[]> = {
     }),
   ],
   cars: [
-    line('Car ownership · Great Britain (%)', years(1971, 2007, 4), {
+    line('Households with regular use of a car, Great Britain (%)', years(1971, 2007, 4), {
       'One car': [44, 45, 45, 44, 45, 45, 44, 44, 43, 43],
       'No car': [48, 44, 41, 39, 36, 33, 30, 28, 26, 25],
       'Two cars': [7, 10, 13, 15, 17, 19, 21, 22, 24, 26],
@@ -482,7 +482,7 @@ export const plots: Record<string, Panel[]> = {
     }),
   ],
   news: [
-    pie('Access to news', ['TV', 'Online', 'Print', 'Radio', 'Unspecified'], {
+    pie('Access to news', ['TV', 'Online', 'Print', 'Radio', 'Not specified'], {
       UK: [41, 35, 15, 7, 2],
       Brazil: [38, 53, 6, 2, 1],
     }),

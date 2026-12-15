@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import {
   Bar,
   Cell,
@@ -14,7 +14,6 @@ import {
 } from 'recharts'
 import {
   ArrowDown,
-  BookOpen,
   ChartSpline,
   TableProperties,
   Recycle,
@@ -29,9 +28,6 @@ import {
   CloudSun,
 } from 'lucide-react'
 import { plots, type Graph, type Panel } from './plots'
-import { lazy, Suspense } from 'react'
-import type { CourseLesson } from './course'
-const Pages = lazy(() => import('./Original').then((module) => ({ default: module.BookPages })))
 const colors = ['#008e80', '#efa921', '#5177cd', '#d86469', '#9264bf', '#55b6cf', '#d48a54', '#6c9e41']
 function Diagram({ name }: { name: string }) {
   if (name === 'map')
@@ -359,132 +355,12 @@ function Picture({ data }: { data: Panel }) {
     </figure>
   )
 }
-// Printed page for each exercise when a lesson spans several figures or worksheets.
-const pageFor: Record<string, number[]> = {
-  '1-1': [13, 14, 14, 14, 15, 15],
-  '1-3': [21, 22, 22, 23, 23],
-  '1-4': [26, 26, 26, 26, 26, 26, 27],
-  '2-1': [27, 28],
-  '2-3': [31],
-  '2-5': [33, 33, 34, 34, 35, 35],
-  '3-1': [39, 39, 39, 39, 39, 40, 40],
-  '3-2': [40, 41, 42],
-  '3-3': [45, 47, 47],
-  '3-4': [49, 49, 50],
-  '3-5': [52],
-  '3-6': [53, 54, 54, 55],
-  '3-7': [56, 56, 57, 57, 58, 58, 59],
-  '4-1': [64],
-  '4-2': [65],
-  '4-3': [66],
-  '4-5': [67],
-  '4-6': [68, 68, 68, 69],
-  '4-7': [69, 69, 70],
-  '4-8': [70, 71],
-  '5-1': [76],
-  '5-2': [76, 77],
-  '5-3': [79],
-  '6-2': [82, 83],
-  '6-3': [83, 84],
-  '7-1': [87],
-  '7-2': [88, 89],
-  '7-3': [88],
-  '7-4': [89, 89, 89, 90],
-  '8-1': [91],
-  '8-2': [91, 91, 91, 92],
-  '8-3': [92, 92, 92, 93],
-  '8-4': [94, 94, 94, 94, 95, 95, 96],
-  '9-1': [99, 99, 99, 99, 99, 99, 100],
-  '9-2': [101],
-  '9-3': [102, 103],
-  '9-4': [103, 104],
-}
-export default function Illustration({
-  lesson,
-  plot,
-  question,
-}: {
-  lesson: CourseLesson
-  plot?: string
-  question?: number
-}) {
-  const lookup = pageFor[lesson.id]
-  const [selection, select] = useState(plot || lesson.plots?.[0] || '')
-  const [page, setPage] = useState(
-    question != null && lookup ? lookup[Math.min(lookup.length - 1, question)] : lesson.pages![0],
-  )
-  const figures = lesson.plots || []
+export default memo(function BookFigure({ name }: { name: string }) {
   return (
-    <div className="illustration">
-      <div className="illustration-bar">
-        {figures.length > 0 && (
-          <label className="plot-select">
-            <ChartSpline size={17} />
-            <select
-              aria-label="Chọn hình minh họa"
-              value={selection}
-              onChange={(e) => select(e.target.value)}
-            >
-              <option value="" disabled>
-                Hình minh họa
-              </option>
-              {figures.map((name, i) => (
-                <option key={name} value={name}>
-                  {'Hình ' +
-                    (i + 1) +
-                    ' / ' +
-                    figures.length +
-                    ' · ' +
-                    plots[name][0].title.replace(/^\d · /, '')}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {figures.length > 0 ? (
-          <button className="text" onClick={() => select(selection ? '' : plot || figures[0])}>
-            {selection ? (
-              <>
-                <BookOpen /> Sách gốc
-              </>
-            ) : (
-              <>
-                <ChartSpline /> Xem hình
-              </>
-            )}
-          </button>
-        ) : (
-          <b>Trang sách gốc</b>
-        )}
-      </div>
-      {selection ? (
-        <>
-          {plots[selection].map((p) => (
-            <Picture key={p.title} data={p} />
-          ))}
-          {selection === 'online' && (
-            <small>Hình ghi 2005 và 2010. Đề bài in mốc 2007 và 2009. Xem trang 30 để đối chiếu.</small>
-          )}
-          {figures.length > 1 && (
-            <nav className="plot-buttons">
-              {figures.map((name, i) => (
-                <button
-                  title={plots[name][0].title}
-                  className={selection === name ? 'current' : ''}
-                  key={name}
-                  onClick={() => select(name)}
-                >
-                  {i + 1}
-                </button>
-              ))}
-            </nav>
-          )}
-        </>
-      ) : (
-        <Suspense fallback={<p>Đang mở sách…</p>}>
-          <Pages list={lesson.pages} page={page} onChange={setPage} />
-        </Suspense>
-      )}
+    <div className="illustration lesson-figure">
+      {plots[name].map((p, i) => (
+        <Picture key={i} data={p} />
+      ))}
     </div>
   )
-}
+})

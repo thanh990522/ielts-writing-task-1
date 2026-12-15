@@ -1,349 +1,63 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Check,
-  ChevronRight,
-  CircleCheck,
-  CircleAlert,
-  History,
-  ListRestart,
-  Undo2,
-  Clock,
   NotebookPen,
   PencilLine,
-  RotateCcw,
-  Send,
-  Lightbulb,
+  CircleCheck,
   ListChecks,
   X,
+  ScrollText,
+  Check,
+  ChevronDown,
+  CircleAlert,
+  ChevronRight,
 } from 'lucide-react'
-import { bookLength, chapters, lessons, twoDigits, type CourseLesson, type Exercise } from './course'
-import { useAssessor } from './ai/useGrading'
-import { GradePanel } from './ai/Grading'
-import { countWords } from './ai/source'
+import { lessons, twoDigits, type CourseLesson } from './course'
 import { recordDay, type Store } from './progress'
-import { review, words, differences, blankValues, inspectBlanks } from './review'
-import { recordResponse, reviewReason } from './attempts'
-import { BlankSentence } from './BlankSentence'
-const Illustration = lazy(() => import('./Plot'))
+import { reviewReason } from './attempts'
+import { blocksFor, questionFigure } from './book/program'
+import { bookUnit, units } from './book/blocks'
+import { Parts } from './book/Parts'
+import { Practice } from './Practice'
 const ChartPanel = lazy(() => import('./Charts'))
+const BookPages = lazy(() => import('./Original').then((m) => ({ default: m.BookPages })))
 
-function CompareText({ value, matches }: { value: string; matches: Set<number> }) {
-  let index = 0
-  return (
-    <p lang="en">
-      {value.split(/(\s+)/).map((token, i) => {
-        if (!words(token).length || matches.has(index++)) return token
-        return <mark key={i}>{token}</mark>
-      })}
-    </p>
-  )
+function moveTo(id: string) {
+  const el = document.getElementById(id)
+  el?.focus({ preventScroll: true })
+  el?.scrollIntoView({ block: 'start' })
 }
 
-function Feedback({ task, value, excerpt }: { task: Exercise; value: string; excerpt?: boolean }) {
-  const { issues, missing, same } = review(task, value, excerpt)
-  const { inputMatches, answerMatches } = differences(value, task.answer)
-  const slots = inspectBlanks(task, value)
-  const [compare, setCompare] = useState(!task.report && !task.paragraph && !slots.length)
-  const concerns = !!(issues.length || missing.length)
-  return (
-    <div className="feedback" role="status">
-      <h3 className={concerns ? 'review-warning' : ''}>
-        {concerns ? <CircleAlert /> : <CircleCheck />}
-        {slots.length
-          ? slots.filter((item) => item.correct).length + ' / ' + slots.length + ' ô đúng'
-          : same && !issues.length
-            ? 'Trùng khớp với đáp án mẫu'
-            : concerns
-              ? 'Đã nộp · Cần xem lại'
-              : 'Đã nộp bài'}
-      </h3>
-      {!same && (
-        <p>
-          {slots.length
-            ? 'Đối chiếu các ô đã điền với đáp án tham khảo bên dưới.'
-            : task.short
-              ? 'Cách trả lời khác mẫu vẫn có thể phù hợp với câu hỏi mở.'
-              : 'Đối chiếu bằng quy tắc về từ khóa, số liệu và ngữ pháp. Cách diễn đạt khác vẫn có thể đúng.'}
-        </p>
-      )}
-      {issues.length > 0 && (
-        <div className="issues">
-          <b>Điểm cần kiểm tra</b>
-          <ul>
-            {issues.map((issue) => (
-              <li key={issue}>{issue}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {!!missing.length && (
-        <p>
-          <b>Đối chiếu thêm với các ý trong mẫu</b>
-          <br />
-          {missing.map((m) => (
-            <span key={m} className="word">
-              {m}
-            </span>
-          ))}
-        </p>
-      )}
-      {!same && !slots.length && (
-        <label className="diff-switch">
-          <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} /> Tô
-          màu những từ khác mẫu
-        </label>
-      )}
-      {compare && !same && (
-        <div className="user-copy">
-          <b>Bài của bạn</b>
-          <CompareText value={value} matches={inputMatches} />
-        </div>
-      )}
-      <div className="model">
-        <b>{task.report ? 'Bài viết tham khảo' : 'Đáp án tham khảo'}</b>
-        {compare && !same ? (
-          <CompareText value={task.answer} matches={answerMatches} />
-        ) : slots.length ? (
-          <p lang="en">
-            {task.prompt.split('___').map((chunk, i) => (
-              <span key={i}>
-                {chunk}
-                {slots[i] && <strong className="gap-answer">{slots[i].answer}</strong>}
-              </span>
-            ))}
-          </p>
-        ) : (
-          <p lang="en">{task.answer}</p>
-        )}
-      </div>
-      <p>
-        <b>Giải thích</b>
-        <br />
-        {task.why}
-      </p>
-    </div>
-  )
-}
-
-function Timer() {
-  const [left, setLeft] = useState(1200)
-  const [until, setUntil] = useState(0)
+function PageViewer({ page, close }: { page: number; close: () => void }) {
+  const [number, change] = useState(page)
+  const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    if (!until) return
-    const timer = window.setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((until - Date.now()) / 1000))
-      setLeft(remaining)
-      if (!remaining) setUntil(0)
-    }, 250)
-    return () => clearInterval(timer)
-  }, [until])
+    ref.current?.showModal()
+  }, [])
   return (
-    <div className="timer">
-      <Clock size={17} />
-      {left ? twoDigits(Math.floor(left / 60)) + ':' + twoDigits(left % 60) : 'Hết giờ'}
-      {left > 0 && (
-        <button className="text" onClick={() => setUntil(until ? 0 : Date.now() + left * 1000)}>
-          {until ? 'Tạm dừng' : 'Bấm giờ'}
-        </button>
-      )}
-      <button
-        className="icon"
-        title="Đặt lại đồng hồ"
-        onClick={() => {
-          setLeft(1200)
-          setUntil(0)
-        }}
-      >
-        <RotateCcw />
-      </button>
-    </div>
-  )
-}
-
-function Practice({
-  lesson,
-  store,
-  index,
-  next,
-}: {
-  lesson: CourseLesson
-  store: Store
-  index: number
-  next: () => void
-}) {
-  const task = lesson.tasks[index]
-  const answerPage = task.key ?? lesson.key
-  const { progress, update } = store
-  const id = lesson.id + '-' + index
-  const response = progress.answers[id]
-  const { draft = '', submitted, previous, excerpt } = response || {}
-  const blanks = blankValues(task, draft)
-  const [inline, setInline] = useState(blanks.length > 0)
-  const filled = blanks.filter((w) => words(w).length).length
-  const flagged = submitted && reviewReason(task, response)
-  const { grade, cancel } = useAssessor()
-  const length = task.short ? words(draft).length : countWords(draft)
-  function save(text: string, submit = false) {
-    cancel(id)
-    update({
-      answers: { ...progress.answers, [id]: recordResponse(response, text, submit) },
-      dates: submit ? recordDay(progress.dates) : progress.dates,
-    })
-  }
-  function submit() {
-    save(draft, true)
-    grade(lesson, index, draft, excerpt)
-    requestAnimationFrame(() => {
-      const heading = document.querySelector<HTMLElement>('.feedback h3')
-      if (heading && heading.getBoundingClientRect().bottom > window.innerHeight - 70)
-        heading.scrollIntoView({ block: 'center' })
-    })
-  }
-  return (
-    <section className="practice">
-      <div className="between-row">
-        <h2>{task.report ? 'Bài viết của bạn' : 'Câu ' + (index + 1) + ' / ' + lesson.tasks.length}</h2>
-        {task.report && <Timer />}
-      </div>
-      {!task.short && !submitted && <GradePanel lesson={lesson} index={index} excerpt={excerpt} />}
-      {task.report && !submitted && (
-        <label className="ai-excerpt">
-          <input
-            type="checkbox"
-            checked={!!excerpt}
-            onChange={(e) =>
-              update({
-                answers: {
-                  ...progress.answers,
-                  [id]: { ...response, draft, excerpt: e.target.checked },
-                },
-              })
-            }
-          />
-          Tôi chỉ nộp một phần bài viết để nhận góp ý, không tính band.
-        </label>
-      )}
-      {!!blanks.length && (
-        <div className="answer-mode">
-          <span>Điền vào chỗ trống</span>
-          <button className="text" onClick={() => setInline(!inline)}>
-            {inline ? 'Nhập theo dòng' : 'Điền vào câu'}
+    <dialog
+      className="page-lightbox"
+      ref={ref}
+      aria-label="Đối chiếu với sách"
+      onClose={close}
+      onClick={(e) => {
+        if (e.target === ref.current) close()
+      }}
+    >
+      <div>
+        <div className="between-row">
+          <b>IELTS từ A đến Z · Trang {number}</b>
+          <button className="icon" onClick={close} aria-label="Đóng sách">
+            <X />
           </button>
         </div>
-      )}
-      {inline ? (
-        <BlankSentence
-          task={task}
-          value={draft}
-          submitted={!!submitted}
-          change={(text) => save(text)}
-        />
-      ) : (
-        <>
-          <p id="question">{task.prompt}</p>
-          <textarea
-            lang="en"
-            aria-labelledby="question"
-            maxLength={task.report || task.paragraph ? 10000 : 1600}
-            rows={task.report ? 12 : task.paragraph ? 8 : task.short ? 2 : 4}
-            placeholder={
-              task.short
-                ? task.answer.includes(' / ')
-                  ? 'Nhập các đáp án, ngăn bằng dấu /'
-                  : 'Nhập câu trả lời…'
-                : task.report
-                  ? 'Viết bài báo cáo của bạn bằng tiếng Anh…'
-                  : 'Nhập câu trả lời bằng tiếng Anh…'
-            }
-            value={draft}
-            onChange={(e) => save(e.target.value)}
-          />
-        </>
-      )}
-      <div className="between-row action-row">
-        <small>
-          {blanks.length ? filled + ' / ' + blanks.length + ' ô đã điền' : length + ' từ'}
-          {task.report && !excerpt && ' / tối thiểu 150 từ'}
-        </small>
-        {submitted ? (
-          <button className="text" onClick={() => save('')}>
-            <RotateCcw /> Làm lại
-          </button>
-        ) : (
-          <button className="primary" disabled={!length} onClick={submit}>
-            Nộp bài <Send size={16} />
-          </button>
-        )}
+        <Suspense fallback={<p>Đang mở sách…</p>}>
+          <BookPages page={number} onChange={change} />
+        </Suspense>
       </div>
-      {previous && (
-        <details key={submitted ? 'result' : 'draft'} className="past-attempt">
-          <summary>
-            <History size={16} /> Lần nộp trước
-          </summary>
-          <p lang="en">{previous}</p>
-          {!submitted && (
-            <button className="text" onClick={() => save(previous, true)}>
-              <Undo2 /> Khôi phục bài đã nộp
-            </button>
-          )}
-        </details>
-      )}
-      {submitted && (
-        <>
-          {!task.short && (
-            <GradePanel
-              lesson={lesson}
-              index={index}
-              answer={submitted}
-              result={response.ai}
-              excerpt={excerpt}
-            />
-          )}
-          <Feedback task={task} value={submitted} excerpt={excerpt} />
-          {(flagged || response.reviewed) && (
-            <div className="review-actions">
-              <a className="text" href="#on-lai">
-                <ListRestart /> Câu cần ôn
-              </a>
-              <button
-                className="text"
-                onClick={() =>
-                  update({
-                    answers: {
-                      ...progress.answers,
-                      [id]: { ...response, reviewed: !response.reviewed },
-                    },
-                  })
-                }
-              >
-                {response.reviewed ? (
-                  <>
-                    <Undo2 /> Đưa vào ôn lại
-                  </>
-                ) : (
-                  <>
-                    <Check /> Đã hiểu
-                  </>
-                )}
-              </button>
-            </div>
-          )}
-          {answerPage && (
-            <a className="text answer-link" href={'#sach/' + answerPage}>
-              <BookOpen /> Đối chiếu trang {answerPage}
-            </a>
-          )}
-          {index + 1 < lesson.tasks.length && (
-            <button className="secondary" onClick={next}>
-              Câu tiếp theo <ArrowRight />
-            </button>
-          )}
-        </>
-      )}
-    </section>
+    </dialog>
   )
 }
 
@@ -359,37 +73,137 @@ export default function Study({
   openNote: boolean
 }) {
   const { progress, update } = store
-  const index = Math.min(progress.question?.[lesson.id] ?? 0, lesson.tasks.length - 1)
+  const { id, chapterIndex, tasks, pages } = lesson
+  const unitIndex = bookUnit(chapterIndex)
+  const unit = units[unitIndex]
+  const blocks = useMemo(() => blocksFor(lesson), [lesson])
+  const firstDrill = blocks.findIndex((b) => b.range)
   const [showNote, setShowNote] = useState(openNote)
-  const { id, chapterIndex } = lesson
-  const next = lessons[lessons.indexOf(lesson) + 1]
-  const isDone = progress.done.includes(id)
-  const chapterHref = '#chuong/' + (chapterIndex + 1)
-  function select(i: number) {
-    update({ question: { ...progress.question, [id]: i } })
-    document.querySelector('.lesson-tabs')?.scrollIntoView({ block: 'start' })
+  const [page, setPage] = useState(0)
+  const [expanded, expand] = useState(false)
+  const [active, setActive] = useState(0)
+  const at = lessons.indexOf(lesson)
+  const prev = lessons[at - 1],
+    next = lessons[at + 1]
+  const done = progress.done.includes(id)
+  const answered = tasks.filter((_, i) => progress.answers[id + '-' + i]?.submitted).length
+  const ready = answered === tasks.length
+  const resume = Math.min(progress.question?.[id] ?? 0, tasks.length - 1)
+  const root = useRef<HTMLDivElement>(null)
+  function jump(target: string) {
+    expand(false)
+    moveTo(target)
   }
   function finish() {
-    update({ done: isDone ? progress.done : [...progress.done, id], dates: recordDay(progress.dates) })
+    if (!done) update({ done: [...progress.done, id], dates: recordDay(progress.dates) })
     location.hash = next ? 'hoc/' + next.id : 'tong-quan'
   }
+  useEffect(() => {
+    const sections = root.current!.querySelectorAll<HTMLElement>('.lesson-block')
+    const track = () => {
+      let current = 0
+      sections.forEach((section, i) => {
+        if (section.getBoundingClientRect().top <= Math.min(innerHeight * 0.34, 250)) current = i
+      })
+      setActive(current)
+    }
+    track()
+    window.addEventListener('scroll', track, { passive: true })
+    return () => window.removeEventListener('scroll', track)
+  }, [])
+  useEffect(() => {
+    if (!practice) return
+    // A direct link from practice/review may open before the chart bundle and web fonts arrive.
+    const target =
+      resume === 0 && !progress.answers[id + '-0'] ? 'part-' + firstDrill : 'question-' + resume
+    const align = () => document.getElementById(target)?.scrollIntoView({ block: 'start' })
+    const observer = new ResizeObserver(align)
+    observer.observe(root.current!)
+    const stop = () => observer.disconnect()
+    const timeout = window.setTimeout(stop, 3000)
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart']
+    events.forEach((e) => window.addEventListener(e, stop, { once: true, passive: true }))
+    align()
+    return () => {
+      stop()
+      clearTimeout(timeout)
+      events.forEach((e) => window.removeEventListener(e, stop))
+    }
+  }, [])
   return (
-    <div className="study">
-      <div className="between-row">
-        <a className="text" href={chapterHref}>
-          <ArrowLeft /> {lesson.chapter.title}
+    <div className="guided">
+      <div className="between-row lesson-tools">
+        <a className="text" href={'#chuong/' + (chapterIndex + 1)}>
+          <ArrowLeft />
+          {lesson.chapter.title}
         </a>
-        <button className="secondary" onClick={() => setShowNote(!showNote)}>
-          <NotebookPen /> Ghi chú
-        </button>
+        <div>
+          {pages && (
+            <button className="text source-toggle" onClick={() => setPage(pages[0])}>
+              <BookOpen />
+              Sách gốc
+            </button>
+          )}
+          <button className="text" onClick={() => setShowNote(!showNote)} aria-expanded={showNote}>
+            <NotebookPen />
+            Ghi chú
+          </button>
+        </div>
       </div>
-      <h1>{lesson.title}</h1>
-      {lesson.pages && (
-        <a className="page-ref" href={'#sach/' + lesson.pages[0]}>
-          <BookOpen size={16} /> IELTS từ A đến Z · Trang {lesson.pages[0]}
-          {lesson.pages.length > 1 ? '–' + lesson.pages.at(-1) : ''}
-        </a>
-      )}
+      <div className="lesson-banner">
+        <div className="book-caption">
+          {unit
+            ? 'Bài ' + twoDigits(unitIndex + 1) + ' · ' + unit.en
+            : 'Bổ trợ · ' + lesson.chapter.title}
+        </div>
+        <h1>{lesson.title}</h1>
+        <div className="book-meta">
+          {pages && (
+            <span>
+              <BookOpen />
+              Trang {pages[0]}
+              {pages.length > 1 ? '–' + pages.at(-1) : ''}
+            </span>
+          )}
+          <span>
+            <PencilLine />
+            {tasks.length} câu luyện tập
+          </span>
+          {done && (
+            <span>
+              <CircleCheck />
+              Đã hoàn thành
+            </span>
+          )}
+        </div>
+        <svg viewBox="0 0 295 169" className="banner-art" aria-hidden>
+          <circle cx={160} cy={180} r={156} fill="#bdf7da" opacity=".08" />
+          <circle cx={160} cy={180} r={128} fill="none" stroke="#76e7d184" />
+          {[45, 74, 56, 101, 85, 128].map((h, i) => (
+            <rect
+              key={i}
+              x={48 + i * 38}
+              y={179 - h}
+              width={27}
+              height={h}
+              rx={6}
+              fill={i === 4 ? '#ffcc61' : '#5ee2c1'}
+              opacity={i === 4 ? 1 : 0.3 + i * 0.08}
+            />
+          ))}
+          <path className="trace" d="M10 131 60 91 99 60 137 75 175 36 213 54 256 17" />
+          {[
+            [60, 91],
+            [99, 60],
+            [137, 75],
+            [175, 36],
+            [213, 54],
+            [256, 17],
+          ].map(([x, y]) => (
+            <circle key={x} cx={x} cy={y} r={5} fill="#ffd378" stroke="#036e61" />
+          ))}
+        </svg>
+      </div>
       {showNote && (
         <div className="panel notes">
           <div className="between-row">
@@ -411,115 +225,180 @@ export default function Study({
           </small>
         </div>
       )}
-      <nav className="lesson-tabs">
-        <a href={'#hoc/' + id} className={!practice ? 'active' : ''}>
-          <BookOpen /> Bài học
-        </a>
-        <a href={'#tap/' + id} className={practice ? 'active' : ''}>
-          <PencilLine /> Luyện tập ({lesson.tasks.length})
-        </a>
-      </nav>
-      <div className="study-columns">
-        <aside>
-          <div className="panel">
-            <Suspense fallback={<p>Đang tải hình minh họa…</p>}>
-              {lesson.pages ? (
-                <Illustration
-                  key={practice ? index : 'lesson'}
-                  lesson={lesson}
-                  question={practice ? index : undefined}
-                  plot={practice ? lesson.tasks[index].plot : undefined}
-                />
-              ) : (
-                <ChartPanel kind={lesson.chart} />
-              )}
-            </Suspense>
-          </div>
-          <div className="panel syllabus">
+
+      {page > 0 && <PageViewer page={page} close={() => setPage(0)} />}
+      <div className="course-layout">
+        <nav className={'lesson-rail' + (expanded ? ' expanded' : '')} aria-label="Trong bài">
+          <button className="mobile-outline" onClick={() => expand(!expanded)} aria-expanded={expanded}>
+            <ListChecks />
+            Mục lục · {answered}/{tasks.length} câu
+            <ChevronDown />
+          </button>
+          <button className="mobile-jump" onClick={() => jump('part-' + firstDrill)}>
+            Bài tập <PencilLine />
+          </button>
+          <div className="rail-body">
             <h3>
-              <ListChecks /> {chapterIndex < bookLength ? 'Chương' : 'Bổ trợ'}{' '}
-              {twoDigits((chapterIndex % bookLength) + 1)} · {chapters[chapterIndex].title}
+              <ListChecks />
+              Trong bài
             </h3>
-            {lessons
-              .filter((l) => l.chapterIndex === chapterIndex)
-              .map((l) => (
-                <a href={'#hoc/' + l.id} key={l.id} className={l.id === id ? 'current' : ''}>
-                  {progress.done.includes(l.id) ? (
-                    <CircleCheck />
-                  ) : (
-                    <span>{twoDigits(l.index + 1)}</span>
-                  )}
-                  {l.title}
-                </a>
+            <div className="rail-index">
+              {blocks.map((b, i) => (
+                <button
+                  key={i}
+                  aria-current={i === active ? 'step' : undefined}
+                  onClick={() => jump('part-' + i)}
+                >
+                  {b.range ? <PencilLine /> : <BookOpen />}
+                  <span>{b.title}</span>
+                </button>
               ))}
+            </div>
+            <div className="rail-meter">
+              <div className="between-row">
+                <b>Luyện tập</b>
+                <small>
+                  {answered}/{tasks.length} câu
+                </small>
+              </div>
+              <progress max={tasks.length} value={answered} />
+              <div className="rail-numbers">
+                {tasks.map((t, i) => {
+                  const response = progress.answers[id + '-' + i],
+                    retry = reviewReason(t, response)
+                  return (
+                    <button
+                      key={i}
+                      className={
+                        retry
+                          ? 'retry'
+                          : response?.submitted
+                            ? 'complete'
+                            : response?.draft
+                              ? 'started'
+                              : ''
+                      }
+                      aria-label={
+                        'Câu ' +
+                        (i + 1) +
+                        (retry ? ' · Cần ôn' : response?.submitted ? ' · Đã nộp' : '')
+                      }
+                      onClick={() => jump('question-' + i)}
+                    >
+                      {i + 1}
+                      {retry ? <CircleAlert /> : response?.submitted ? <Check /> : null}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+            <button
+              className="primary jump-drill"
+              onClick={() => jump(answered ? 'question-' + resume : 'part-' + firstDrill)}
+            >
+              {answered ? 'Trở lại câu ' + (resume + 1) : 'Đến bài tập'} <ArrowRight />
+            </button>
+            <details className="rail-more">
+              <summary>Các phần cùng chương</summary>
+              {lessons
+                .filter((l) => l.chapterIndex === chapterIndex)
+                .map((l) => (
+                  <a href={'#hoc/' + l.id} key={l.id} className={l.id === id ? 'current' : ''}>
+                    {progress.done.includes(l.id) ? <CircleCheck /> : twoDigits(l.index + 1)}{' '}
+                    <span>{l.title}</span>
+                  </a>
+                ))}
+            </details>
           </div>
-        </aside>
-        <article className="panel">
-          {!practice ? (
-            <>
-              <h2>{lesson.tasks[0].report ? 'Chiến lược làm bài' : 'Kiến thức trọng tâm'}</h2>
-              {lesson.steps.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-              <div className="model">
-                <b>{lesson.tasks[0].report ? 'Đề bài' : 'Ví dụ'}</b>
-                <p lang="en">{lesson.example}</p>
+        </nav>
+        <div className="reading-path" ref={root}>
+          {blocks.map(({ range, parts, title, page }, i) => (
+            <article
+              key={i}
+              className={'lesson-block ' + (range ? 'workbook' : 'theory')}
+              id={'part-' + i}
+              tabIndex={-1}
+            >
+              <div className="between-row block-top">
+                <span>
+                  {range ? <PencilLine /> : <BookOpen />}
+                  {range ? 'Luyện tập' : 'Lý thuyết'} · {twoDigits(i + 1)}
+                </span>
+                {!!page && (
+                  <button className="text" onClick={() => setPage(page)}>
+                    <ScrollText />
+                    Trang {page}
+                  </button>
+                )}
               </div>
-              <div className="tip">
-                <Lightbulb />
-                <div>
-                  <b>Ghi nhớ</b>
-                  <br />
-                  {lesson.tip}
-                </div>
-              </div>
-              <a className="primary" href={'#tap/' + id}>
-                Làm bài tập <ChevronRight />
-              </a>
-            </>
-          ) : (
-            <>
-              {lesson.tasks.length > 1 && (
-                <div className="question-tabs">
-                  {lesson.tasks.map((t, i) => {
-                    const answer = progress.answers[id + '-' + i]
-                    const retry = reviewReason(t, answer)
-                    return (
-                      <button
-                        key={i}
-                        aria-label={
-                          'Câu ' +
-                          (i + 1) +
-                          (retry ? ' · Cần ôn' : answer?.submitted ? ' · Đã nộp' : '')
-                        }
-                        aria-current={i === index ? 'step' : undefined}
-                        className={(i === index ? 'selected ' : '') + (retry ? 'to-review' : '')}
-                        onClick={() => select(i)}
-                      >
-                        {lesson.tasks.length <= 5 ? 'Câu ' : ''}
-                        {i + 1}{' '}
-                        {retry ? <CircleAlert size={15} /> : answer?.submitted && <Check size={15} />}
-                      </button>
-                    )
-                  })}
-                </div>
+              <h2>{title}</h2>
+              <Parts items={parts} />
+              {!pages && range && (
+                <Suspense fallback={<p>Đang tải hình…</p>}>
+                  <div className="lesson-figure">
+                    <ChartPanel kind={lesson.chart} />
+                  </div>
+                </Suspense>
               )}
-              <Practice
-                key={index}
-                lesson={lesson}
-                store={store}
-                index={index}
-                next={() => select(index + 1)}
-              />
-              {lesson.tasks.every((_, i) => progress.answers[id + '-' + i]?.submitted) && (
-                <button className="primary finish" onClick={finish}>
-                  {isDone ? (next ? 'Bài tiếp theo' : 'Về tổng quan') : 'Hoàn thành bài học'}{' '}
+              {range &&
+                Array.from({ length: range[1] - range[0] + 1 }, (_, j) => {
+                  const n = range[0] - 1 + j
+                  const { figure, reference } = questionFigure(lesson, blocks[i], n)
+                  const end = n + 1 === range[1]
+                  const target = end ? (blocks[i + 1] ? 'part-' + (i + 1) : '') : 'question-' + (n + 1)
+                  return (
+                    <Practice
+                      openPage={setPage}
+                      key={n}
+                      lesson={lesson}
+                      store={store}
+                      index={n}
+                      reference={reference}
+                      figure={figure}
+                      endsBlock={end}
+                      next={target ? () => jump(target) : undefined}
+                    />
+                  )
+                })}
+            </article>
+          ))}
+          <div className="lesson-end">
+            <div>
+              {prev && (
+                <a className="text" href={'#hoc/' + prev.id}>
+                  <ArrowLeft /> Bài trước
+                </a>
+              )}
+              {ready || done ? (
+                <button className="primary" onClick={finish}>
+                  {done ? (next ? 'Bài tiếp theo' : 'Về tổng quan') : 'Hoàn thành bài học'}{' '}
                   <ArrowRight />
                 </button>
+              ) : (
+                <button
+                  className="primary"
+                  onClick={() =>
+                    jump(
+                      'question-' +
+                        tasks.findIndex((_, i) => !progress.answers[id + '-' + i]?.submitted),
+                    )
+                  }
+                >
+                  Làm tiếp · {tasks.length - answered} câu <PencilLine />
+                </button>
               )}
-            </>
-          )}
-        </article>
+            </div>
+            {next && (
+              <a href={'#hoc/' + next.id}>
+                <span>
+                  <small>Tiếp theo</small>
+                  {next.title}
+                </span>
+                <ChevronRight />
+              </a>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   )

@@ -874,14 +874,18 @@ const core = [
 export const bookLength = core.length
 export const chapters = [...core, ...supplemental]
 export const lessons = chapters.flatMap((chapter, chapterIndex) =>
-  chapter.lessons.map((lesson, index) => ({
-    ...lesson,
-    id: `${chapterIndex + 1}-${index + 1}`,
-    index,
-    chapterIndex,
-    chapter,
-    chart: lesson.chart ?? chapter.chart,
-  })),
+  // Keep existing progress IDs while placing the antonyms exercise before exercise 3.
+  (chapterIndex === 6 ? [0, 2, 1, 3] : chapter.lessons.map((_, i) => i)).map((sourceIndex, index) => {
+    const lesson = chapter.lessons[sourceIndex]
+    return {
+      ...lesson,
+      id: `${chapterIndex + 1}-${sourceIndex + 1}`,
+      index,
+      chapterIndex,
+      chapter,
+      chart: lesson.chart ?? chapter.chart,
+    }
+  }),
 )
 export type CourseLesson = (typeof lessons)[number]
 export const taskCount = lessons.reduce((sum, lesson) => sum + lesson.tasks.length, 0)

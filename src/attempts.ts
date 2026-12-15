@@ -5,6 +5,7 @@ import type { Assessment } from './ai/assess.ts'
 
 export type Response = {
   ai?: Assessment
+  analysis?: string
   excerpt?: boolean
   draft: string
   submitted?: string
@@ -17,6 +18,7 @@ export function recordResponse(last: Response | undefined, text: string, submit:
   return {
     draft: text,
     excerpt: last?.excerpt,
+    analysis: last?.analysis,
     submitted: submit ? text : undefined,
     previous,
     reviewed: submit ? false : last?.reviewed,

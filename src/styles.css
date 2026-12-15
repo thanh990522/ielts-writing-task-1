@@ -2658,11 +2658,9 @@ td:first-child {
   }
 }
 
-/* Keep the old chart viewBox inside the column while ResizeObserver measures its new width. */
-.recharts-responsive-container .recharts-wrapper,
-.recharts-responsive-container svg.recharts-surface {
-  max-width: 100% !important;
-}
+/* Recharts measures the parent of a zero-width wrapper. Clip transient overflow here
+   without constraining the SVG to the intermediate wrapper's width. */
+.recharts-responsive-container { overflow: clip; }
 .recharts-tooltip-wrapper {
   max-width: 100%;
 }

@@ -20,11 +20,11 @@ Máy chủ phát triển dùng cổng 3000. Không cần tài khoản, API key h
 
 ## Học và tra cứu
 
-- Chọn **Tổng quan** rồi lọc **Theo sách** để xem chín chương chính. Các chương **Bổ trợ** là bài luyện thêm do ứng dụng biên soạn. Dùng Ctrl+K hoặc Cmd+K để tìm bài, chủ đề hoặc số trang in.
-- Chọn **Sách gốc** trong bài học để đối chiếu hình hoặc mở sách từ thanh bên. Tệp `11-65` chứa trang in 12–66. Tệp `task 1` chứa trang 67–104 và 242–261. Các địa chỉ `#sach/12`, `#sach/67` và `#sach/242` mở các phần tương ứng.
-- Trong **Luyện tập**, nhập câu trả lời và nhấn **Nộp bài**. Bạn có thể điền trực tiếp vào 83 ô của 54 câu hoặc chọn **Nhập theo dòng** và dùng dấu / giữa các ô. Khi sửa bài, mở **Lần nộp trước** để xem lại hoặc khôi phục câu trả lời. Đáp án có giải thích và liên kết đến trang sách nếu có. Chọn **Hoàn thành bài học** khi đã nộp đủ các câu.
+- Trang **Tổng quan** mở mặc định ở **Theo sách**. Bốn bài theo sách trải từ trang 12 đến 104, chia thành chín chương, 43 phần và 316 câu, bao gồm cả câu tự kiểm tra thêm. Bấm **Mục lục** để chọn phần hoặc **Vào học** để đọc theo thứ tự. Các chương **Bổ trợ** là bài luyện thêm do ứng dụng biên soạn. Dùng Ctrl+K hoặc Cmd+K để tìm bài, chủ đề hoặc số trang in.
+- Bấm **Trang** ở đầu từng mục để đối chiếu bản in ngay trong bài hoặc mở **Sách gốc** từ thanh bên. Tệp `11-65` chứa trang in 12–66. Tệp `task 1` chứa trang 67–104 và 242–261. Các địa chỉ `#sach/12`, `#sach/67` và `#sach/242` mở các phần tương ứng.
+- Các phần lý thuyết, ví dụ và bài tập được xếp cùng trang theo trình tự sách. Chọn **Xem đáp án** ở mỗi câu để xem và ẩn mẫu độc lập. Xem trước giữ nguyên bản nháp và tiến độ. Nhấn **Nộp bài** để tự mở phần đối chiếu. Bạn có thể điền trực tiếp vào 83 ô của 54 câu hoặc chọn **Nhập theo dòng** và dùng dấu / giữa các ô. Khi sửa bài, mở **Lần nộp trước** để xem lại hoặc khôi phục câu trả lời. Đáp án có giải thích và liên kết đến trang sách nếu có. Chọn **Hoàn thành bài học** khi đã nộp đủ các câu.
 - Mở **Câu cần ôn** từ thanh bên để lọc câu ngắn, bài viết và câu đang sửa. Bấm vào từng mục để trở về đúng câu. Câu sẽ rời danh sách khi lần nộp mới không còn cảnh báo hoặc khi bạn đánh dấu **Đã hiểu**.
-- Bản gốc giữ nguyên hai PDF. Phần học tương tác diễn giải kiến thức, có bài tự kiểm tra và ghi chú khi mẫu in khác hình. Những hình vẽ lại có số liệu ước lượng được chú thích. Khi có khác biệt, tra cứu trang gốc.
+- Bản gốc giữ nguyên hai PDF. Phần học tương tác trình bày lại văn bản, bảng từ vựng, ví dụ, bài tập và bài mẫu. Một số lời dẫn được biên tập, có thêm minh họa, bài tự kiểm tra và ghi chú khi mẫu in khác hình. Những hình vẽ lại có số liệu ước lượng được chú thích. Khi có khác biệt, tra cứu trang gốc.
 - Hệ thống phản hồi kiểm tra từ khoá, số liệu, cấu trúc và một số lỗi ngữ pháp bằng quy tắc trên thiết bị. Màu đánh dấu thể hiện khác biệt với mẫu. Cách viết khác vẫn có thể phù hợp. Phần này luôn hoạt động, kể cả khi AI đang tắt.
 - Tiến độ, bản nháp, đáp án đã nộp và ghi chú lưu trong trình duyệt trên thiết bị đang học. Xoá dữ liệu của trang sẽ xoá các mục đã lưu. PDF cá nhân trong **Tủ sách cá nhân** được lưu bằng IndexedDB.
 - Bản build và HTML độc lập có chứa nội dung sách. Kiểm tra quyền phân phối trước khi chia sẻ công khai.
@@ -44,9 +44,10 @@ Mở **Chấm AI** (`#cham-ai`) và chọn **Tải và bật AI** hoặc **Chọ
 
 ## Cấu trúc mã
 
+- `src/book/` chứa nội dung theo bốn bài, ánh xạ trang in và câu hỏi, hình minh họa và bảng tiêu chí trong sách. `tests/flow.test.mjs` kiểm tra thứ tự, phạm vi trang và câu hỏi.
 - `src/opening.ts`, `src/textbook.ts`, `src/keys.ts` và `src/samples.ts` chứa lộ trình theo sách, câu hỏi và bài mẫu. `src/course.ts` ghép lộ trình và các bài bổ trợ.
 - `src/plots.ts`, `src/Plot.tsx` và `src/Charts.tsx` chứa số liệu và giao diện tương tác.
 - `src/Original.tsx` hiển thị các trang theo số in. `src/Reader.tsx` hỗ trợ đọc thêm tài liệu cá nhân.
-- `src/Study.tsx`, `src/review.ts` và `src/progress.ts` xử lý bài nộp, phản hồi và tiến độ.
+- `src/Study.tsx`, `src/Practice.tsx`, `src/review.ts` và `src/progress.ts` xử lý bài nộp, phản hồi và tiến độ.
 - `src/ai/` xử lý nguồn dữ liệu bài viết, mô tả band, mô hình cục bộ, kiểm tra đầu ra, hàng đợi và giao diện. `tests/ai.test.mjs` dùng dữ liệu kiểm thử để kiểm tra các quy tắc này, không đo độ chính xác của mô hình.
 - `tests/course.test.mjs` kiểm tra liên kết trang, dữ liệu hình, đáp án và một số tình huống chấm bài.

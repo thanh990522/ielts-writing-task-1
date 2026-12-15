@@ -1,5 +1,6 @@
 import { countWords } from '../wordCount.ts'
 export { countWords }
+import { sources } from '../book/program.ts'
 import { data } from '../chartData.ts'
 import { plots } from '../plots.ts'
 import type { CourseLesson } from '../course.ts'
@@ -27,7 +28,10 @@ export function submission(lesson: CourseLesson, index: number, answer: string, 
     '7-4': 'Dựa vào giá một cốc cà phê, viết câu so sánh theo gợi ý.',
     '9-1': 'Viết lại câu sai bằng từ trong ngoặc để xác định chính xác đại lượng được đo.',
   }
-  const prompt = task.report && lesson.pages ? lesson.example : directions[lesson.id]
+  const prompt =
+    task.report && lesson.pages
+      ? lesson.example
+      : (directions[lesson.id] ?? sources[lesson.id]?.[index])
   const source = lesson.pages
     ? visual
       ? plots[visual]?.map((p) =>

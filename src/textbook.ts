@@ -751,11 +751,14 @@ const corrections = [
     'Saudi Arabia fell significantly to 270 million barrels a year. (oil production)',
     'Oil production in Saudi Arabia fell significantly to 270 million barrels a year.',
     'oil production|oil produced',
+    'The amount of oil produced in Saudi Arabia fell significantly to 270 million barrels a year.',
+    'Saudi Arabia’s oil production fell significantly to 270 million barrels a year.',
   ],
   [
     '2000 to 2010 saw DVDs drop from 70% to 60%. (purchased)',
     '2000 to 2010 saw the number of DVDs purchased drop from 70% to 60%.',
     'purchased|purchase',
+    '2000 to 2010 saw the purchase of DVDs drop from 70% to 60%.',
   ],
   [
     'Electricity, gas and water supply fell dramatically to only 0.5 million tones in 2007. (emissions)',
@@ -1097,13 +1100,14 @@ export const staticChapters: Chapter[] = [
         ],
         'The consumption of hamburgers increased dramatically from 10 to 100 times per year.',
         'Kiểm tra danh từ trung tâm trước khi chia động từ.',
-        corrections.map(([p, a, c], i) => ({
+        corrections.map(([p, a, c, ...alternatives], i) => ({
           ...write(
             p,
             a,
             'Đặt đại lượng đo được làm trung tâm cụm danh từ. Kiểm tra lại đơn vị và giới từ của đại lượng này.',
             [c],
           ),
+          alternatives,
           key: i < 8 ? 258 : 259,
         })),
       ),
@@ -1117,24 +1121,32 @@ export const staticChapters: Chapter[] = [
         ],
         samples[11],
         'Tìm dấu hiệu ngôn ngữ trong câu, sau đó đối chiếu với hai biểu đồ.',
-        fill(
-          [
+        [
+          blank(
+            'Trích một cách so sánh hơn trong bài.',
+            'other methods such as radio and print are used less in comparison with the UK',
+            'Sách còn nêu ba ví dụ so sánh khác ở trang 259.',
             [
-              'Trích một cách so sánh hơn trong bài.',
-              'other methods such as radio and print are used less in comparison with the UK',
+              'while in the UK over a third of people access the news online, in Brazil the figure is more than half.',
+              'over twice as many people read the news in print in the former, compared with the latter.',
+              'listening to the news on the radio is preferred by three times more people in the UK than in Brazil',
             ],
-            ['Xác định cụm từ so sánh nhất.', 'the most prominent features of'],
+          ),
+          ...fill(
             [
-              'Liệt kê các từ nối trong bài mẫu.',
-              'Overall, while, in comparison with, compared with, Similarly',
+              ['Xác định cụm từ so sánh nhất.', 'the most prominent features of'],
+              [
+                'Liệt kê các từ nối trong bài mẫu.',
+                'Overall, while, in comparison with, compared with, Similarly',
+              ],
+              [
+                'Chỉ ra hai cách diễn tả tỷ lệ bằng phân số.',
+                'over a third of people, two fifths of the UK population',
+              ],
             ],
-            [
-              'Chỉ ra hai cách diễn tả tỷ lệ bằng phân số.',
-              'over a third of people, two fifths of the UK population',
-            ],
-          ],
-          'Đáp án trang 259 có nhiều cách trích dẫn. Hãy so sánh cả câu trong bài mẫu.',
-        ),
+            'Đáp án trang 259 có nhiều cách trích dẫn. Hãy so sánh cả câu trong bài mẫu.',
+          ),
+        ],
       ),
       unit(
         'Chi tiêu và dinh dưỡng',

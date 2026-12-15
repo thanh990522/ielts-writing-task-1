@@ -8,7 +8,9 @@ export function BlankSentence({
   value,
   submitted,
   change,
+  id,
 }: {
+  id: string
   task: Exercise
   value: string
   submitted: boolean
@@ -22,7 +24,7 @@ export function BlankSentence({
     change(parts.join('/'))
   }
   return (
-    <div id="question" className="blank-sentence" lang="en" role="group" aria-label="Điền từ vào câu">
+    <div id={id} className="blank-sentence" lang="en" role="group" aria-label="Điền từ vào câu">
       {chunks.map((chunk, i) => {
         const checked = result[i]
         const state = checked ? (checked.correct ? 'Đúng' : 'Cần xem lại') : ''
@@ -36,7 +38,7 @@ export function BlankSentence({
                 }
               >
                 <input
-                  name={'blank-' + i}
+                  name={id + '-blank-' + i}
                   type="text"
                   maxLength={180}
                   aria-label={'Ô ' + (i + 1) + (state ? ' · ' + state : '')}
@@ -69,11 +71,15 @@ export function BlankSentence({
                     if (e.key === 'Enter' || e.key === '/') {
                       e.preventDefault()
                       if (i + 1 < parts.length)
-                        document
-                          .querySelector<HTMLInputElement>('[name=blank-' + (i + 1) + ']')
-                          ?.focus()
+                        e.currentTarget
+                          .closest('.practice')
+                          ?.querySelectorAll<HTMLInputElement>('.inline-blank input')
+                          [i + 1]?.focus()
                       else
-                        document.querySelector<HTMLButtonElement>('.action-row button.primary')?.focus()
+                        e.currentTarget
+                          .closest('.practice')
+                          ?.querySelector<HTMLButtonElement>('.action-row button.primary')
+                          ?.focus()
                     }
                   }}
                 />
