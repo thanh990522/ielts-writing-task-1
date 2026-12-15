@@ -18,7 +18,7 @@ const js = bundle.output
   .code.replace(/<\/script/gi, '<\\/script')
 const css = bundle.output.find((entry) => entry.fileName.endsWith('.css')).source
 let html = (await readFile('index.html', 'utf8'))
-  .replace('</head>', () => '<style>' + css + '</style></head>')
+  .replace('</head>', () => '<meta name="hct-offline" content="1"><style>' + css + '</style></head>')
   .replace(
     '<script type="module" src="/src/main.tsx"></script>',
     () => '<script type="module">' + js + '</script>',

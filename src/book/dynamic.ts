@@ -19,8 +19,12 @@ export const dynamic: Flow = {
     read(
       60,
       'Mô tả biểu đồ động',
-      'Có hai dạng biểu đồ chính trong Writing IELTS Task 1 là: Biểu đồ thay đổi theo thời gian – Biểu đồ động (Dynamic Chart) và Biểu đồ không thay đổi theo thời gian – Biểu đồ tĩnh (Static Chart). Trong bài học này, bạn sẽ được tìm hiểu:',
-      list('Thế nào là biểu đồ động?', 'Ngôn ngữ mô tả xu hướng (Trend)', 'Cách sử dụng thì phù hợp'),
+      'Ở **biểu đồ động**, số liệu thay đổi theo thời gian. Hãy nhìn vào cả hướng thay đổi và mức độ biến động.',
+      list(
+        '**Đọc dữ liệu** Xác định các mốc thời gian.',
+        '**Mô tả xu hướng** Chọn động từ và trạng từ.',
+        '**Chọn thì** Phân biệt số liệu quá khứ và dự báo.',
+      ),
       recurring,
     ),
     read(
@@ -36,7 +40,7 @@ export const dynamic: Flow = {
       'Ngôn ngữ mô tả xu hướng',
       'Để mô tả xu hướng, bạn cần biết các từ vựng biểu thị sự tăng – giảm – không đổi:',
       visual('trends'),
-      'Ngoài ra, để thể hiện sự tăng/giảm trong một khoảng thời gian, ta có dùng những từ thể hiện sự biến động (fluctuation) như: fluctuate, vary. Tham khảo hai bảng từ vựng dưới đây.',
+      'Khi số liệu tăng và giảm nhiều lần, bạn có thể dùng **fluctuate**. Động từ **vary** cũng diễn tả sự khác biệt giữa các nhóm hoặc qua các mốc thời gian.',
     ),
     read(
       62,
@@ -45,8 +49,8 @@ export const dynamic: Flow = {
         'Danh từ|Động từ|Thì quá khứ',
         'a rise|rise|rose',
         'an increase|increase|increased',
-        'a growth|grow, go up|grew, went up',
-        'a soar|soar|soared',
+        'growth|grow, go up|grew, went up',
+        'a sharp rise|soar|soared',
         'a surge|surge|surged',
         'a climb|climb|climbed',
         'a jump|jump|jumped',
@@ -56,9 +60,9 @@ export const dynamic: Flow = {
         'a decrease / decline|decrease / decline|decreased / declined',
         'a drop|drop|dropped',
         'a reduction|reduce / go down|reduced / went down',
-        'a dip|dive|dived / dove',
+        'a dip|dip|dipped',
         'a plunge|plunge|plunged',
-        'a plummet|plummet|plummeted',
+        'a steep fall|plummet|plummeted',
         'a fluctuation|fluctuate|fluctuated',
         'a variation|vary|varied',
         'a plateau (= stay at the same level after an increase)|level off / level out|leveled off / leveled out',
@@ -104,14 +108,14 @@ export const dynamic: Flow = {
       'Bài tập 1 · Xếp động từ vào nhóm',
       1,
       19,
-      'Hãy đặt các động từ sau ở thì quá khứ vào cột thích hợp trong bảng dưới đây. Sử dụng từ điển nếu cần.',
+      'Nhập chữ cái **A, B, C hoặc D** cho nhóm phù hợp, sau đó điền dạng quá khứ của động từ.',
       table('A|B|C|D', 'Tăng trưởng|Giảm sút|Tăng trưởng mạnh|Giảm sút mạnh'),
     ),
     read(
       64,
       'Khi nào cần trạng từ?',
       note(
-        'Các động từ mô tả sự tăng trưởng hoặc giảm sút mạnh như soared hoặc plummeted không cần trạng từ theo sau, vì chúng ta đã biết rằng chúng mô tả sự thay đổi lớn. Tuy nhiên, tất cả những động từ ở hai cột đầu cần một trạng từ theo sau để người đọc biết bạn đang nói về sự tăng trưởng hoặc giảm sút như thế nào.',
+        'Bản thân **soared** và **plummeted** đã diễn tả thay đổi mạnh. Với **rose** hoặc **fell**, bạn có thể thêm trạng từ như **slightly** hay **sharply** để làm rõ mức độ.',
       ),
     ),
   ],
@@ -165,8 +169,8 @@ export const dynamic: Flow = {
       '2. Kết hợp tính từ với danh từ',
       'Bạn có thể mô tả sự thay đổi bằng các tính từ (Adjectives) và danh từ (Nouns).',
       list(
-        'Các danh từ thể hiện xu hướng như: a rise, a fall, an increase, a growth, a reduction, a plunge…',
-        'Các tính từ thể hiện mức độ của xu hướng như: rapid, dramatical, steep, consistent, continual, gradual…',
+        'Các danh từ thể hiện xu hướng như: a rise, a fall, an increase, growth, a reduction, a plunge…',
+        'Các tính từ thể hiện mức độ của xu hướng như: rapid, dramatic, steep, consistent, continual, gradual…',
       ),
       'Ghép danh từ và tính từ lại với nhau bạn sẽ được một cụm thể hiện xu hướng tốt hơn, ví dụ: **a noticeable increase** (một sự tăng trưởng đáng chú ý).',
     ),
@@ -178,7 +182,13 @@ export const dynamic: Flow = {
       'Các danh từ thể hiện xu hướng có thể kết hợp với tính từ để mô tả mức độ của sự thay đổi.',
       sample('a noticeable increase', 'Cụm danh từ'),
     ),
-    drill(67, 'Bài tập 4 · Dạng danh từ', 1, 16, 'Hoàn thành bảng sau với thể danh từ của động từ.'),
+    drill(
+      67,
+      'Bài tập 4 · Dạng danh từ',
+      1,
+      16,
+      'Viết một cụm danh từ tương đương với mỗi động từ. Giữ nguyên hướng và mức độ thay đổi, thêm mạo từ khi cần.',
+    ),
   ],
   '4-5': [
     read(
@@ -278,14 +288,11 @@ export const dynamic: Flow = {
       'Áp dụng vào biểu đồ đường',
       figure('london'),
       sample(
-        '1. The proportion of passengers dropped from 400 to just under 150.\n2. The proportion of passengers dropped by just over 150.\n3. There was a decrease in passengers from 400 to just under 150.',
-        'Ví dụ theo bản in',
+        '1. The number of passengers dropped from 400 at 8:00 to 180 at 10:00.\n2. Passenger numbers dropped by 220 over the two hours.\n3. There was a decrease in passenger numbers from 400 to 180.',
+        'Ba cách mô tả cùng một thay đổi',
       ),
-      'Như bạn thấy, điểm bắt đầu là 400 và điểm kết thúc là dưới 150, nên ta sử dụng from… to. Tuy nhiên, nếu muốn trình bày về lượng thay đổi giữa hai điểm, hãy sử dụng giới từ by như ở câu thứ hai. Câu thứ ba chứa danh từ là “a decrease” nên ta có thể sử dụng giới từ in theo sau.',
-      note(
-        'Theo hai mốc 400 và dưới 150, chênh lệch phải là hơn 250. Câu 2 của bản in ghi “just over 150”.',
-        'Đối chiếu số liệu',
-      ),
+      table('Mốc đầu|Mốc cuối|Mức giảm', 'from 400|to 180|by 220'),
+      'Dùng **from … to** để nêu hai mốc, **by** để nêu mức thay đổi và **a decrease in** trước đại lượng giảm.',
     ),
     read(
       74,
@@ -299,7 +306,7 @@ export const dynamic: Flow = {
       'Biểu đồ đường bên dưới mô tả sự thay đổi từ tháng 4 đến tháng 5 và từ tháng 6 đến tháng 7:',
       figure('declineBy'),
       sample(
-        'From April to May the figure declined by 15%.\nFrom June to July the figure increased by a very small amount.',
+        'From April to May, the figure declined by 15 percentage points, from 60% to 45%.\nFrom June to July the figure increased by a very small amount.',
         'By · Mức thay đổi',
       ),
       note(
@@ -311,7 +318,7 @@ export const dynamic: Flow = {
       '3.2. Giới từ biểu thị khoảng thời gian hoặc ngày tháng',
       'Hãy chú ý cách sử dụng in / over / during / between / at. Khi mô tả khoảng thời gian, năm hoặc tháng, bạn cần sử dụng “in” và “over”.',
       sample(
-        'Car production increased by 20% in 2010.\nSales of iPhones declined in January.\nVisitor numbers witnessed fluctuations over the 5 year period.\nCoal exports declined considerably over the two decades.\nPassenger numbers showed a slight increase during the whole period.',
+        'Car production increased by 20% in 2010.\nSales of iPhones declined in January.\nVisitor numbers fluctuated over the five-year period.\nCoal exports declined considerably over the two decades.\nPassenger numbers showed a slight increase during the whole period.',
         'In + tháng/năm · Over / During + khoảng thời gian',
       ),
       sample(
@@ -319,7 +326,7 @@ export const dynamic: Flow = {
         'Between / And · Bắt đầu và kết thúc một khoảng thời gian',
       ),
       sample(
-        'The proportion of car exports stood at 30,000 in 2012.\nSales figures for electronics ended at just under 25% in the last quarter.\nIn 1990 the figure for nuclear energy used in France began at 50%.',
+        'The number of cars exported stood at 30,000 in 2012.\nSales figures for electronics ended at just under 25% in the last quarter.\nIn 1990 the figure for nuclear energy used in France began at 50%.',
         'Begin at / End at / Stood at',
       ),
     ),
@@ -414,7 +421,7 @@ export const dynamic: Flow = {
       'Câu trả lời mẫu',
       sample(elderly, 'Đề bài'),
       figure('elderly'),
-      '**178 words, band 9** · Theo chú thích của sách. Bài mẫu được chia theo đoạn trong phần đáp án.',
+      'Tách xu hướng chung, số liệu quá khứ và dự báo thành các đoạn riêng.',
     ),
     drill(
       81,

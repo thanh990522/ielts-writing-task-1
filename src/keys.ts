@@ -7,18 +7,18 @@ export const intro = [
   'The map shows the growth of a village called Chorleywood between 1868 and 1994.',
 ]
 export const overview = [
-  'Both immigration and emigration rates rose over the period shown, but the figures for immigration were significantly higher. Net migration peaked in 2004 and 2007.',
-  'It is clear that the total amount of acid rain emissions in the UK considerably fell between 1990 and 2007. The most dramatic decrease was seen in the electricity, gas and water supply sector.',
-  'It is noticeable that sportspeople require a diet comprising a significantly higher proportion of carbohydrates than an average diet or a healthy diet. The average diet contains the lowest percentage of carbohydrates but the highest proportion of protein.',
+  'Both immigration and emigration increased over the period, with the number of immigrants consistently exceeding the number of emigrants. Net migration reached its highest point in 2004 and a second, slightly lower peak in 2007.',
+  'It is clear that the total amount of acid rain emissions in the UK fell considerably between 1990 and 2007. The most dramatic decrease was seen in the electricity, gas and water supply sector.',
+  'Overall, the healthy diet for sport contains a higher proportion of carbohydrates than either of the other two diets. The average diet contains the lowest percentage of carbohydrates but the highest proportion of protein.',
   'It is clear that people in the UK spend more time sleeping than doing any other daily activity. Also, there are significant differences between the time spent by men and women on employment/study and housework.',
   'It is clear that there are six distinct stages in this process, from the initial collection of waste paper to the eventual production of usable paper.',
-  'Overall, local calls were the most popular over the whole period, with national and international calls and calls on mobiles second and third respectively. However, the number of minutes spent on international and national calls and mobiles both increased over the period; with mobile minutes increasing dramatically, thus narrowing the gap between the three categories by 2002.',
-  'It is clear that there were more women than men in the drama, painting and languages classes, while in sculpture class men participants outnumbered the women. It can also be seen that the majority of the students were the senior people (aged 50 years and above), while the lowest was those whose aged below 20 years.',
+  'Overall, local calls were the most popular over the whole period, with national and international calls and calls on mobiles second and third respectively. The time spent on national and international calls and on mobile calls increased throughout the period. Mobile calls saw particularly rapid growth, narrowing the gap between the three categories by 2002.',
+  'Overall, women outnumbered men in drama, painting and language classes, while the reverse was true for sculpture. People aged 50 or over formed the largest age group, and those under 20 made up the smallest.',
 ]
 export const choices = [
   [
-    'The table shows the amount of students who study abroad in 2001 and 2011.',
-    'The table shows the number of students who study abroad in 2001 and 2011.',
+    'The table shows the amount of students who studied abroad in 2001 and 2011.',
+    'The table shows the number of students who studied abroad in 2001 and 2011.',
   ],
   [
     'The graph illustrate China’s annual growth rate of exports of goods.',

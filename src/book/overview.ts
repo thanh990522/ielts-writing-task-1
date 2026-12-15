@@ -20,11 +20,11 @@ export const overview: Flow = {
     read(
       36,
       'Cách viết đoạn khái quát',
-      'Bài học thứ hai trong chuỗi bốn bài hướng dẫn viết Writing Task 1 sẽ trình bày:',
+      'Đoạn **Overview** giúp người đọc hình dung bức tranh chung trước khi đi vào số liệu.',
       list(
-        'Thông tin chung và tầm quan trọng của đoạn khái quát – Overview.',
-        'Cách lựa chọn các đặc điểm (features) chính xác cho hai dạng biểu đồ chính: Biểu đồ động (Dynamic Chart) và Biểu đồ tĩnh (Static Chart).',
-        'Hướng dẫn chi tiết các kỹ thuật làm bài (Techniques) kèm những lưu ý quan trọng.',
+        '**Vai trò** Hiểu yêu cầu của đoạn khái quát.',
+        '**Chọn ý chính** Tìm xu hướng ở biểu đồ động và điểm khác biệt ở biểu đồ tĩnh.',
+        '**Kỹ thuật viết** Đúc kết thông tin trong hai đến ba câu.',
       ),
       recurring,
     ),
@@ -37,17 +37,16 @@ export const overview: Flow = {
     read(
       37,
       'Tầm quan trọng của đoạn khái quát',
-      'Đoạn khái quát là một trong những điểm mà giám khảo tập trung vào, vì nó thể hiện khả năng xác định thông tin quan trọng nhất trong biểu đồ cũng như khả năng nhận dạng xu hướng, so sánh của bạn. Nhìn vào hệ thống chấm điểm, ta có thể thấy rằng từ “overview” được nhắc đến ba lần:',
+      'Trong tiêu chí **Task Achievement**, giám khảo xem bạn có xác định được xu hướng, khác biệt hoặc giai đoạn chính hay không.',
       table(
-        'Task Achievement|Mô tả trong sách',
+        'Task Achievement|Cách trình bày tổng quan',
         'Band 5|Recounts detail mechanically with no clear overview; there may be no data to support the description.',
         'Band 6|Presents an overview with information appropriately selected.',
         'Band 7|Presents a clear overview of main trends, differences or stages.',
       ),
-      'Điều này có nghĩa là để đạt được band 5 cho tiêu chí Đáp ứng yêu cầu đề bài, ta phải đưa ra được đoạn khái quát. Không có nó, ta chỉ có thể đạt mức dưới 5. Nếu biết lựa chọn số liệu phù hợp đưa vào đoạn khái quát, ta sẽ đạt được band 6, và nếu đoạn khái quát thể hiện được xu hướng chính hay những khác biệt rõ rệt, ta sẽ đạt được band 7 cho tiêu chí này.',
       note(
-        'Đoạn trên là cách giải thích của sách. Khi tự đánh giá, cần đối chiếu toàn bộ tiêu chí hiện hành. Một đặc điểm riêng lẻ chưa đủ để xác định band.',
-        'Ghi chú bổ sung',
+        'Ưu tiên những xu hướng và khác biệt lớn nhất. Dành các số liệu chi tiết để minh họa trong phần thân bài.',
+        'Chiến lược viết',
       ),
     ),
     read(
@@ -105,7 +104,7 @@ export const overview: Flow = {
       'Bài tập 3 · Hàng tiêu dùng',
       2,
       2,
-      'Hãy nhìn vào biểu đồ bên dưới và chọn ra những đặc điểm nổi bật nhất. Tham khảo các câu hỏi bên trên.',
+      'Tìm điểm giống và khác nhau nổi bật nhất giữa hai nước. Hãy chú ý nhóm hàng có mức chi cao nhất và thấp nhất.',
       sample(goods, 'Đề bài'),
     ),
     drill(
@@ -115,7 +114,7 @@ export const overview: Flow = {
       5,
       'Trước khi tìm hiểu các kỹ thuật để viết một đoạn khái quát tốt, hãy nhìn vào đoạn khái quát ví dụ dưới đây và trả lời những câu hỏi:',
       sample(
-        'Overall, the UK spent more money on consumer goods than France in the period given. Both the British and the French spent most of their money on cars whereas the least amount of money was spent on perfume in the UK compared to cameras in France.',
+        'Overall, the UK spent more money on consumer goods than France in the period given. Cars accounted for the highest expenditure in both countries, while spending was lowest on perfume in the UK and on cameras in France.',
         'Đoạn khái quát',
       ),
     ),
@@ -248,7 +247,7 @@ export const overview: Flow = {
       'Bài tập 7 · Phương pháp A và B',
       1,
       2,
-      'Nhìn vào các biểu đồ tròn dưới đây, đọc đoạn khái quát và chỉ ra phương pháp nào được dùng để mô tả các đặc điểm chính của mỗi biểu đồ.',
+      'Đọc đoạn khái quát và xác định phương pháp được sử dụng. Chọn **A** nếu so sánh tỷ trọng lớn nhất và nhỏ nhất, **B** nếu mô tả sự thay đổi, hoặc **A / B** nếu có cả hai.',
     ),
     read(
       50,

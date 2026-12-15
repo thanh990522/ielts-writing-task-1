@@ -16,6 +16,7 @@ import { useAssessor } from './useGrading'
 import { corrected, criteria, type Assessment } from './assess'
 import { rubricUrl, rubricVersion } from './rubric'
 import { handoff, submission } from './source'
+import { useSchool } from '../school'
 import './grading.css'
 
 const names = {
@@ -25,7 +26,6 @@ const names = {
   GRA: 'Độ đa dạng và chính xác ngữ pháp',
 }
 const calibration = 'Chưa hiệu chỉnh bằng bộ bài có điểm tham chiếu.'
-const reports = lessons.filter((l) => l.tasks.some((t) => t.report))
 function Spinner() {
   return <LoaderCircle size={17} aria-hidden className="ai-spinner" />
 }
@@ -47,7 +47,9 @@ function Elapsed({ started }: { started: number }) {
 export function GradingPage({ from }: { from?: string }) {
   const { enable, disable, model, error, loading, jobs } = useAssessor()
   const input = useRef<HTMLInputElement>(null)
-  const back = lessons.find((l) => l.id === from)
+  const { closed } = useSchool()
+  const reports = lessons.filter((l) => !closed.includes(l.id) && l.tasks.some((t) => t.report))
+  const back = lessons.find((l) => l.id === from && !closed.includes(l.id))
   const pending = Object.keys(jobs).filter((key) => !jobs[key].failed)
   return (
     <div className="ai-page">
@@ -91,7 +93,10 @@ export function GradingPage({ from }: { from?: string }) {
                 <p role="status">Đang xử lý {pending.length} bài. Tắt AI sẽ hủy các lượt đang chấm.</p>
               )}
               <div className="ai-buttons">
-                <a href={'#tap/' + (back || reports[0]).id} className="primary">
+                <a
+                  href={back || reports.length ? '#tap/' + (back || reports[0]).id : '#luyen-tap'}
+                  className="primary"
+                >
                   {back ? 'Trở lại làm bài' : 'Viết bài đầu tiên'} <ArrowRight />
                 </a>
                 <button className="text" onClick={disable}>
@@ -175,11 +180,11 @@ export function GradingPage({ from }: { from?: string }) {
         </p>
         <p>
           Câu và đoạn riêng chỉ nhận góp ý. Bộ đếm tính các từ ghép có gạch nối, số thập phân và tỷ lệ
-          phần trăm liền nhau là một từ. Hãy kiểm tra lại dẫn chứng và số liệu với sách vì AI có thể
+          phần trăm liền nhau là một từ. Hãy kiểm tra lại dẫn chứng và số liệu với đề bài vì AI có thể
           sai. {calibration}
         </p>
         <a className="text" href={rubricUrl} target="_blank" rel="noreferrer">
-          {rubricVersion} · trang 3–5 ↗
+          {rubricVersion} ↗
         </a>
       </section>
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import type { Assessment } from './ai/assess'
+import { reconcile, restoreLearning } from './path'
 import type { Response } from './attempts'
 export type Learning = {
   done: string[]
@@ -9,6 +10,8 @@ export type Learning = {
   answers: Record<string, Response>
   dates: string[]
   last?: string
+  read?: string[]
+  cursor?: Record<string, string>
   question?: Record<string, number>
   name: string
   list: boolean
@@ -27,7 +30,8 @@ const key = 'ielts-studio-v1'
 export function useProgress() {
   const [progress, set] = useState<Learning>(() => {
     try {
-      return { ...initial, ...JSON.parse(localStorage.getItem(key) || '{}') }
+      const data = { ...initial, ...JSON.parse(localStorage.getItem(key) || '{}') } as Learning
+      return restoreLearning(data)
     } catch {
       return initial
     }
@@ -42,7 +46,10 @@ export function useProgress() {
     }
   }, [progress])
   function update(patch: Partial<Learning>) {
-    set((previous) => ({ ...previous, ...patch }))
+    set((previous) => {
+      const next = { ...previous, ...patch }
+      return patch.read || patch.answers ? reconcile(next) : next
+    })
   }
   function saveAI(id: string, submitted: string, ai: Assessment) {
     set((prev) => {

@@ -18,14 +18,14 @@ const terms = [
   'carbohydrates,protein,fat',
   'spending|expenditure,countries',
   'paper,recycling|recycled|recycle',
-  'chorleywood|chorletwood,village,development|growth|grew|developed',
+  'chorleywood,village,development|growth|grew|developed',
 ]
 const prompts = [
-  'The given graph illustrates UK acid rain emissions, measured in millions of tones, from four different sectors between 1990 and 2007.',
+  'The given graph illustrates UK acid rain emissions, measured in millions of tonnes, from four different sectors between 1990 and 2007.',
   'The pie charts compare the proportion of carbohydrates, protein and fat in three different diets.',
   'The table shows percentages of consumer spending on different items in five different countries in 2002.',
   'The flow chart shows the process of waste paper recycling.',
-  'The map indicates the development of the village called Chorletwood between 1868 and 1994.',
+  'The map indicates the development of the village called Chorleywood between 1868 and 1994.',
 ]
 const rewrite = (home: boolean) =>
   (home ? intro : prompts).map((a, i) => {
@@ -33,13 +33,7 @@ const rewrite = (home: boolean) =>
     return write(
       (home ? 'Bài tập về nhà ' : 'Bài tập 2 · Đề ') + (i + 1) + ' · Viết lại mở bài.\n' + topics[n],
       a,
-      (home
-        ? ''
-        : n === 1
-          ? 'Sách in “tones”. Đơn vị trên hình là tonnes. '
-          : n === 5
-            ? 'Đáp án trang 242 in “Chorletwood”. Tên trên bản đồ là Chorleywood. '
-            : '') + 'Kiểm tra loại hình, đối tượng, địa điểm và khoảng thời gian nếu có.',
+      'Kiểm tra loại hình, đối tượng, địa điểm và khoảng thời gian nếu có.',
       terms[n].split(','),
       introPlots[n],
     )
@@ -114,7 +108,7 @@ export const openingChapters: Chapter[] = [
         undefined,
         [],
         [
-          'Đọc bảng mô tả từng mức điểm trong sách. Đánh dấu điều bạn đã làm được và điều còn thiếu trong từng tiêu chí.',
+          'Đọc bảng mô tả từng mức điểm. Đánh dấu điều bạn đã làm được và điều còn thiếu trong từng tiêu chí.',
           'Task Achievement xem xét mức độ đáp ứng đề. Coherence and Cohesion xét bố cục và cách liên kết ý. Lexical Resource xét từ vựng. Grammatical Range and Accuracy xét độ đa dạng và chính xác của ngữ pháp.',
         ],
         'The figure increased steadily. There was a steady increase in the figure.',
@@ -130,7 +124,7 @@ export const openingChapters: Chapter[] = [
               ][i] +
               '? Viết tên tiếng Anh.',
             a,
-            'Xem mô tả trong bảng tiêu chí ở trang 16–18.',
+            'Mỗi tiêu chí chiếm 25% điểm Task 1.',
             [['TA'], ['CC', 'Coherence & Cohesion'], ['LR'], ['GRA']][i],
           ),
         ),
@@ -180,17 +174,17 @@ export const openingChapters: Chapter[] = [
           ...[
             'The graph provides information about the income trends of four cafes over the last year.',
             'The line graph gives information on UK people attend cinema.',
-            'The paragraph gives information from a 2008 report about people in the USA have consumed since 1980.',
-            'The table below gives information on the country of origin where the visitors came from.',
+            'The paragraph gives information from a 2008 report about people in the USA have consumed coffee since 1980.',
+            'The table below gives information on the visitors’ countries of origin.',
           ].map((s, i) => ({
             ...blank(
               'Bài tập 4 · True hay False?\n' + s,
               i === 0 || i === 3 ? 'True' : 'False',
               [
                 'Cụm provides information about đi với danh từ.',
-                'Sửa thành UK people attending / who attend cinema.',
-                'Đáp án trang 243 thêm how many trước people. Xem nguyên câu trong sách.',
-                'Đáp án trong sách là True.',
+                'Dùng people in the UK who go to the cinema.',
+                'Sau about, dùng mệnh đề bắt đầu bằng how much để diễn đạt lượng tiêu thụ.',
+                'Cụm the country of origin xác định quốc gia xuất phát của khách.',
               ][i],
               i === 0 || i === 3 ? ['đúng', 'T'] : ['sai', 'F'],
             ),
@@ -198,16 +192,16 @@ export const openingChapters: Chapter[] = [
           })),
           write(
             'Bài tập 4 · Giải thích và sửa lỗi “UK people attend cinema” bằng một mệnh đề quan hệ.',
-            'The line graph gives information on UK people who attend cinema.',
-            'Dùng who attend hoặc rút gọn thành attending.',
-            ['who attend|attending'],
+            'The line graph gives information on people in the UK who go to the cinema.',
+            'Dùng who go hoặc rút gọn thành going để bổ nghĩa cho people.',
+            ['who go|going|who attend|attending'],
           ),
           {
             ...write(
-              'Bài tập 4 · Giải thích và sửa câu sai. The paragraph gives information from a 2008 report about people in the USA have consumed since 1980.',
-              'The paragraph gives information from a 2008 report about how many people in the USA have consumed since 1980.',
-              'Mẫu in thêm how many để mở đầu mệnh đề sau about. Cần kiểm tra ngữ cảnh để xác định đối tượng được tiêu thụ.',
-              ['how many', 'usa'],
+              'Bài tập 4 · Giải thích và sửa câu sai. The paragraph gives information from a 2008 report about people in the USA have consumed coffee since 1980.',
+              'The paragraph gives information from a 2008 report about how much coffee people in the USA have consumed since 1980.',
+              'Coffee là danh từ không đếm được nên dùng how much coffee.',
+              ['how much', 'usa'],
             ),
             key: 243,
           },
@@ -286,7 +280,7 @@ export const openingChapters: Chapter[] = [
                 : ' was produced in Colombia between 1997 and 2007.'),
             i < 2
               ? 'DVDs là danh từ đếm được số nhiều.'
-              : 'Đáp án trang 243 để dấu ba chấm. Câu này đã điền thêm thời gian theo đề.',
+              : 'Giữ nguyên quốc gia và khoảng thời gian khi chuyển cấu trúc.',
             [phrase, i < 2 ? 'dvds' : 'chocolate'],
           ),
         ),
@@ -314,7 +308,7 @@ export const openingChapters: Chapter[] = [
               ['Subject', 'Verb', 'What', 'When', 'Where'][i] +
               ' trong câu sau.\nThe graph below shows the proportion of the population aged 65 and over between 1940 and 2040 in three different countries.',
             a,
-            'Tham khảo cách chia năm cột ở trang 243. Các cụm tương đương cũng có thể phù hợp.',
+            'Xác định chủ ngữ, động từ, đối tượng, thời gian và địa điểm.',
           ),
           plot: 'elderly',
         })),
@@ -454,7 +448,7 @@ export const openingChapters: Chapter[] = [
           [
             'museums',
             'Khách tham quan ba bảo tàng',
-            'Overall, it is clear that there were upward trends in the number of visitors to MET-New York and National-China museums over a 5-year period, while the figure for the visitors to Edo-Tokyo museum saw a significant decrease. Another noticeable point is that National was the most popular museum in 2005, although it had the lowest figure of three museums at the beginning of the period.',
+            'Overall, visitor numbers at the Met in New York and the National Museum of China rose over the five-year period, while attendance at the Edo-Tokyo Museum fell significantly. The National Museum of China attracted the most visitors in 2005, despite having the fewest at the start of the period.',
             'met|new york,china|national,edo|tokyo',
           ],
           [
@@ -697,7 +691,7 @@ export const dynamicStart: Lesson[] = [
       'Xếp từng động từ ở thì quá khứ vào nhóm A · tăng, B · giảm, C · tăng mạnh, D · giảm mạnh. Với double và halve, chú ý sự thay đổi gấp đôi hoặc còn một nửa.',
     ],
     'rise → rose · go down → went down',
-    'Soared, plummeted đã bao hàm mức thay đổi mạnh. Đọc bảng trang 62–63 để phân biệt các từ gần nghĩa.',
+    'Soared, plummeted đã bao hàm mức thay đổi mạnh. Chọn trạng từ phù hợp với mức độ thay đổi.',
     verbs.map(([v, a], i) => {
       const group = ['double', 'jump', 'rocket', 'shoot up', 'soar', 'surge'].includes(v)
         ? 'C'
@@ -711,15 +705,7 @@ export const dynamicStart: Lesson[] = [
           v +
           '” ở quá khứ thuộc nhóm nào? A tăng, B giảm, C tăng mạnh, D giảm mạnh. Nhập nhóm / động từ quá khứ.',
         group + ' / ' + a,
-        ([2, 8].includes(i)
-          ? 'Động từ này không có trong bảng đáp án trang 249. Đây là gợi ý bổ sung. '
-          : '') +
-          v +
-          ' → ' +
-          a +
-          '. Nhóm ' +
-          group +
-          '.',
+        v + ' → ' + a + '. Nhóm ' + group + '.',
         [a + ' / ' + group, ...([2, 8].includes(i) ? [(i === 2 ? 'A' : 'B') + ' / ' + a] : [])],
       )
     }),
@@ -757,7 +743,7 @@ export const dynamicStart: Lesson[] = [
           ][i] +
           '?',
         a,
-        'Đối chiếu nhóm từ ở trang 249.',
+        'So sánh mức độ và tốc độ thay đổi khi chọn trạng từ.',
       ),
       unordered: true,
     })),

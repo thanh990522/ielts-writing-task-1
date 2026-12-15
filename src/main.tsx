@@ -17,7 +17,9 @@ import {
   NotebookPen,
   Bookmark,
   PencilLine,
-  LibraryBig,
+  ShieldCheck,
+  ClipboardList,
+  LockKeyhole,
   PanelLeft,
   Search,
   Flame,
@@ -47,12 +49,15 @@ import {
 } from 'lucide-react'
 import { bookLength, chapters, lessons, taskCount, twoDigits, type CourseLesson } from './course'
 import { useProgress, streak, type Store } from './progress'
-import Study from './Study'
+import Study, { ClosedLesson } from './Study'
 import { GradingPage } from './ai/Grading'
 import { GradingContext, useGrading } from './ai/useGrading'
 import ReviewList from './ReviewList'
 import { findReviews } from './attempts'
-import { readBooks } from './books'
+import { School, useSchool } from './school'
+import { assigned, statsFor, formatDue, assignmentLink } from './classroom'
+import { nextLessonIn, resumeLink, progressOf, lessonMeter, currentStep } from './path'
+import { Homework } from './Homework'
 import '@fontsource/be-vietnam-pro/400.css'
 import '@fontsource/be-vietnam-pro/500.css'
 import '@fontsource/be-vietnam-pro/600.css'
@@ -60,6 +65,7 @@ import '@fontsource/be-vietnam-pro/700.css'
 import '@fontsource/be-vietnam-pro/800.css'
 import './styles.css'
 import './book/book.css'
+import './hct.css'
 import { units, bookUnit } from './book/blocks'
 import { searchText } from './book/program'
 
@@ -68,11 +74,11 @@ const bookQuestions = bookLessons.reduce((sum, l) => sum + l.tasks.length, 0)
 const titles = ['Mở bài', 'Đoạn khái quát', 'Biểu đồ động', 'Biểu đồ tĩnh']
 const unitStyle = (index: number) => styleFor([0, 2, 3, 4][index])
 
-const Original = lazy(() => import('./Original'))
-const Reader = lazy(() => import('./Reader'))
+const Admin = lazy(() => import('./Admin'))
 const links = [
   ['tong-quan', 'Tổng quan', LayoutDashboard],
   ['luyen-tap', 'Luyện tập', PencilLine],
+  ['homework', 'Homework', ClipboardList],
   ['cham-ai', 'Chấm AI', Sparkles],
   ['on-lai', 'Câu cần ôn', ListRestart],
   ['da-luu', 'Đã lưu', Bookmark],
@@ -90,8 +96,7 @@ const theme = [
   ['#c55042', '#ffe5df'],
   ['#98721a', '#fff2c8'],
 ]
-const filters = ['Tất cả chương', 'Chưa học', 'Đang học', 'Đã hoàn thành', 'Theo sách', 'Bổ trợ']
-const fraction = (part: number, total: number) => Math.round((100 * part) / total)
+const filters = ['Tất cả chương', 'Chưa học', 'Đang học', 'Đã hoàn thành', 'Khóa chính', 'Bổ trợ']
 const styleFor = (index: number) =>
   ({
     '--accent': theme[index % 9][0],
@@ -122,13 +127,14 @@ function Sidebar({
 }) {
   const { progress } = store
   const count = progress.done.length
-  const percent = fraction(count, lessons.length)
+  const percent = progressOf(lessons, progress)
+  const pending = assigned(useSchool()).filter((h) => !statsFor(h, progress).complete).length
   return (
     <aside className="sidebar">
       <a className="brand" href="#tong-quan" onClick={close}>
         <img src="./logo.svg" alt="" />
         <span>
-          IELTS <strong>Studio</strong>
+          IELTS <em>with</em> <strong>HCT</strong>
         </span>
       </a>
       <nav
@@ -141,6 +147,7 @@ function Sidebar({
             <a href={'#' + slug} key={slug} className={route === slug ? 'active' : ''}>
               <Icon />
               {title}
+              {slug === 'homework' && pending > 0 && <small className="review-badge">{pending}</small>}
               {slug === 'on-lai' && reviewCount > 0 && (
                 <small className="review-badge">{reviewCount}</small>
               )}
@@ -149,7 +156,7 @@ function Sidebar({
           ))}
         </div>
         <div className="side-links formats">
-          <h4>HỌC THEO SÁCH</h4>
+          <h4>CHUYÊN ĐỀ</h4>
           {units.map((u, i) => (
             <a
               href={'#bai/' + (i + 1)}
@@ -179,21 +186,22 @@ function Sidebar({
           </div>
         </details>
         <div className="side-links resources">
-          <a href="#sach" className={route === 'sach' ? 'active' : ''}>
-            <LibraryBig /> Sách gốc
+          <a href="#admin" className={route === 'admin' ? 'active' : ''}>
+            <ShieldCheck />
+            Quản trị
           </a>
         </div>
       </nav>
       <a href="#tien-do" className="progress-box">
         <div className="between-row">
           <span>
-            <Trophy size={18} /> Tiến độ học
+            <Trophy size={18} /> Toàn khóa
           </span>
           <b>{percent}%</b>
         </div>
         <progress value={percent} max="100" />
         <small>
-          {count}/{lessons.length} bài học đã hoàn thành
+          {count}/{lessons.length} bài đã hoàn thành
         </small>
       </a>
     </aside>
@@ -202,9 +210,9 @@ function Sidebar({
 
 function Hero({ store }: { store: Store }) {
   const { progress } = store
-  const last =
-    lessons.find((l) => l.id === progress.last && !progress.done.includes(l.id)) ??
-    lessons.find((l) => !progress.done.includes(l.id))
+  const { closed } = useSchool()
+  const available = lessons.filter((l) => !closed.includes(l.id))
+  const last = nextLessonIn(available, progress)
   return (
     <section className="hero">
       <div className="hero-copy">
@@ -217,21 +225,23 @@ function Hero({ store }: { store: Store }) {
         <div className="stats">
           <span>
             <Layers3 />
-            {units.length} bài theo sách
+            {units.length} chuyên đề
           </span>
           <span>
             <BookOpen />
-            {bookLessons.length} phần
+            {bookLessons.length} bài học
           </span>
           <span>
             <PencilLine />
             {bookQuestions} câu
           </span>
         </div>
-        <a className="start" href={'#hoc/' + (last?.id ?? lessons[0].id)}>
-          {!last ? 'Ôn tập lại' : progress.last ? 'Tiếp tục học' : 'Bắt đầu học'}{' '}
-          <ArrowRight size={19} />
-        </a>
+        {available.length > 0 && (
+          <a className="start" href={last ? resumeLink(last, progress) : '#hoc/' + available[0].id}>
+            {!last ? 'Ôn tập lại' : progress.last ? 'Tiếp tục học' : 'Bắt đầu học'}{' '}
+            <ArrowRight size={19} />
+          </a>
+        )}
       </div>
       <div className="rings" aria-hidden="true" />
       <img className="hero-art" src="./course.webp" alt="Sách mở, bút máy và các biểu đồ IELTS" />
@@ -260,7 +270,9 @@ function Save({ index, store }: { index: number; store: Store }) {
 function UnitOverview({ store, index }: { store: Store; index: number }) {
   const unit = units[index]
   const members = bookLessons.filter((l) => bookUnit(l.chapterIndex) === index)
-  const current = members.find((l) => !store.progress.done.includes(l.id))
+  const { closed } = useSchool()
+  const available = members.filter((l) => !closed.includes(l.id))
+  const current = nextLessonIn(available, store.progress)
   return (
     <>
       <a className="text" href="#tong-quan">
@@ -270,17 +282,33 @@ function UnitOverview({ store, index }: { store: Store; index: number }) {
       <div className="chapter-heading" style={unitStyle(index)}>
         <div>
           <strong>
-            Bài {twoDigits(index + 1)} · {unit.en}
+            Chuyên đề {twoDigits(index + 1)} · {unit.en}
           </strong>
           <h1>{unit.name}</h1>
           <p>
-            Trang {unit.pages.join('–')} · {members.length} phần ·{' '}
-            {members.reduce((s, l) => s + l.tasks.length, 0)} câu luyện tập
+            {members.length} bài học · {members.reduce((s, l) => s + l.tasks.length, 0)} câu luyện tập
           </p>
-          <a className="primary" href={'#hoc/' + (current?.id ?? unit.start)}>
-            {!current ? 'Ôn lại' : current.id === unit.start ? 'Bắt đầu học' : 'Học tiếp'}
-            <ArrowRight />
-          </a>
+          <progress
+            className="unit-progress"
+            value={progressOf(members, store.progress)}
+            max={100}
+            aria-label="Tiến độ chuyên đề"
+          />
+          {available.length ? (
+            <a className="primary" href={resumeLink(current || available[0], store.progress)}>
+              {!current
+                ? 'Ôn lại'
+                : store.progress.cursor?.[current.id] || progressOf(members, store.progress) > 0
+                  ? 'Học tiếp'
+                  : 'Bắt đầu học'}
+              <ArrowRight />
+            </a>
+          ) : (
+            <span className="lock-label">
+              <LockKeyhole />
+              Đang đóng
+            </span>
+          )}
         </div>
         <div className="art" />
       </div>
@@ -303,28 +331,30 @@ function UnitOverview({ store, index }: { store: Store; index: number }) {
 
 function UnitCards({ store }: { store: Store }) {
   const { progress } = store
+  const { closed } = useSchool()
   return (
     <div className={'unit-cards' + (progress.list ? ' vertical' : '')}>
       {units.map((u, i) => {
         const members = bookLessons.filter((l) => bookUnit(l.chapterIndex) === i)
-        const pc = fraction(members.filter((l) => progress.done.includes(l.id)).length, members.length)
-        const start = members.find((l) => !progress.done.includes(l.id))?.id ?? u.start
+        const pc = progressOf(members, progress)
+        const available = members.filter((l) => !closed.includes(l.id))
+        const start = nextLessonIn(available, progress) ?? available[0]
         return (
           <div className="unit-card" key={u.start} style={unitStyle(i)}>
             <a href={'#bai/' + (i + 1)} className="card-image">
               <div>
                 <div className="unit-no">
-                  Bài {twoDigits(i + 1)} <span>· {u.en}</span>
+                  Chuyên đề {twoDigits(i + 1)} <span>· {u.en}</span>
                 </div>
                 <h3>{u.name}</h3>
                 <div className="stats">
                   <span>
                     <BookOpenText />
-                    Tr. {u.pages.join('–')}
+                    {members.length} bài học
                   </span>
                   <span>
                     <PencilLine />
-                    {members.length} phần
+                    {members.reduce((sum, l) => sum + l.tasks.length, 0)} câu
                   </span>
                 </div>
               </div>
@@ -336,14 +366,89 @@ function UnitCards({ store }: { store: Store }) {
               </a>
               <progress max="100" value={pc} aria-label={'Tiến độ bài ' + (i + 1)} />
               <small>{pc}%</small>
-              <a href={'#hoc/' + start} className="text">
-                {pc === 100 ? 'Ôn lại' : pc ? 'Học tiếp' : 'Vào học'} <ArrowRight />
-              </a>
+              {start ? (
+                <a href={resumeLink(start, progress)} className="text">
+                  {pc === 100 ? 'Ôn lại' : pc ? 'Học tiếp' : 'Vào học'} <ArrowRight />
+                </a>
+              ) : (
+                <span className="lock-label">
+                  <LockKeyhole />
+                  Đóng
+                </span>
+              )}
             </div>
           </div>
         )
       })}
     </div>
+  )
+}
+
+function LearningSummary({ store }: { store: Store }) {
+  const { progress } = store
+  const school = useSchool()
+  const unlocked = lessons.filter((l) => !school.closed.includes(l.id))
+  const current = nextLessonIn(unlocked, progress)
+  const work = assigned(school)
+    .map((h) => ({ h, ...statsFor(h, progress) }))
+    .filter((w) => !w.complete)
+    .sort((a, b) => (a.h.due || 'z').localeCompare(b.h.due || 'z'))[0]
+  if (!work && !progress.last) return null
+  const pc = progressOf(bookLessons, progress)
+  const reviews = findReviews(progress.answers).filter(
+    (r) => !school.closed.includes(r.lesson.id),
+  ).length
+  return (
+    <section className="learning-summary" aria-label="Kế hoạch học tập">
+      <a href="#tien-do" className="learning-progress">
+        <span className="progress-ring" style={{ '--value': pc + '%' } as CSSProperties}>
+          <Trophy />
+        </span>
+        <span>
+          <small>Khóa chính</small>
+          <strong>{pc}% đã học</strong>
+        </span>
+      </a>
+      {current && (
+        <a href={resumeLink(current, progress)}>
+          <span className="summary-icon">
+            <BookOpenText />
+          </span>
+          <span>
+            <small>
+              {progress.cursor?.[current.id] ? 'Đang học' : 'Kế tiếp'} · {current.chapter.title}
+            </small>
+            <strong>{current.title}</strong>
+          </span>
+          <ChevronRight />
+        </a>
+      )}
+      {work ? (
+        <a href={assignmentLink(work.h, work.question)}>
+          <span className="summary-icon due">
+            <ClipboardList />
+          </span>
+          <span>
+            <small>Homework · {work.late ? 'Quá hạn' : formatDue(work.h.due)}</small>
+            <strong>{work.h.title}</strong>
+          </span>
+          <ChevronRight />
+        </a>
+      ) : (
+        reviews > 0 && (
+          <a href="#on-lai">
+            <span className="summary-icon due">
+              <ListRestart />
+            </span>
+            <span>
+              <small>Ôn tập</small>
+              <strong>{reviews} câu cần xem lại</strong>
+            </span>
+            <ChevronRight />
+          </a>
+        )
+      )}
+    </section>
   )
 }
 
@@ -353,7 +458,7 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
   const shown = chapters
     .map((chapter, i) => {
       const members = lessons.filter((l) => l.chapterIndex === i)
-      const pc = fraction(members.filter((l) => progress.done.includes(l.id)).length, members.length)
+      const pc = progressOf(members, progress)
       const started = members.some(
         (l) => l.id === progress.last || l.tasks.some((_, n) => progress.answers[l.id + '-' + n]),
       )
@@ -371,7 +476,12 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
     )
   return (
     <>
-      {!bookmarks && <Hero store={store} />}
+      {!bookmarks && (
+        <>
+          <Hero store={store} />
+          <LearningSummary store={store} />
+        </>
+      )}
       <div className="section-title">
         <h2>{bookmarks ? 'Chương đã lưu' : 'Lộ trình học'}</h2>
         <div className="toolbar">
@@ -469,14 +579,10 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
             document.querySelector('.section-title')?.scrollIntoView()
           }}
         >
-          {filter === 4 ? 'Xem 9 chương bổ trợ' : 'Quay về 4 bài theo sách'}
+          {filter === 4 ? 'Xem 9 chương bổ trợ' : 'Quay về khóa chính'}
           <ArrowRight />
         </button>
       )}
-      <p className="credit">
-        <a href="#sach">IELTS từ A đến Z · Writing Task 1</a> · 4 bài chia thành 9 chương và 9 chương bổ
-        trợ do IELTS Studio biên soạn.
-      </p>
     </>
   )
 }
@@ -493,27 +599,38 @@ function Empty({ icon, title, children }: { icon: ReactNode; title: string; chil
 
 function LessonList({ members, store, mode }: { members: CourseLesson[]; store: Store; mode: string }) {
   const { progress } = store
+  const { closed } = useSchool()
   return (
     <div className="lesson-list panel">
       {members.map((l) => {
         const done = progress.done.includes(l.id)
-        const answered = l.tasks.filter((_, i) => progress.answers[l.id + '-' + i]?.submitted).length
+        const meter = lessonMeter(l, progress)
+        const locked = closed.includes(l.id)
         return (
           <a
             key={l.id}
+            aria-disabled={locked}
             href={
-              (mode === 'luyen-tap' ? '#tap/' : '#hoc/') + l.id + (mode === 'ghi-chu' ? '/ghi-chu' : '')
+              locked
+                ? undefined
+                : mode === 'luyen-tap'
+                  ? '#tap/' + l.id
+                  : mode === 'ghi-chu'
+                    ? '#hoc/' + l.id + '/ghi-chu'
+                    : resumeLink(l, progress)
             }
           >
             <div className={'number' + (done ? ' done' : '')}>
-              {done ? <Check /> : twoDigits(l.index + 1)}
+              {locked ? <LockKeyhole /> : done ? <Check /> : twoDigits(l.index + 1)}
             </div>
             <div>
               <small>
-                {l.pages ? 'Tr. ' + l.pages[0] : 'Bổ trợ'} · {l.chapter.title} · {answered}/
-                {l.tasks.length} bài tập đã nộp
+                {locked
+                  ? 'Đang đóng'
+                  : l.chapter.title + ' · ' + meter.done + '/' + meter.total + ' bước'}
               </small>
               <h3>{l.title}</h3>
+              {!locked && <progress value={meter.done} max={meter.total} aria-label={l.title} />}
               {mode === 'ghi-chu' && <p>{progress.notes[l.id]}</p>}
             </div>
             <ChevronRight />
@@ -535,22 +652,15 @@ function Library({
 }) {
   const [selected, setSelected] = useState(-1)
   const { progress } = store
-  const [books, setBooks] = useState<string[]>([])
   const chapter = chapters[chapterIndex]
-  useEffect(() => {
-    if (chapter)
-      readBooks()
-        .then((items) =>
-          setBooks(items.filter((book) => book.chapter === chapterIndex).map((book) => book.name)),
-        )
-        .catch(() => setBooks([]))
-  }, [chapterIndex])
+  const { closed } = useSchool()
   const members = lessons.filter((l) => {
     if (chapter) return l.chapterIndex === chapterIndex
     if (route === 'ghi-chu') return !!progress.notes[l.id]?.trim()
     return selected === -1 || l.chapterIndex === selected
   })
-  const items = members.filter((l) => !progress.done.includes(l.id))
+  const available = members.filter((l) => !closed.includes(l.id))
+  const items = available.filter((l) => !progress.done.includes(l.id))
   const submitted = Object.values(progress.answers).filter((v) => v.submitted).length
   return (
     <>
@@ -566,14 +676,21 @@ function Library({
             </strong>
             <h1>{chapter.title}</h1>
             <p>{chapter.subtitle}</p>
-            <a className="primary" href={'#hoc/' + (items[0] || members[0]).id}>
-              {items.length === 0
-                ? 'Ôn lại chương'
-                : items.length === members.length
-                  ? 'Bắt đầu chương'
-                  : 'Tiếp tục học'}
-              <ArrowRight />
-            </a>
+            {available.length > 0 ? (
+              <a className="primary" href={resumeLink(items[0] || available[0], progress)}>
+                {items.length === 0
+                  ? 'Ôn lại chương'
+                  : items.length === members.length
+                    ? 'Bắt đầu chương'
+                    : 'Tiếp tục học'}
+                <ArrowRight />
+              </a>
+            ) : (
+              <span className="lock-label">
+                <LockKeyhole />
+                Đang đóng
+              </span>
+            )}
           </div>
           <div className="art" />
           <Save index={chapterIndex} store={store} />
@@ -587,13 +704,6 @@ function Library({
               : 'Luyện tập'}
         </h1>
       )}
-      {books.map((name) => (
-        <a key={name} className="book panel" href={'#tu-sach/' + encodeURIComponent(name)}>
-          <BookOpen /> {name}
-          <small>Đọc sách gốc</small>
-          <ChevronRight />
-        </a>
-      ))}
       {route === 'tien-do' && (
         <div className="metrics">
           <div>
@@ -677,20 +787,22 @@ function Modal({ close, children }: { close: () => void; children: ReactNode }) 
 
 function SearchBox({ close }: { close: () => void }) {
   const [query, setQuery] = useState('')
-  const results = lessons.filter((l) =>
-    normalize(
-      [
-        l.chapter.title,
-        l.chapter.subtitle,
-        l.pages?.map((p) => 'trang ' + p).join(' '),
-        l.title,
-        searchText(l),
-        ...l.steps,
-        l.example,
-        l.tip,
-        ...l.tasks.map((t) => t.prompt),
-      ].join(' '),
-    ).includes(normalize(query.trim())),
+  const { closed } = useSchool()
+  const results = lessons.filter(
+    (l) =>
+      !closed.includes(l.id) &&
+      normalize(
+        [
+          l.chapter.title,
+          l.chapter.subtitle,
+          l.title,
+          searchText(l),
+          ...l.steps,
+          l.example,
+          l.tip,
+          ...l.tasks.map((t) => t.prompt),
+        ].join(' '),
+      ).includes(normalize(query.trim())),
   )
   return (
     <Modal close={close}>
@@ -727,12 +839,21 @@ function App() {
   const grading = useGrading(store)
   const { progress, update } = store
   const [path, setPath] = useState(location.hash)
-  const reviews = useMemo(() => findReviews(progress.answers), [progress.answers])
-  const [route = 'tong-quan', id, option] = path.slice(1).split('/').filter(Boolean)
+  const school = useSchool()
+  const reviews = useMemo(
+    () => findReviews(progress.answers).filter((r) => !school.closed.includes(r.lesson.id)),
+    [progress.answers, school],
+  )
+  const [route = 'tong-quan', id, option, flag, assignmentId] = path.slice(1).split('/').filter(Boolean)
   const [modal, setModal] = useState('')
   const [compact, setCompact] = useState(false)
   const [drawer, setDrawer] = useState(false)
   const lesson = ['hoc', 'tap'].includes(route) ? lessons.find((l) => l.id === id) : undefined
+  const step = lesson ? currentStep(lesson, route, option, progress) : undefined
+  const homework =
+    flag === 'hw' && lesson
+      ? assigned(school).find((h) => h.id === assignmentId && h.lesson === id && h.tab === step?.tab)
+      : undefined
   const unit = route === 'bai' ? units[Number(id) - 1] : undefined
   const chapterIndex = unit
     ? unit.chapters[0] - 1
@@ -742,13 +863,11 @@ function App() {
   const title =
     unit?.name ||
     links.find(([key]) => route === key)?.[1] ||
-    (route === 'sach'
-      ? 'Sách gốc'
-      : route === 'tu-sach'
-        ? 'Tủ sách PDF'
-        : route === 'tien-do'
-          ? 'Tiến độ học'
-          : chapters[chapterIndex]?.title) ||
+    (route === 'admin'
+      ? 'Quản trị'
+      : route === 'tien-do'
+        ? 'Tiến độ học'
+        : chapters[chapterIndex]?.title) ||
     'Tổng quan'
   const initials = progress.name
     .split(/\s+/)
@@ -779,8 +898,7 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    document.title = (lesson?.title || title) + ' · Writing Task 1 | IELTS Studio'
-    if (lesson) update({ last: lesson.id })
+    document.title = (lesson?.title || title) + ' · Writing Task 1 | IELTS with HCT'
   }, [path])
   const close = () => setModal('')
   return (
@@ -833,28 +951,29 @@ function App() {
                 Bộ nhớ trình duyệt đã đầy hoặc bị khóa. Tiến độ mới chỉ có trong phiên này.
               </p>
             )}
-            {unit ? (
+            {route === 'admin' ? (
+              <Suspense fallback={<p>Đang mở…</p>}>
+                <Admin />
+              </Suspense>
+            ) : route === 'homework' ? (
+              <Homework store={store} />
+            ) : unit ? (
               <UnitOverview index={Number(id) - 1} store={store} />
+            ) : lesson && (school.closed.includes(lesson.id) || (flag === 'hw' && !homework)) ? (
+              <ClosedLesson />
             ) : lesson ? (
               <Study
-                key={path}
+                key={[id, step?.tab, option === 'ghi-chu', homework?.id].join('/')}
                 lesson={lesson}
                 store={store}
-                practice={route === 'tap'}
-                openNote={option === 'ghi-chu'}
+                route={route}
+                option={option}
+                assignment={homework}
               />
             ) : route === 'cham-ai' ? (
               <GradingPage from={id} />
             ) : route === 'on-lai' ? (
               <ReviewList items={reviews} store={store} />
-            ) : route === 'sach' ? (
-              <Suspense fallback={<p>Đang mở sách…</p>}>
-                <Original page={Number(id)} />
-              </Suspense>
-            ) : route === 'tu-sach' ? (
-              <Suspense fallback={<p>Đang mở tủ sách…</p>}>
-                <Reader key={path} section={id} />
-              </Suspense>
             ) : ['ghi-chu', 'luyen-tap', 'tien-do'].includes(route) || chapters[chapterIndex] ? (
               <Library key={path} route={route} chapterIndex={chapterIndex} store={store} />
             ) : (
@@ -901,4 +1020,8 @@ function App() {
   )
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(
+  <School>
+    <App />
+  </School>,
+)

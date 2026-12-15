@@ -24,10 +24,10 @@ import type { CourseLesson, Exercise } from '../course.ts'
 export const sections: Flow = { ...introduction, ...overview, ...dynamic, ...stationary }
 export function blocksFor(l: CourseLesson): Block[] {
   if (l.id === '9-2') {
-    const [reading, ...rest] = sections[l.id]
+    const [reading, practice] = sections[l.id]
     return [
-      { ...reading, parts: [...reading.parts, sample(l.example, 'Bài mẫu · 151 words')] },
-      ...rest,
+      { ...reading, parts: [...reading.parts, sample(l.example, 'Bài viết hoàn chỉnh')] },
+      { ...practice, parts: [...practice.parts, sample(l.example, 'Bài đọc')] },
     ]
   }
   return (
@@ -140,19 +140,19 @@ export function optionsFor(id: string, i: number) {
 export const analysisNotes: Record<string, string[]> = {
   '3-3': [
     'The car is the most popular means of transport.\nThe numbers of UK commuters travelling by car and train increase gradually.\nThe number of bus users falls steadily.',
-    'The number of visitors to MET-New York and National-China museums increased over a 5-year period.\nThe figure for visitors to Edo-Tokyo museum saw a significant decrease.\nNational had the lowest number at the beginning of period but it was the most popular museum in 2005.',
-    'USA has achieved the highest number of Olympic medals.\nThe figures for gold, silver and bronze medals won by the other countries has been similar.',
+    'Visitor numbers at the Met in New York and the National Museum of China increased over the five-year period.\nThe figure for visitors to Edo-Tokyo museum saw a significant decrease.\nThe National Museum of China had the fewest visitors at the beginning of the period but attracted the most in 2005.',
+    'The USA has won the highest number of Olympic medals.\nThe figures for gold, silver and bronze medals won by the other countries have been similar.',
   ],
   '3-4': [
-    'Both options are used to describe features.\nIt is clear that overall customer satisfaction increased considerably from 2005 to 2010 [option b: the satisfactory slice became bigger]. While most hotel guests rated customer service as satisfactory or poor in 2005, a clear majority described the hotel’s service as good or excellent in 2010 [option a].',
+    'Both options are used to describe features.\nIt is clear that overall customer satisfaction increased considerably from 2005 to 2010 [option b: the shares of good and excellent ratings rose]. While most hotel guests rated customer service as satisfactory or poor in 2005, a clear majority described the hotel’s service as good or excellent in 2010 [option a].',
     'Option a',
   ],
   '3-5': [
-    'The majority of household income in five countries are spent on Food, drink and Housing.\nClothing and Entertainment constituted the less percentage of household income.',
+    'Households in all five countries spend most of their income on food, drink and housing.\nClothing and entertainment account for smaller shares of household income.',
   ],
   '3-2': [
     'Dữ liệu ít dao động nhưng nhìn chung tăng trong quãng thời gian đã cho. Dòng biểu đồ thể hiện dân số già ở Nhật Bản có sự thay đổi lớn nhất.',
-    'Người Anh chi tiền cho các loại hàng tiêu dùng nhiều hơn người Pháp. Cả người Anh và người Pháp đều chi phần lớn tiền vào xe hơi. Người Anh chi ít tiền nhất cho nước hoa. Người Pháp chi ít tiền nhất cho máy ảnh.',
+    'Tổng chi tiêu cho năm nhóm hàng ở Anh cao hơn ở Pháp. Xe hơi có mức chi cao nhất tại cả hai nước. Người Anh chi ít tiền nhất cho nước hoa. Người Pháp chi ít tiền nhất cho máy ảnh.',
   ],
 }
 

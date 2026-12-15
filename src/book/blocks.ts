@@ -33,7 +33,9 @@ export const table = (...rows: string[]) => ({
   rows: rows.map((r) => r.split('|')),
 })
 export const figure = (name: string) => ({ kind: 'figure' as const, name })
-export const visual = (name: 'types' | 'outline' | 'fraction' | 'time' | 'trends' | 'bands') => ({
+export const visual = (
+  name: 'requirements' | 'types' | 'outline' | 'fraction' | 'time' | 'trends' | 'bands',
+) => ({
   kind: 'visual' as const,
   name,
 })
@@ -60,12 +62,12 @@ export const goods =
 export const car = 'The graph below gives information about car ownership in Britain from 1971 to 2007.'
 export const migration = 'International migration in the UK.'
 export const diet =
-  'The table below gives information on the proportion of carbohydrates, protein and fat in three different diets.'
+  'The pie charts below show the proportions of carbohydrates, protein and fat in three different diets.'
 export const dietTask =
   diet +
   ' Write a report for a university lecturer describing the information shown below. Make comparisons where relevant.'
 export const acid =
-  'The graph below shows UK acid rain emissions, measured in millions of tones, from four different sectors between 1990 and 2007.'
+  'The graph below shows UK acid rain emissions, measured in millions of tonnes, from four different sectors between 1990 and 2007.'
 export const spending =
   'The table below gives information on consumer spending on different items in five different countries in 2002.'
 export const recycling = 'The chart below shows the process of waste paper recycling.'
@@ -73,5 +75,4 @@ export const map =
   'Chorleywood is a village near London whose population has increased steadily since the middle of the 19th century. The map below shows the development of the village.'
 export const medals =
   'The chart below shows the total number of Olympic medals won by twelve different countries.'
-export const recurring =
-  'Mỗi mục đều được giải thích chi tiết, kèm ví dụ (Examples) rõ ràng. Bài luyện tập (Exercises) sẽ được bố trí xen kẽ bài học hoặc theo một mục riêng, để bạn hiểu sâu và nhanh chóng nắm bắt kiến thức. Cuối bài học là bài tập về nhà (Homework) để bạn có thể tự luyện tập.'
+export const recurring = '**Lộ trình** · Lý thuyết → Ví dụ → Luyện tập → Tự luyện'

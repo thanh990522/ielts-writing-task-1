@@ -676,7 +676,7 @@ main {
   z-index: 1;
   height: 87%;
   aspect-ratio: 1;
-  background: url('/chapters.webp') var(--x) var(--y) / 300% 300% no-repeat;
+  background: url('/chapters.webp') var(--x, 0%) var(--y, 0%) / 300% 300% no-repeat;
   filter: drop-shadow(0 9px 7px #20383119);
   transition: transform 0.3s;
 }

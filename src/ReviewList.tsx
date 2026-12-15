@@ -12,6 +12,12 @@ import {
 import { type ReviewItem } from './attempts'
 import type { Store } from './progress'
 
+import { paths, tabFor } from './path'
+function label({ lesson, index }: ReviewItem) {
+  const block = paths[lesson.id][tabFor(lesson, index)]
+  return block.title + ' · Câu ' + (index + 2 - block.range![0])
+}
+
 export default function ReviewList({ store, items }: { store: Store; items: ReviewItem[] }) {
   const [filter, setFilter] = useState(0)
   const [lastRemoved, rememberRemoved] = useState<ReviewItem>()
@@ -24,8 +30,7 @@ export default function ReviewList({ store, items }: { store: Store; items: Revi
   ]
   const current = groups[filter].members
   function open(item: ReviewItem) {
-    update({ question: { ...progress.question, [item.lesson.id]: item.index } })
-    location.hash = 'tap/' + item.lesson.id
+    location.hash = 'tap/' + item.lesson.id + '/' + (item.index + 1)
   }
   return (
     <div className="review-list">
@@ -36,7 +41,7 @@ export default function ReviewList({ store, items }: { store: Store; items: Revi
       {lastRemoved && (
         <div className="review-actions" role="status">
           <span>
-            Đã bỏ câu {lastRemoved.index + 1} của bài “{lastRemoved.lesson.title}” khỏi danh sách ôn.
+            Đã bỏ “{label(lastRemoved)}” của bài “{lastRemoved.lesson.title}” khỏi danh sách ôn.
           </span>
           <button
             className="text"
@@ -76,7 +81,7 @@ export default function ReviewList({ store, items }: { store: Store; items: Revi
           </div>
           <div className="review-rows">
             {current.map((item) => {
-              const { lesson, index, id, task, reason, editing } = item
+              const { lesson, id, task, reason, editing } = item
               const answer = progress.answers[id]
               return (
                 <div className="panel review-card" key={id}>
@@ -84,7 +89,7 @@ export default function ReviewList({ store, items }: { store: Store; items: Revi
                     <span className="number">{task.short ? <TextCursorInput /> : <PencilLine />}</span>
                     <span className="review-copy">
                       <small>
-                        {lesson.chapter.title} · Câu {index + 1}
+                        {label(item)}
                         {editing ? ' · Đang sửa' : ''}
                       </small>
                       <strong>{lesson.title}</strong>

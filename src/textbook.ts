@@ -40,10 +40,10 @@ function fill(lines: string[][], why: string) {
 const changes = [
   ['rose', 'a rise'],
   ['fell', 'a fall'],
-  ['levelled off', 'a leveling-off'],
+  ['levelled off', 'a levelling-off'],
   ['declined', 'a decline'],
-  ['soared', 'a soar'],
-  ['plummeted', 'a plummet'],
+  ['soared', 'a sharp rise'],
+  ['plummeted', 'a steep fall'],
   ['increased', 'an increase'],
   ['dropped', 'a drop'],
   ['fluctuated', 'a fluctuation'],
@@ -67,41 +67,44 @@ const adjectives = [
 ]
 const trends = [
   [
-    'Car sales dropped dramatically between 1960 and 2010',
-    'There was a dramatic drop in car sales between 1960 and 2010',
-  ],
-  ['Car sales rocketed to a high of 105,000$ in 1975', 'Car sales saw a soar from 1960 to 1970'],
-  [
-    'Car sales went down gradually over a 50-year period.',
-    'The data observed a gradual decline in car sales over a 50-year period.',
+    'Car sales dropped dramatically between 1960 and 2010.',
+    'There was a dramatic drop in car sales between 1960 and 2010.',
   ],
   [
-    'The figure fluctuated wildly between 1960 and 2010.',
-    'The figure witnessed a wild fluctuation between 1960 and 2010.',
+    'Car sales rose sharply from 15,000 in 1960 to 105,000 in 1970.',
+    'There was a sharp rise in car sales from 15,000 to 105,000 between 1960 and 1970.',
   ],
   [
-    'The figure increased negligibly from 1960 to 2010',
-    'There was a negligible increase from 1960 to 2010',
+    'Car sales fell gradually over the 50-year period.',
+    'There was a gradual decline in car sales over the 50-year period.',
   ],
   [
-    'The data varied considerably from 1960 to 2010',
-    'The data witnessed a considerable variation from 1960 to 2010',
+    'The number of Internet users fluctuated widely between 1960 and 2010.',
+    'There were large fluctuations in the number of Internet users between 1960 and 2010.',
   ],
   [
-    'Cases of polio dropped steadily between 1960 and 2010',
-    'There was a steady drop in cases of polio between 1960 and 2010',
+    'The number of Internet users increased slightly from 1960 to 2010.',
+    'There was a slight increase in the number of Internet users from 1960 to 2010.',
   ],
   [
-    'The data leveled off at 50 during the whole period',
-    'The data witnessed a leveling off at 50 during the whole period',
+    'The number of Internet users varied considerably between 1960 and 2010.',
+    'There was considerable variation in the number of Internet users over this period.',
   ],
   [
-    'Cases of polio fluctuated mildly from 1960 to 2010',
-    'There was a mild fluctuation from 1960 to 2010',
+    'The number of polio cases fell in stages from 1960 to 2010.',
+    'There was a stepwise decline in the number of polio cases from 1960 to 2010.',
   ],
   [
-    'The figure remained unchanged at 50 but it fluctuated during the 2000s',
-    'The figure witnessed a stability at 50.',
+    'The number of polio cases remained stable at 55,000 throughout the period.',
+    'There was no change in the number of polio cases, which stood at 55,000.',
+  ],
+  [
+    'The number of polio cases fluctuated slightly between 1960 and 2010.',
+    'There were slight fluctuations in the number of polio cases over this period.',
+  ],
+  [
+    'Radio audiences fell briefly to 35,000 in 1990 before recovering to 55,000 in 2000.',
+    'There was a brief dip in the radio audience in 1990, followed by a recovery in 2000.',
   ],
 ]
 const sports = [
@@ -141,7 +144,7 @@ const prepositions = [
   [
     '___ 1990 ___ 2000, there was a drop ___ 15%.',
     'from / to / to',
-    'Hai năm tạo thành một khoảng. To 15% là mốc cuối theo đáp án in.',
+    'Hai năm tạo thành một khoảng. To 15% cho biết giá trị cuối.',
   ],
   ['GM car sales peaked ___ 2,000 in 1999.', 'at', 'Peak at + mức đỉnh.'],
   [
@@ -217,20 +220,20 @@ const prepositions = [
     'In chỉ thời gian diễn ra sự thay đổi. Over cũng diễn tả cả giai đoạn.',
   ],
   [
-    'Oil production rose dramatically at first but then leveled out ___ 70$ a barrel.',
+    'The price of oil rose dramatically at first but then leveled out ___ $70 a barrel.',
     'at',
     'Level out at + giá trị ổn định.',
   ],
   [
     'There was an increase ___ 50,000 between 1990 and 1992.',
-    'in',
-    'Trang 252 in “in”. Khi 50,000 là mức tăng, cách diễn đạt thông dụng là “an increase of 50,000”.',
+    'of',
+    'An increase of + mức tăng. An increase in + đại lượng thay đổi.',
   ],
 ]
 
 const dynamicWriting = [
   [
-    'UK acid rain emissions, measured in millions of tones, from four different sectors between 1990 and 2007.',
+    'UK acid rain emissions, measured in millions of tonnes, from four different sectors between 1990 and 2007.',
     'acid',
     'Đi từ cơ cấu phát thải năm 1990 đến biến động của từng ngành. Ngành điện, khí và nước có mức giảm lớn nhất.',
     'electricity|power,transport,domestic',
@@ -268,7 +271,7 @@ const staticWriting = [
     'turkey,italy,sweden,spain',
   ],
   [
-    'The table below gives information on the proportion of carbohydrates, protein and fat in three different diets.',
+    'The pie charts below show the proportions of carbohydrates, protein and fat in three different diets.',
     'diet',
     'Carbohydrate tăng qua ba chế độ trong khi protein giảm. Chất béo giữ ở mức một phần năm trong hai chế độ đầu.',
     'carbohydrates|carbs,protein,fat',
@@ -313,11 +316,7 @@ const practicePatterns = (start: number, end: number) =>
   trends.slice(start, end).map(([a, b], index) => {
     const id = 'ABCDEFGHIJ'[index + start]
     const note =
-      id === 'B'
-        ? 'Trang 250 ghi hai mốc khác nhau cho B. Đối chiếu hình ở trang 69 khi viết.'
-        : id === 'H'
-          ? 'Đường nằm ngang. Hãy kiểm tra lại mức trên hình vì đáp án in ghi 50.'
-          : 'Đối chiếu cả hướng và mức độ biến động.'
+      id === 'H' ? 'Đường nằm ngang thể hiện số ca ổn định.' : 'Đối chiếu hướng và mức độ biến động.'
     return write(
       'Biểu đồ ' +
         id +
@@ -353,7 +352,13 @@ export const bodyChapters: Chapter[] = [
             i === 15
               ? 'Growth thường dùng như danh từ không đếm được.'
               : 'Danh từ chỉ một lần biến động thường dùng với a hoặc an.',
-            i === 2 ? ['a levelling-off', 'a leveling off', 'a levelling off'] : [],
+            i === 2
+              ? ['a levelling-off', 'a leveling off', 'a levelling off']
+              : i === 4
+                ? ['a soar', 'a surge', 'a dramatic rise', 'a steep rise', 'a sharp increase']
+                : i === 5
+                  ? ['a plummet', 'a plunge', 'a dramatic fall', 'a sharp decline', 'a sharp drop']
+                  : [],
           ),
         ),
       ),
@@ -414,7 +419,7 @@ export const bodyChapters: Chapter[] = [
             'There was a gradual rise in the percentage of elderly people in USA.',
             'rise|increase',
           ],
-          ['Sweden, 1940–2040', 'The figure saw a continual growth.', 'growth|increase|rise'],
+          ['Sweden, 1940–2040', 'The figure rose overall.', 'growth|increase|rise'],
           ['Japan, 1940–1960', 'There was a marginal fall.', 'fall|decline|drop'],
         ].map(([s, a, c]) =>
           write(
@@ -484,7 +489,7 @@ export const bodyChapters: Chapter[] = [
         fill(prepositions, '').map((t, i) => ({
           ...t,
           key: i < 9 ? 251 : 252,
-          alternatives: i === 19 ? ['of'] : i === 17 ? ['over'] : [],
+          alternatives: i === 17 ? ['over'] : [],
         })),
       ),
       unit(
@@ -498,7 +503,7 @@ export const bodyChapters: Chapter[] = [
           'Điền đoạn mô tả với rose to, were, used, reached, was (hai lần).',
         ],
         'Oil prices have been decreasing since July.',
-        'Đáp án tổng hợp ở trang 252 khác thứ tự trong đoạn mẫu trang 253–254. Các ô dưới đây theo ngữ cảnh của đoạn mẫu.',
+        'Căn cứ vào chủ ngữ và mốc thời gian để chọn động từ.',
         fill(
           [
             [
@@ -599,7 +604,7 @@ export const bodyChapters: Chapter[] = [
         81,
         ['elderly'],
         [
-          'Đọc đề và quan sát ba đường. Tách chi tiết đã xảy ra khỏi dự đoán, sau đó viết bài trước khi so với phần trả lời mẫu trong sách.',
+          'Đọc đề và quan sát ba đường. Tách chi tiết đã xảy ra khỏi dự đoán, sau đó viết bài trước khi so với bài viết hoàn chỉnh.',
         ],
         'The graph below shows the proportion of the population aged 65 and over between 1940 and 2040 in three different countries.',
         'Đọc lại đoạn dự báo để nhận ra cách tác giả so sánh ba giá trị cuối kỳ.',
@@ -608,7 +613,7 @@ export const bodyChapters: Chapter[] = [
             ...write(
               'Viết báo cáo hoàn chỉnh về tỷ lệ dân số từ 65 tuổi ở ba quốc gia.',
               samples[10],
-              'Bài mẫu trang 81 dành hai đoạn chi tiết cho số liệu quá khứ và dự báo.',
+              'Chia thân bài thành hai đoạn để tách số liệu quá khứ và dự báo.',
               ['japan', 'sweden', 'usa|america|us', '1940', '2040'],
             ),
             report: true,
@@ -761,8 +766,8 @@ const corrections = [
     '2000 to 2010 saw the purchase of DVDs drop from 70% to 60%.',
   ],
   [
-    'Electricity, gas and water supply fell dramatically to only 0.5 million tones in 2007. (emissions)',
-    'Emissions from electricity, gas and water supply fell dramatically to only 0.5 million tones in 2007.',
+    'Electricity, gas and water supply fell dramatically to only 0.5 million tonnes in 2007. (emissions)',
+    'Emissions from electricity, gas and water supply fell dramatically to only 0.5 million tonnes in 2007.',
     'emissions',
   ],
   [
@@ -816,7 +821,7 @@ export const staticChapters: Chapter[] = [
           'Biểu đồ tĩnh mô tả số liệu trong cùng một khung thời gian hoặc không ghi thời gian. Hãy so sánh điểm giống, khác, cao và thấp.',
           'Dùng so sánh hơn với hai đối tượng. Dùng so sánh nhất để đặt một đối tượng trong cả nhóm. Viết cả hai dạng, ngăn bằng dấu /.',
         ],
-        'Leopards are faster than tigers. The leopard is the largest of the four big cats.',
+        'Cheetahs are faster than tigers. The tiger is the largest of the four big cats.',
         'Tính từ ngắn thường thêm -er/-est. Tính từ dài thường dùng more/less và the most/the least.',
         forms.map(([v, c, s]) => {
           const variants =
@@ -832,7 +837,7 @@ export const staticChapters: Chapter[] = [
           return blank(
             v + ' → so sánh hơn / so sánh nhất',
             c + ' / ' + s,
-            'Kiểm tra cách đổi đuôi và mạo từ the trước dạng so sánh nhất. Xem bảng quy tắc ở trang 88.',
+            'Kiểm tra cách đổi đuôi và mạo từ the trước dạng so sánh nhất.',
             variants,
           )
         }),
@@ -879,7 +884,7 @@ export const staticChapters: Chapter[] = [
         [],
         [
           'Xem lại 24 tính từ của bài tập 1. Hãy tìm một tính từ trái nghĩa cho mỗi từ rồi đặt cả hai vào một cặp câu so sánh.',
-          'Đây là bài thảo luận mở trong sách. Các đáp án của phần tự kiểm tra là gợi ý bổ sung.',
+          'Một tính từ có thể có nhiều từ trái nghĩa tùy ngữ cảnh.',
         ],
         'Cheap ↔ expensive · More expensive ↔ less expensive',
         'Một từ có thể có nhiều từ trái nghĩa, tùy theo đại lượng đang so sánh.',
@@ -999,7 +1004,7 @@ export const staticChapters: Chapter[] = [
             ...blank(
               'Bài 11 · Whereas và while khác với compared to và as opposed to ở điểm nào?',
               'Whereas và while nối mệnh đề. Compared to và as opposed to thường đứng trước danh từ hoặc cụm danh từ.',
-              'Đối chiếu hai công thức ở trang 93.',
+              'While và whereas nối hai mệnh đề. Sau compared to có thể dùng cụm danh từ.',
             ),
             key: 93,
           },
@@ -1030,7 +1035,7 @@ export const staticChapters: Chapter[] = [
         'In contrast, in comparison, however và on the other hand cũng có thể tạo liên kết giữa các câu.',
         [
           ...[
-            ['Five hundred people owned a dog, while', '250 has a fish as a pet'],
+            ['Five hundred people owned a dog, while', '250 kept fish as pets.'],
             [
               'A meal at Rosie’s costs £20, as opposed to',
               'dinner at Sloppy Joe’s, which costs just £5',
@@ -1048,7 +1053,7 @@ export const staticChapters: Chapter[] = [
               'Viết lại cả câu và hoàn thành ý sau. ' + p + ' …',
               p + ' ' + a,
               i === 0
-                ? 'Đáp án in dùng “250 has”. Nếu 250 chỉ số người, dùng “250 have” hoặc “250 had” để hòa hợp chủ ngữ.'
+                ? 'Hai vế dùng cùng thì quá khứ đơn, với owned và kept.'
                 : 'Có thể bổ sung ý khác, miễn đúng cấu trúc sau từ nối.',
             ),
           ),
@@ -1125,11 +1130,11 @@ export const staticChapters: Chapter[] = [
           blank(
             'Trích một cách so sánh hơn trong bài.',
             'other methods such as radio and print are used less in comparison with the UK',
-            'Sách còn nêu ba ví dụ so sánh khác ở trang 259.',
+            'Trong câu này, less thể hiện mức thấp hơn khi so sánh hai quốc gia.',
             [
               'while in the UK over a third of people access the news online, in Brazil the figure is more than half.',
               'over twice as many people read the news in print in the former, compared with the latter.',
-              'listening to the news on the radio is preferred by three times more people in the UK than in Brazil',
+              'the share of people who get their news on the radio is more than three times as high in the UK as in Brazil',
             ],
           ),
           ...fill(
@@ -1144,7 +1149,7 @@ export const staticChapters: Chapter[] = [
                 'over a third of people, two fifths of the UK population',
               ],
             ],
-            'Đáp án trang 259 có nhiều cách trích dẫn. Hãy so sánh cả câu trong bài mẫu.',
+            'Đọc cả câu để xác định cách diễn đạt trong ngữ cảnh.',
           ),
         ],
       ),

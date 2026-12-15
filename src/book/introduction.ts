@@ -18,24 +18,23 @@ export const introduction: Flow = {
   '1-1': [
     read(
       12,
-      'Cách viết đoạn mở bài',
-      'Bài thi Writing trong IELTS được chia làm hai phần: Task 1 và Task 2. Sự khác nhau giữa hai phần cũng như cách thực hiện từng phần sẽ được trình bày chi tiết qua từng bài học trong cuốn sách này.',
-      'Ở bài học đầu tiên, bạn sẽ được:',
+      'Mục tiêu học tập',
+      'Trong **IELTS Academic Writing Task 1**, bạn viết một báo cáo ngắn dựa trên dữ liệu hoặc hình minh họa.',
       list(
-        'Giới thiệu tổng quan về IELTS Writing Task 1, kèm các dạng biểu đồ thường gặp và dàn bài cơ bản.',
-        'Tìm hiểu về các tiêu chí chấm bài thi Writing Task 1.',
-        'Học cách viết đoạn mở bài – Introduction.',
+        '**Đọc biểu đồ** Nhận diện các dạng đề và lập dàn bài.',
+        '**Hiểu tiêu chí** Nắm bốn tiêu chí chấm Writing Task 1.',
+        '**Viết mở bài** Diễn giải đề bằng từ ngữ của bạn.',
       ),
       recurring,
     ),
     read(
       13,
       'Giới thiệu Writing Task 1',
-      'Task 1 là một dạng bài viết báo cáo dựa trên các thông tin cho sẵn được trình bày qua các biểu đồ. Những dạng biểu đồ thường gặp: biểu đồ đường (line graph), biểu đồ cột (bar chart), biểu đồ tròn (pie chart), bảng biểu (table) hoặc hình vẽ mô tả quy trình (process).',
-      'Bạn sẽ được yêu cầu mô tả thông tin với độ dài tối thiểu **150 từ**. Dạng bài này nên được hoàn thành trong vòng **20 phút**.',
+      'Trong **Academic Writing Task 1**, bạn chọn lọc và mô tả những đặc điểm chính của biểu đồ, bảng số liệu, quy trình hoặc bản đồ.',
+      visual('requirements'),
       visual('types'),
       note(
-        'Các từ “graph” và “chart” được dùng thay phiên cho nhau và từ “figure” được dùng để nhắc đến tất cả các loại biểu đồ, đồ thị.',
+        'Bạn có thể dùng “graph” và “chart” cho biểu đồ đường hoặc cột. Với biểu đồ tròn, hãy dùng “pie chart”. “Figure” có thể chỉ hình minh họa hoặc một số liệu.',
       ),
     ),
     drill(
@@ -43,11 +42,7 @@ export const introduction: Flow = {
       'Bài tập 1 · Nhận diện biểu đồ',
       1,
       6,
-      'Nối các dạng biểu đồ ở bên trái với tên gọi đúng nhất ở bên phải.',
-      sample(
-        'Pie Chart   ·   Bar Chart   ·   Diagram   ·   Table   ·   Line Graph   ·   Column Graph',
-        'Tên gọi để lựa chọn',
-      ),
+      'Quan sát từng hình rồi chọn hoặc nhập tên tiếng Anh phù hợp nhất.',
     ),
     read(
       15,
@@ -56,7 +51,7 @@ export const introduction: Flow = {
       visual('outline'),
       'Viết về biểu đồ khác với viết một bài luận. Điều này có nghĩa là:',
       list(
-        'Đề bài không yêu cầu bạn phân tích thông tin mà chỉ cần viết báo cáo mô tả khái quát các thông tin được cho.',
+        'Chọn đặc điểm nổi bật, so sánh khi phù hợp và dùng số liệu để minh họa. Tránh suy đoán nguyên nhân khi đề bài không cung cấp thông tin.',
         'Vì đây là bài báo cáo, bạn không cần phải viết đoạn mở bài dài giống như khi viết bài luận.',
         'Bạn cũng không cần viết đoạn kết bài, tức là không đưa ra quan điểm của mình về ý nghĩa của các số liệu, thông tin.',
       ),
@@ -66,7 +61,7 @@ export const introduction: Flow = {
     read(
       16,
       'Tiêu chí chấm',
-      'Tiêu chí chấm phần thi Writing Task 1 bao gồm bốn yếu tố:',
+      'Bốn tiêu chí sau có trọng số bằng nhau. Khi rà soát bài viết, hãy tự đặt câu hỏi cho từng tiêu chí.',
       list(
         '**Đáp ứng yêu cầu đề bài (Task achievement)** · Câu trả lời của bạn có đáp ứng được yêu cầu của đề bài không?',
         '**Tính gắn kết và mạch lạc (Coherence and cohesion)** · Bài viết của bạn có mạch lạc không? Câu từ, đoạn văn có được sắp xếp hợp lý và kết nối với nhau không?',
@@ -74,15 +69,7 @@ export const introduction: Flow = {
         '**Cấp độ ngữ pháp và tính chuẩn xác (Grammatical range and accuracy)** · Bạn có sử dụng đa dạng cấu trúc ngữ pháp không? Bạn có mắc lỗi ngữ pháp không?',
       ),
     ),
-    read(
-      16,
-      'Bảng mô tả band 6–9',
-      visual('bands'),
-      note(
-        'Bảng này theo bản in ở trang 16–18. Mục Chấm AI dùng bản mô tả IELTS Academic tháng 5/2023.',
-        'Đối chiếu phiên bản',
-      ),
-    ),
+    read(16, 'Bảng mô tả band 6–9', visual('bands')),
     drill(18, 'Tự kiểm tra · Bốn tiêu chí', 1, 4, 'Ghi tên hoặc chữ viết tắt của tiêu chí tương ứng.'),
   ],
   '1-3': [
@@ -234,20 +221,26 @@ export const introduction: Flow = {
         'The number of / amount of',
       ),
     ),
-    drill(29, 'Bài tập 7 · Hoàn thành bảng', 1, 4, 'Viết hai cách cho từng chủ đề.'),
+    drill(
+      29,
+      'Bài tập 7 · Hoàn thành bảng',
+      1,
+      4,
+      'Viết lại từng chủ đề theo cấu trúc gợi ý trong mỗi câu.',
+    ),
     read(
       29,
       'Viết lại cụm từ bằng từ đồng nghĩa',
       'Bạn có thể viết lại các cụm từ bằng cách sử dụng từ đồng nghĩa:',
       table(
         'Cụm gốc|Cách viết khác',
-        'number of|quantity of (không thể dùng thay thế cho amount of)',
+        'number of|how many + danh từ đếm được số nhiều',
         'spending|expenditure',
         'rate|percentage',
-        'ratio|proportion',
+        'ratio|tỷ số giữa hai lượng, ví dụ 2:1',
         'information|data',
         'change|đôi lúc có thể được thay thế bằng increase, decrease hoặc variation',
-        'share|portion',
+        'share|proportion, portion',
         'place|site',
       ),
     ),
@@ -260,43 +253,39 @@ export const introduction: Flow = {
         'Thời gian|Cách viết tương đương',
         'from 1985 to 1995|between 1985 and 1995',
         'in 1985|in the year 1985',
-        'in 1985 and 1995|in 1985 and 1995 respectively / in the years 1985 and 1995',
+        'in 1985 and 1995|in the years 1985 and 1995',
       ),
       sample(
-        'The table shows consumption rates from 2001 to 2004.\nThe graph shows consumption rates in 2012 and 2015 respectively.',
+        'The table shows consumption rates from 2001 to 2004.\nConsumption rates were 20% and 35% in 2012 and 2015, respectively.',
       ),
     ),
     read(
       30,
       '3. Cách viết lại câu thông dụng',
       sample(
-        'The two pie charts below show the online shopping sales for retail sectors in Canada in 2007 and 2009.',
+        'The two pie charts below show the online shopping sales for retail sectors in Canada in 2005 and 2010.',
         'Câu hỏi',
       ),
       figure('online'),
       sample(
-        'The two pie charts compare the percentages of online shopping sales in the USA for different retail sectors in the years 2005 and 2010.',
-        'Mở bài trong sách',
+        'The two pie charts compare the percentages of online shopping sales in Canada for different retail sectors in the years 2005 and 2010.',
+        'Mở bài',
       ),
       'Các từ được thay thế:',
       list(
         'Show được thay thế bằng compare.',
         'Percentages được thêm vào.',
         'Different được thêm vào.',
-        'In 2007 and 2009 → In the years 2007 and 2009.',
+        'In 2005 and 2010 → In the years 2005 and 2010.',
       ),
       'Như đã thấy, bạn không cần phải viết lại một đoạn mở bài hoàn toàn mới. Chỉ cần lấy chủ đề được cho làm nền tảng và thay đổi hoặc thêm vào một vài chi tiết.',
-      note(
-        'Đề in Canada, 2007 và 2009. Hình và câu mẫu dùng 2005 và 2010, câu mẫu ghi USA. Khi tự viết, hãy giữ đúng quốc gia và mốc thời gian của đề.',
-        'Đối chiếu bản in',
-      ),
     ),
     drill(
       31,
       'Bài tập 8 · Năm thành phần của câu',
       1,
       5,
-      'Nhìn biểu đồ bên dưới và hoàn thành bảng sau.',
+      'Viết lại từng thành phần trong bảng để tạo một câu mở bài mới. Giữ nguyên đối tượng, thời gian và phạm vi so sánh.',
       sample(
         'You should spend about 20 minutes on this task. ' +
           elderly +
@@ -318,7 +307,7 @@ export const introduction: Flow = {
       'Viết lại bằng từ đồng nghĩa',
       'Bạn có thể viết lại các cụm từ bằng cách sử dụng từ đồng nghĩa:',
       table(
-        'Cụm trong đề|Gợi ý trong sách',
+        'Cụm trong đề|Cách diễn đạt khác',
         'car ownership|households who own cars',
         'Britain|Great Britain',
         'from 1971 to 2007|between 1971 and 2007',

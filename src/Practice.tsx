@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
   Check,
-  ArrowRight,
-  BookOpen,
   CircleAlert,
   CircleCheck,
   ListRestart,
@@ -13,7 +11,6 @@ import {
   Send,
   Eye,
   EyeOff,
-  ChartSpline,
 } from 'lucide-react'
 import { twoDigits, type CourseLesson, type Exercise } from './course'
 import { questionText, analysisNotes, needsAnalysis, optionsFor } from './book/program'
@@ -48,24 +45,13 @@ function Feedback({ task, value, excerpt }: { task: Exercise; value: string; exc
     <div className="feedback" role="status">
       {value && (
         <>
-          <h3 className={concerns ? 'review-warning' : ''}>
-            {concerns ? <CircleAlert /> : <CircleCheck />}
-            {slots.length
-              ? slots.filter((item) => item.correct).length + ' / ' + slots.length + ' ô đúng'
-              : same && !issues.length
-                ? 'Trùng khớp với đáp án mẫu'
-                : concerns
-                  ? 'Đã nộp · Cần xem lại'
-                  : 'Đã nộp bài'}
-          </h3>
-          {!same && (
-            <p>
+          {(concerns || slots.length > 0) && (
+            <h3 className={concerns ? 'review-warning' : ''}>
+              {concerns ? <CircleAlert /> : <CircleCheck />}
               {slots.length
-                ? 'Đối chiếu các ô đã điền với đáp án tham khảo bên dưới.'
-                : task.short
-                  ? 'Cách trả lời khác mẫu vẫn có thể phù hợp với câu hỏi mở.'
-                  : 'Đối chiếu bằng quy tắc về từ khóa, số liệu và ngữ pháp. Cách diễn đạt khác vẫn có thể đúng.'}
-            </p>
+                ? slots.filter((s) => s.correct).length + ' / ' + slots.length + ' ô đúng'
+                : 'Cần xem lại'}
+            </h3>
           )}
           {issues.length > 0 && (
             <div className="issues">
@@ -79,7 +65,7 @@ function Feedback({ task, value, excerpt }: { task: Exercise; value: string; exc
           )}
           {!!missing.length && (
             <p>
-              <b>Đối chiếu thêm với các ý trong mẫu</b>
+              <b>Ý cần đối chiếu</b>
               <br />
               {missing.map((m) => (
                 <span key={m} className="word">
@@ -91,7 +77,7 @@ function Feedback({ task, value, excerpt }: { task: Exercise; value: string; exc
           {!same && !slots.length && (
             <label className="diff-switch">
               <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} />{' '}
-              Tô màu những từ khác mẫu
+              Tô màu khác biệt
             </label>
           )}
           {compare && !same && (
@@ -103,7 +89,7 @@ function Feedback({ task, value, excerpt }: { task: Exercise; value: string; exc
         </>
       )}
       <div className="model">
-        <b>{task.report ? 'Bài viết tham khảo' : 'Đáp án tham khảo'}</b>
+        <b>{value && same && !concerns && <CircleCheck aria-label="Đúng" size={18} />}Đáp án</b>
         {value && compare && !same ? (
           <CompareText value={task.answer} matches={answerMatches} />
         ) : slots.length ? (
@@ -123,11 +109,9 @@ function Feedback({ task, value, excerpt }: { task: Exercise; value: string; exc
           </p>
         )}
       </div>
-      <p>
-        <b>Giải thích</b>
-        <br />
-        {task.why}
-      </p>
+      <div className="why">
+        <strong>Giải thích</strong> {task.why}
+      </div>
     </div>
   )
 }
@@ -206,22 +190,15 @@ export function Practice({
   store,
   index,
   figure,
-  reference,
-  next,
-  endsBlock,
-  openPage,
+  number,
 }: {
   lesson: CourseLesson
   store: Store
   index: number
   figure?: string
-  reference?: string
-  next?: () => void
-  endsBlock: boolean
-  openPage: (page: number) => void
+  number: number
 }) {
   const task = lesson.tasks[index]
-  const answerPage = task.key ?? lesson.key
   const { progress, update } = store
   const id = lesson.id + '-' + index
   const response = progress.answers[id]
@@ -233,13 +210,12 @@ export function Practice({
   const { grade, cancel } = useAssessor()
   const length = task.short ? words(draft).length : countWords(draft)
 
-  const [showChart, setShowChart] = useState(false)
   const [shown, show] = useState(!!submitted)
   const options = optionsFor(lesson.id, index)
   const paired = lesson.id === '7-1' || lesson.id === '4-1'
   const promptId = 'prompt-' + id
   const feedbackId = 'answer-' + id
-  const label = shown ? 'Ẩn đáp án' : 'Xem đáp án'
+  const label = shown ? 'Ẩn đáp án' : 'Đáp án'
   const analysis = analysisNotes[lesson.id]?.[index]
   const remember = { ...progress.question, [lesson.id]: index }
   function save(text: string, submit = false) {
@@ -271,25 +247,13 @@ export function Practice({
       className={'practice' + (submitted ? ' submitted' : '')}
       tabIndex={-1}
       id={'question-' + index}
-      aria-label={'Câu ' + (index + 1)}
+      aria-label={'Câu ' + number}
     >
       <div className="between-row q-head">
         <h3>
-          Câu {twoDigits(index + 1)} {submitted && <CircleCheck size={17} aria-label="Đã nộp" />}
+          Câu {twoDigits(number)} {submitted && <CircleCheck size={17} aria-label="Đã nộp" />}
         </h3>
-
-        {reference && (
-          <button
-            className="text ref-chart"
-            aria-expanded={showChart}
-            onClick={() => setShowChart(!showChart)}
-          >
-            <ChartSpline />
-            {showChart ? 'Ẩn hình' : 'Xem lại hình'}
-          </button>
-        )}
       </div>
-      {reference && showChart && <Figure name={reference} />}
       {!inline && (
         <p className="question-prompt" id={promptId}>
           {questionText(lesson.id, index, task)}
@@ -402,7 +366,7 @@ export function Practice({
             {' '}
             <button
               className="eye"
-              aria-label={label + ' câu ' + (index + 1)}
+              aria-label={label + ' câu ' + number}
               title={label}
               aria-expanded={shown}
               aria-controls={feedbackId}
@@ -412,7 +376,7 @@ export function Practice({
               }}
             >
               {shown ? <EyeOff /> : <Eye />}
-              {label}
+              Đáp án
             </button>
             <small>
               {blanks.length ? filled + ' / ' + blanks.length + ' ô đã điền' : length + ' từ'}
@@ -461,7 +425,7 @@ export function Practice({
             />
             {(lesson.id === '9-1' || lesson.id === '9-2') && !!task.alternatives?.length && (
               <div className="analysis-key">
-                <b>Cách viết khác trong sách</b>
+                <b>Cách viết khác</b>
                 <ul>
                   {task.alternatives.map((a) => (
                     <li key={a}>{a}</li>
@@ -469,17 +433,12 @@ export function Practice({
                 </ul>
               </div>
             )}
-            {answerPage && (
-              <button className="text answer-link" onClick={() => openPage(answerPage)}>
-                <BookOpen /> Đối chiếu trang {answerPage}
-              </button>
-            )}
           </>
         )}
       </div>
       {submitted && (
         <>
-          {!shown && <small className="recorded">Đã nộp · Mở đáp án để xem nhận xét</small>}
+          {!shown && <small className="recorded">Đã nộp</small>}
           {!task.short && (
             <GradePanel
               lesson={lesson}
@@ -516,13 +475,6 @@ export function Practice({
                 )}
               </button>
             </div>
-          )}
-
-          {next && (
-            <button className="secondary" onClick={next}>
-              {endsBlock ? 'Phần tiếp theo' : 'Câu tiếp theo'}
-              <ArrowRight />
-            </button>
           )}
         </>
       )}

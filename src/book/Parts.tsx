@@ -1,7 +1,15 @@
 import { lazy, memo, Suspense } from 'react'
-import { Lightbulb, Quote } from 'lucide-react'
+import {
+  Lightbulb,
+  Quote,
+  ChartNoAxesCombined,
+  Target,
+  PenLine,
+  Clock3,
+  ChevronRight,
+} from 'lucide-react'
 import { BandTable } from './BandTable'
-import type { Part, visual } from './blocks'
+import { recurring, type Part, type visual } from './blocks'
 
 const Chart = lazy(() => import('../Plot'))
 export const Figure = memo(function Figure({ name }: { name: string }) {
@@ -109,6 +117,29 @@ const outline = [
 ]
 function Visual({ name }: { name: ReturnType<typeof visual>['name'] }) {
   switch (name) {
+    case 'requirements':
+      return (
+        <div className="requirements">
+          <div>
+            <PenLine />
+            <span>
+              <b>150 từ</b>Tối thiểu
+            </span>
+          </div>
+          <div>
+            <Clock3 />
+            <span>
+              <b>20 phút</b>Thời gian gợi ý
+            </span>
+          </div>
+          <div>
+            <Target />
+            <span>
+              <b>4 tiêu chí</b>Trọng số bằng nhau
+            </span>
+          </div>
+        </div>
+      )
     case 'bands':
       return <BandTable />
     case 'types':
@@ -210,10 +241,50 @@ function Visual({ name }: { name: ReturnType<typeof visual>['name'] }) {
   }
 }
 
-function emphasis(text: string) {
-  return text.split('**').map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : p))
+const cues =
+  /\b(increase(?:d|s)?|climb(?:ed)?|rise|rose|grew|grow(?:th)?|jump(?:ed)?|go up|went up|recover(?:ed|y)?|surge(?:d)?|soar(?:ed)?|improve(?:d)?|drop(?:ped|s)?|go down|went down|plunge(?:d)?|dip(?:ped)?|fall|fell|decline(?:d)?|decrease(?:d)?|plummet(?:ed)?|reduction|overall|whereas|while|compared (?:to|with)|by contrast|however|respectively|in contrast|on the other hand|from|between|by|to|during|over|how (?:much|many)|the (?:number|amount|proportion|percentage) of)\b|\b\d+(?:[.,]\d+)*%/gi
+function highlighted(value: string) {
+  const result = []
+  let start = 0
+  for (const hit of value.matchAll(cues)) {
+    const word = hit[0]
+    const tone =
+      /^(increase|climb|rise|rose|grew|grow(?:th)?|jump(?:ed)?|go up|went up|recover(?:ed|y)?|jump|go up|went up|recover|surg|soar|improv)/i.test(
+        word,
+      )
+        ? 'up'
+        : /^(go down|went down|plunge|dip|drop|fall|fell|declin|decreas|plummet|reduction)/i.test(word)
+          ? 'down'
+          : /^(from|between|by$|to|during|over$)/i.test(word)
+            ? 'prep'
+            : 'phrase'
+    result.push(
+      value.slice(start, hit.index),
+      <mark className={'ink-' + tone} key={hit.index}>
+        {word}
+      </mark>,
+    )
+    start = hit.index + word.length
+  }
+  return [...result, value.slice(start)]
+}
+function emphasis(text: string, color = false) {
+  return text
+    .split('**')
+    .map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : color ? highlighted(p) : p))
 }
 function Piece({ item }: { item: Part }) {
+  if (item === recurring)
+    return (
+      <div className="mini-path">
+        {['Lý thuyết', 'Ví dụ', 'Luyện tập', 'Tự luyện'].map((title, i) => (
+          <span key={title}>
+            {i > 0 && <ChevronRight />}
+            {title}
+          </span>
+        ))}
+      </div>
+    )
   if (typeof item === 'string') return <p>{emphasis(item)}</p>
   switch (item.kind) {
     case 'sample':
@@ -224,14 +295,27 @@ function Piece({ item }: { item: Part }) {
             {item.kind === 'note' ? <Lightbulb /> : <Quote />}
             {item.label}
           </b>
-          <p>{emphasis(item.text)}</p>
+          <p>{emphasis(item.text, item.kind === 'sample')}</p>
         </div>
       )
     case 'list':
       return (
-        <ol className="read-list">
+        <ol
+          className={
+            'read-list' +
+            (item.items.length === 4 && item.items[0].includes('(Task achievement)')
+              ? ' marking-criteria'
+              : '')
+          }
+        >
           {item.items.map((p, i) => (
             <li key={i}>
+              <span className="criteria-badge">{['TA', 'CC', 'LR', 'GRA'][i]}</span>
+              <span className="bullet-art">
+                {[ChartNoAxesCombined, Target, PenLine, Clock3].map(
+                  (Icon, j) => j === i && <Icon key={j} />,
+                )}
+              </span>
               <div>{emphasis(p)}</div>
             </li>
           ))}
@@ -254,7 +338,7 @@ function Piece({ item }: { item: Part }) {
               {item.rows.slice(1).map((r, i) => (
                 <tr key={i}>
                   {r.map((p, j) => (
-                    <td key={j}>{emphasis(p)}</td>
+                    <td key={j}>{emphasis(p, true)}</td>
                   ))}
                 </tr>
               ))}
@@ -270,7 +354,7 @@ function Piece({ item }: { item: Part }) {
 }
 export const Parts = memo(function Parts({ items }: { items: Part[] }) {
   return (
-    <div className="reading">
+    <div className={'reading' + (items.includes(recurring) ? ' intro-goals' : '')}>
       {items.map((item, i) => (
         <Piece item={item} key={i} />
       ))}

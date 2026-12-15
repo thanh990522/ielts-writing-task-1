@@ -398,7 +398,9 @@ export const plots: Record<string, Panel[]> = {
     ),
   ],
   declineTo: [line('Declined to 15% · April–May', months, { Percentage: [60, 15, 30, 32] })],
-  declineBy: [line('Declined by 15% · April–May', months, { Percentage: [60, 45, 30, 32] })],
+  declineBy: [
+    line('Declined by 15 percentage points · April–May', months, { Percentage: [60, 45, 30, 32] }),
+  ],
   sportCost: [
     line('Monthly spending on children’s sports (£)', years(2008, 2014, 2), {
       Spending: [20, 24, 28, 32],

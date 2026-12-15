@@ -323,7 +323,7 @@ function DataPlot({ graph }: { graph: Graph }) {
         </>
       )}
       <div className="plot-footer">
-        {approx && <small>Giá trị xấp xỉ đọc từ hình gốc.</small>}
+        {approx && <small>Số liệu xấp xỉ</small>}
         {kind !== 'pie' && (
           <button className="text" onClick={() => set(!tabular)}>
             {tabular ? (

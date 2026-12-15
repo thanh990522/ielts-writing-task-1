@@ -15,12 +15,12 @@ export const stationary: Flow = {
     read(
       85,
       'Mô tả biểu đồ tĩnh',
-      'Khác với biểu đồ động, biểu đồ tĩnh (Static charts) – biểu đồ không thể hiện xu hướng thay đổi theo thời gian – đòi hỏi người viết phải so sánh các số liệu mà đề bài đưa ra. Trong bài học này, bạn sẽ được tìm hiểu:',
+      'Với **biểu đồ tĩnh**, hãy so sánh các nhóm dữ liệu tại cùng một thời điểm.',
       list(
-        'Thế nào là biểu đồ tĩnh?',
-        'Ngôn ngữ dùng để so sánh và tương phản',
-        'Ngôn ngữ tỷ lệ',
-        'Các lỗi thường gặp',
+        '**Nhận diện** Đọc đơn vị và nhóm dữ liệu.',
+        '**So sánh** Nêu tương đồng và khác biệt.',
+        '**Tỷ lệ** Viết về phần trăm và phân số.',
+        '**Rà soát** Kiểm tra đối tượng và số liệu.',
       ),
       recurring,
     ),
@@ -40,16 +40,16 @@ export const stationary: Flow = {
       'Để so sánh các thông tin đề bài đưa ra, bạn phải nắm vững phương pháp, cấu trúc, ngôn ngữ dùng riêng cho phép so sánh.',
       '**1. Sử dụng tính từ so sánh hơn và so sánh nhất (Comparative and Superlative Adjectives)**',
       'So sánh hơn được dùng để so sánh hai đối tượng với nhau:',
-      sample('Leopards are faster than tigers.'),
+      sample('Cheetahs are faster than tigers.'),
       'So sánh nhất được dùng để so sánh một đối tượng với một nhóm những đối tượng khác:',
-      sample('The leopard is the largest of the four big cats.'),
+      sample('The tiger is the largest of the four big cats.'),
     ),
     drill(
       87,
       'Bài tập 1 · Biến đổi tính từ',
       1,
       24,
-      'Hãy viết những tính từ sau đây ở dạng so sánh hơn và so sánh nhất, đặt chúng vào cột phù hợp trong bảng dưới đây.',
+      'Nhập dạng **so sánh hơn** và **so sánh nhất** của mỗi tính từ vào hai ô tương ứng.',
       table(
         'Adjective + -er|More / less|The + adjective + -est|The most / the least',
         'busier|more comfortable|the busiest|the most comfortable',
@@ -60,7 +60,7 @@ export const stationary: Flow = {
     read(
       88,
       'Đối chiếu tính từ',
-      'Đối chiếu câu trả lời của bạn ở bài tập 1 với bạn bên cạnh. Quy luật chung trong cách chuyển đổi các tính từ là gì? Từ trái nghĩa với các tính từ ở bài tập 1 là gì?',
+      'Hãy nhớ lại cách chuyển tính từ sang dạng so sánh ở bài tập 1. Khi nào bạn thêm **-er** hoặc **-est**? Hãy thử tìm một tính từ trái nghĩa cho mỗi từ.',
     ),
     drill(
       88,
@@ -95,7 +95,7 @@ export const stationary: Flow = {
       'Bài tập 3 · Đặt câu so sánh',
       2,
       7,
-      'Viết câu sử dụng những cặp từ dưới đây để so sánh hơn. Chia sẻ ý tưởng với bạn bên cạnh.',
+      'Chọn một tính từ phù hợp cho mỗi cặp từ rồi viết câu so sánh hơn.',
       sample('The countryside is quieter than the city.'),
     ),
   ],
@@ -126,7 +126,7 @@ export const stationary: Flow = {
       90,
       '2. Cấu trúc so sánh bằng',
       sample(
-        'The percentage of females and males who studied languages at university were very similar.\nA similar amount of gas and electricity was used domestically in homes.\nThe figures for 2012 were very similar to the figures for 2013.',
+        'The percentages of women and men who studied languages at university were very similar.\nA similar amount of gas and electricity was used domestically in homes.\nThe figures for 2012 were very similar to the figures for 2013.',
         'Similar (to)',
       ),
       sample(
@@ -183,14 +183,18 @@ export const stationary: Flow = {
       'Bài tập 10 · Tìm từ nối',
       1,
       4,
-      'Các câu này chứa bốn từ nối khác nhau. Hãy tìm và gạch chân chúng. Từ đầu tiên đã được gạch chân trước cho bạn.',
+      'Xác định từ hoặc cụm từ nối hai vế so sánh trong từng câu rồi nhập vào ô trả lời.',
     ),
     drill(
       93,
       'Bài tập 11 · Phân biệt cấu trúc',
       5,
       5,
-      'Các từ nối “whereas” và “while” đi với điểm ngữ pháp khác đôi chút so với “compared to” và “as opposed to”. Hãy nghiên cứu hai cặp câu ở bài tập trên. Sự khác nhau ở đây là gì?',
+      'Quan sát thành phần theo sau mỗi từ nối rồi nêu điểm khác nhau về cấu trúc.',
+      sample(
+        'Monster Hits Records sold 230,000 CDs, while Crooners plc sold 225,000.\nMonster Hits Records sold 230,000 CDs, as opposed to 225,000 for Crooners plc.',
+        'Hai cách so sánh',
+      ),
     ),
     read(
       93,
@@ -216,13 +220,7 @@ export const stationary: Flow = {
         'as opposed to / compared to|danh từ hoặc cụm danh từ',
       ),
     ),
-    drill(
-      94,
-      'Bài tập 13 · Nối ý',
-      1,
-      4,
-      'Hoàn thành những câu sau đây với từ nối kèm theo ý tưởng phù hợp. Đối chiếu câu trả lời với bạn bên cạnh.',
-    ),
+    drill(94, 'Bài tập 13 · Nối ý', 1, 4, 'Hoàn thành mỗi câu bằng từ nối và một ý so sánh phù hợp.'),
     read(
       94,
       'Các từ và cụm từ nối thể hiện sự tương phản khác',
@@ -265,7 +263,7 @@ export const stationary: Flow = {
   '9-1': [
     read(
       96,
-      'Ngôn ngữ tỷ lệ',
+      '**Tỷ lệ** Viết về phần trăm và phân số.',
       'Vì so sánh thường đi kèm số liệu, nên ngôn ngữ tỷ lệ (Percentage language) rất quan trọng.',
       '**Percent** có nghĩa là số phần so với một trăm phần – phần trăm, còn từ **Percentage** được dùng rộng hơn với nghĩa là tỷ lệ.',
       'Ta có thể nói “the percentage/proportion of women in the workforce has risen”, nhưng không thể nói “the percent of women in the workforce has risen”. Ngược lại, ta buộc phải dùng “percent” khi nói “the population of Japan increased by 2 percent”.',
@@ -280,8 +278,8 @@ export const stationary: Flow = {
       '**Các động từ liên quan khác**',
       table(
         'Động từ|Ý nghĩa|Ví dụ',
-        'Amounted to|Trở thành hoặc cộng vào một lượng cụ thể.|Paper and cardboard amounted to 21% of the total household waste.',
-        'Stand at|Ở hoặc đạt đến một mức cụ thể.|The population of Vietnam stood at 90 million at the turn of the century.',
+        'Amounted to|Đạt tổng cộng một lượng cụ thể.|Paper and cardboard amounted to 21% of the total household waste.',
+        'Stand at|Ở hoặc đạt đến một mức cụ thể.|The population of Vietnam stood at about 90 million in 2013.',
         'Reach|Đạt đến một mức cụ thể hoặc cao hơn.|The consumption of fossil fuels reached the highest levels in recent years.',
       ),
     ),
@@ -341,7 +339,7 @@ export const stationary: Flow = {
       'Bài tập 16 · Đọc và tìm dẫn chứng',
       1,
       4,
-      'Hãy đọc câu trả lời mẫu trên và chỉ ra các câu có sử dụng: so sánh hơn, so sánh nhất, từ nối, tỷ lệ.',
+      'Đọc đoạn văn và trích dẫn ví dụ về so sánh hơn, so sánh nhất, từ nối hoặc tỷ lệ theo yêu cầu từng câu.',
     ),
   ],
   '9-3': [
