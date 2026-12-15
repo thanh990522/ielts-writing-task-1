@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 const file = process.argv[2] || 'dist/IELTS-Writing-Task-1.html'
 const bundle = await build({
+  base: '/',
   logLevel: 'error',
   build: {
     write: false,
@@ -28,7 +29,7 @@ for (const name of ['course.webp', 'chapters.webp', 'logo.svg']) {
     (name.endsWith('svg') ? 'svg+xml' : 'webp') +
     ';base64,' +
     (await readFile('public/' + name)).toString('base64')
-  html = html.replaceAll('/' + name, () => url)
+  html = html.replaceAll('./' + name, () => url).replaceAll('/' + name, () => url)
 }
 await mkdir(dirname(file), { recursive: true })
 await writeFile(file, html)

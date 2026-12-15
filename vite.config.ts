@@ -7,6 +7,8 @@ const headers = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 }
 export default defineConfig({
+  // Keep asset URLs valid on a custom domain and under a project subdirectory.
+  base: './',
   plugins: [react()],
   server: { headers },
   preview: { headers },

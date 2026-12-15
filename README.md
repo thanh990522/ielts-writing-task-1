@@ -14,7 +14,7 @@ npm run dev -- --host 0.0.0.0
 
 Máy chủ phát triển dùng cổng 3000. Không cần tài khoản, API key hay cơ sở dữ liệu.
 
-- `npm run build` kiểm tra kiểu và tạo website tĩnh trong `dist/`. Phục vụ thư mục này ở gốc tên miền.
+- `npm run build` kiểm tra kiểu và tạo website tĩnh trong `dist/`. Phục vụ nội dung thư mục này ở gốc tên miền hoặc trong một thư mục con có dấu `/` cuối URL.
 - `npm run preview` kiểm tra bản build qua máy chủ cục bộ.
 - `npm run offline` tạo một tệp độc lập `dist/IELTS-Writing-Task-1.html` có nhúng hai PDF. Chạy sau `npm run build` vì lệnh build dọn lại thư mục đầu ra. Để xuất sang vị trí khác, dùng `npm run offline -- /duong/dan/Task-1.html`.
 

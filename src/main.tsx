@@ -118,7 +118,7 @@ function Sidebar({
   return (
     <aside className="sidebar">
       <a className="brand" href="#tong-quan" onClick={close}>
-        <img src="/logo.svg" alt="" />
+        <img src="./logo.svg" alt="" />
         <span>
           IELTS <strong>Studio</strong>
         </span>
@@ -209,7 +209,7 @@ function Hero({ store }: { store: Store }) {
         </a>
       </div>
       <div className="rings" aria-hidden="true" />
-      <img className="hero-art" src="/course.webp" alt="Sách mở, bút máy và các biểu đồ IELTS" />
+      <img className="hero-art" src="./course.webp" alt="Sách mở, bút máy và các biểu đồ IELTS" />
     </section>
   )
 }
