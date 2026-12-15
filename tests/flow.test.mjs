@@ -14,7 +14,6 @@ import {
 import { plots } from '../src/plots.ts'
 import { review } from '../src/review.ts'
 import { recordResponse } from '../src/attempts.ts'
-import { submission } from '../src/ai/source.ts'
 
 const core = lessons.filter((l) => l.pages)
 const byId = (id) => lessons.find((l) => l.id === id)
@@ -112,16 +111,13 @@ test('Lesson figures and table columns are accounted for and models are searchab
   assert.ok(searchText(byId('4-1')).includes('a fluctuation'))
 })
 
-test('Analysis survives edits, submission and retry separately from the writing sent for grading', () => {
+test('Analysis survives edits, submission and retry', () => {
   const analysis = 'Keep this personal note'
   const draft = recordResponse({ draft: '', analysis }, 'Introduction.', false)
   const submitted = recordResponse(draft, draft.draft, true)
   const retry = recordResponse(submitted, '', false)
   assert.equal(retry.analysis, analysis)
   assert.equal(retry.previous, 'Introduction.')
-  const item = submission(byId('1-3'), 0, submitted.submitted)
-  assert.match(item.prompt, /UK acid rain emissions/)
-  assert.ok(!JSON.stringify(item).includes(analysis))
 })
 
 test('The alternative model sentences printed on pages 258 and 259 are accepted', () => {

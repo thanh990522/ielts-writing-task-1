@@ -1,12 +1,8 @@
 import { lessons, type Exercise } from './course.ts'
 import { review } from './review.ts'
 
-import type { Assessment } from './ai/assess.ts'
-
 export type Response = {
-  ai?: Assessment
   analysis?: string
-  excerpt?: boolean
   draft: string
   submitted?: string
   previous?: string
@@ -17,7 +13,6 @@ export function recordResponse(last: Response | undefined, text: string, submit:
   const previous = last?.submitted ?? last?.previous
   return {
     draft: text,
-    excerpt: last?.excerpt,
     analysis: last?.analysis,
     submitted: submit ? text : undefined,
     previous,
@@ -28,9 +23,7 @@ export function recordResponse(last: Response | undefined, text: string, submit:
 export function reviewReason(task: Exercise, answer?: Response) {
   const last = answer?.submitted ?? answer?.previous
   if (!last || answer?.reviewed) return null
-  const correction = answer?.ai?.edits.find((edit) => edit.status === 'confirmed')
-  if (correction) return correction.reason
-  const { issues, missing } = review(task, last, answer?.excerpt)
+  const { issues, missing } = review(task, last)
   if (issues.length) return issues[0]
   if (missing.length) return 'Đối chiếu với mẫu · ' + missing.join(', ')
   return null

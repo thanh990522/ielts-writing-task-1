@@ -14,10 +14,7 @@ import {
 } from 'lucide-react'
 import { twoDigits, type CourseLesson, type Exercise } from './course'
 import { questionText, analysisNotes, needsAnalysis, optionsFor } from './book/program'
-import { Figure } from './book/Parts'
-import { useAssessor } from './ai/useGrading'
-import { GradePanel } from './ai/Grading'
-import { countWords } from './ai/source'
+import { countWords } from './wordCount'
 import { recordDay, type Store } from './progress'
 import { review, words, differences, blankValues, inspectBlanks } from './review'
 import { recordResponse, reviewReason } from './attempts'
@@ -35,8 +32,8 @@ function CompareText({ value, matches }: { value: string; matches: Set<number> }
   )
 }
 
-function Feedback({ task, value, excerpt }: { task: Exercise; value: string; excerpt?: boolean }) {
-  const { issues, missing, same } = review(task, value, excerpt)
+function Feedback({ task, value }: { task: Exercise; value: string }) {
+  const { issues, missing, same } = review(task, value)
   const { inputMatches, answerMatches } = differences(value, task.answer)
   const slots = inspectBlanks(task, value)
   const [compare, setCompare] = useState(!task.report && !task.paragraph && !slots.length)
@@ -189,25 +186,22 @@ export function Practice({
   lesson,
   store,
   index,
-  figure,
   number,
 }: {
   lesson: CourseLesson
   store: Store
   index: number
-  figure?: string
   number: number
 }) {
   const task = lesson.tasks[index]
   const { progress, update } = store
   const id = lesson.id + '-' + index
   const response = progress.answers[id]
-  const { draft = '', submitted, previous, excerpt } = response || {}
+  const { draft = '', submitted, previous } = response || {}
   const blanks = blankValues(task, draft)
   const [inline, setInline] = useState(blanks.length > 0)
   const filled = blanks.filter((w) => words(w).length).length
   const flagged = submitted && reviewReason(task, response)
-  const { grade, cancel } = useAssessor()
   const length = task.short ? words(draft).length : countWords(draft)
 
   const [shown, show] = useState(!!submitted)
@@ -219,7 +213,6 @@ export function Practice({
   const analysis = analysisNotes[lesson.id]?.[index]
   const remember = { ...progress.question, [lesson.id]: index }
   function save(text: string, submit = false) {
-    cancel(id)
     if (submit || submitted) show(submit)
     update({
       question: remember,
@@ -229,7 +222,6 @@ export function Practice({
   }
   function submit() {
     save(draft, true)
-    grade(lesson, index, draft, excerpt)
     bringAnswerIntoView()
   }
   function bringAnswerIntoView() {
@@ -259,28 +251,9 @@ export function Practice({
           {questionText(lesson.id, index, task)}
         </p>
       )}
-      <div className={figure ? 'answer-layout' : ''}>
-        {figure && <Figure name={figure} />}
+      <div>
         <div className="response-box">
           {task.report && <Timer />}
-          {!task.short && !submitted && <GradePanel lesson={lesson} index={index} excerpt={excerpt} />}
-          {task.report && !submitted && (
-            <label className="ai-excerpt">
-              <input
-                type="checkbox"
-                checked={!!excerpt}
-                onChange={(e) =>
-                  update({
-                    answers: {
-                      ...progress.answers,
-                      [id]: { ...response, draft, excerpt: e.target.checked },
-                    },
-                  })
-                }
-              />
-              Tôi chỉ nộp một phần bài viết để nhận góp ý, không tính band.
-            </label>
-          )}
           {!!blanks.length && (
             <div className="answer-mode">
               <span>Điền vào chỗ trống</span>
@@ -380,7 +353,7 @@ export function Practice({
             </button>
             <small>
               {blanks.length ? filled + ' / ' + blanks.length + ' ô đã điền' : length + ' từ'}
-              {task.report && !excerpt && ' / tối thiểu 150 từ'}
+              {task.report && ' / tối thiểu 150 từ'}
             </small>
             {submitted ? (
               <button className="text" onClick={() => save('')}>
@@ -417,12 +390,7 @@ export function Practice({
                 {analysis}
               </p>
             )}
-            <Feedback
-              task={task}
-              value={submitted || ''}
-              excerpt={excerpt}
-              key={submitted ? 'submit' : 'preview'}
-            />
+            <Feedback task={task} value={submitted || ''} key={submitted ? 'submit' : 'preview'} />
             {(lesson.id === '9-1' || lesson.id === '9-2') && !!task.alternatives?.length && (
               <div className="analysis-key">
                 <b>Cách viết khác</b>
@@ -439,15 +407,6 @@ export function Practice({
       {submitted && (
         <>
           {!shown && <small className="recorded">Đã nộp</small>}
-          {!task.short && (
-            <GradePanel
-              lesson={lesson}
-              index={index}
-              answer={submitted}
-              result={response.ai}
-              excerpt={excerpt}
-            />
-          )}
           {(flagged || response.reviewed) && (
             <div className="review-actions">
               <a className="text" href="#on-lai">
@@ -476,6 +435,65 @@ export function Practice({
               </button>
             </div>
           )}
+        </>
+      )}
+    </section>
+  )
+}
+
+/** Presentation questions deliberately have no connection to stored student responses. */
+export function TeachingPrompt({
+  lesson,
+  index,
+  number,
+}: {
+  lesson: CourseLesson
+  index: number
+  number: number
+}) {
+  const [shown, show] = useState(false)
+  const [write, setWrite] = useState(false)
+  const task = lesson.tasks[index]
+  const options = optionsFor(lesson.id, index)
+  const prompt = questionText(lesson.id, index, task)
+  const analysis = analysisNotes[lesson.id]?.[index]
+  const id = 'prompt-' + lesson.id + '-' + index
+  return (
+    <section className="practice projected-task" aria-label={'Câu ' + number}>
+      <p id={id} className="question-prompt">
+        {prompt}
+      </p>
+      {options.length > 0 && (
+        <div className="project-options">
+          {options.map((o) => (
+            <span key={o}>{o}</span>
+          ))}
+        </div>
+      )}
+      <div className="project-actions">
+        <button
+          className="eye"
+          aria-expanded={shown}
+          aria-label={(shown ? 'Ẩn đáp án' : 'Đáp án') + ' câu ' + number}
+          onClick={() => show(!shown)}
+        >
+          {shown ? <EyeOff /> : <Eye />}Đáp án
+        </button>
+        <button className="text" aria-expanded={write} onClick={() => setWrite(!write)}>
+          {write ? 'Ẩn bảng viết' : 'Viết thử'}
+        </button>
+      </div>
+      <textarea
+        lang="en"
+        aria-label="Bảng viết thử"
+        hidden={!write}
+        rows={3}
+        placeholder="Viết thử cùng cả lớp…"
+      />
+      {shown && (
+        <>
+          {analysis && <p className="analysis-key">{analysis}</p>}
+          <Feedback task={task} value="" />
         </>
       )}
     </section>

@@ -355,10 +355,10 @@ function Picture({ data }: { data: Panel }) {
     </figure>
   )
 }
-export default memo(function BookFigure({ name }: { name: string }) {
+export default memo(function BookFigure({ name, index }: { name: string; index?: number }) {
   return (
     <div className="illustration lesson-figure">
-      {plots[name].map((p, i) => (
+      {(index === undefined ? plots[name] : [plots[name][index]]).map((p, i) => (
         <Picture key={i} data={p} />
       ))}
     </div>

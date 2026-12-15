@@ -144,7 +144,7 @@ export function inspectBlanks(task: Exercise, value: string) {
   })
 }
 
-export function review(task: Exercise, input: string, excerpt = false) {
+export function review(task: Exercise, input: string) {
   const raw = input.trim()
   const text = normal(raw)
   const sample = normal(task.answer)
@@ -230,7 +230,6 @@ export function review(task: Exercise, input: string, excerpt = false) {
   }
   if (words(raw).length < 4 || !/[a-z]{2}/i.test(raw))
     issues.push('Hãy viết một câu tiếng Anh đầy đủ với chủ ngữ và động từ.')
-  if (task.report && excerpt) return { same, issues, missing: [] }
   if (task.report) {
     const count = countWords(raw)
     if (count < 150) issues.push('Bài còn thiếu ' + (150 - count) + ' từ để đạt tối thiểu 150 từ.')

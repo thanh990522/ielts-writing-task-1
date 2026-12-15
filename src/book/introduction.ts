@@ -285,7 +285,7 @@ export const introduction: Flow = {
       'Bài tập 8 · Năm thành phần của câu',
       1,
       5,
-      'Viết lại từng thành phần trong bảng để tạo một câu mở bài mới. Giữ nguyên đối tượng, thời gian và phạm vi so sánh.',
+      'Diễn đạt lại từng phần của câu mở bài. Giữ nguyên đối tượng, thời gian và phạm vi so sánh.',
       sample(
         'You should spend about 20 minutes on this task. ' +
           elderly +

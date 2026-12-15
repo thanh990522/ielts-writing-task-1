@@ -12,10 +12,10 @@ import { BandTable } from './BandTable'
 import { recurring, type Part, type visual } from './blocks'
 
 const Chart = lazy(() => import('../Plot'))
-export const Figure = memo(function Figure({ name }: { name: string }) {
+export const Figure = memo(function Figure({ name, index }: { name: string; index?: number }) {
   return (
     <Suspense fallback={<div className="drawing-placeholder">Đang tải biểu đồ…</div>}>
-      <Chart name={name} />
+      <Chart name={name} index={index} />
     </Suspense>
   )
 })
@@ -97,7 +97,7 @@ const trends = [
   [
     'Ổn định / Không đổi',
     'Stable trend',
-    'a plateau (= stay at the same level after an increase), level out, maintain, constant…',
+    'remain stable, level off, reach a plateau',
     'M4 49 29 17H91',
   ],
   ['Dao động', 'Fluctuation', 'fluctuate, vary', 'M4 46 23 15 40 40 59 8 76 42 91 18'],
@@ -115,7 +115,7 @@ const outline = [
   ],
   ['Thân bài · Body', 'Mô tả chi tiết biểu đồ', 'Viết hai đoạn mô tả chi tiết số liệu.'],
 ]
-function Visual({ name }: { name: ReturnType<typeof visual>['name'] }) {
+export function Visual({ name }: { name: ReturnType<typeof visual>['name'] }) {
   switch (name) {
     case 'requirements':
       return (
@@ -243,13 +243,13 @@ function Visual({ name }: { name: ReturnType<typeof visual>['name'] }) {
 
 const cues =
   /\b(increase(?:d|s)?|climb(?:ed)?|rise|rose|grew|grow(?:th)?|jump(?:ed)?|go up|went up|recover(?:ed|y)?|surge(?:d)?|soar(?:ed)?|improve(?:d)?|drop(?:ped|s)?|go down|went down|plunge(?:d)?|dip(?:ped)?|fall|fell|decline(?:d)?|decrease(?:d)?|plummet(?:ed)?|reduction|overall|whereas|while|compared (?:to|with)|by contrast|however|respectively|in contrast|on the other hand|from|between|by|to|during|over|how (?:much|many)|the (?:number|amount|proportion|percentage) of)\b|\b\d+(?:[.,]\d+)*%/gi
-function highlighted(value: string) {
+export function highlighted(value: string) {
   const result = []
   let start = 0
   for (const hit of value.matchAll(cues)) {
     const word = hit[0]
     const tone =
-      /^(increase|climb|rise|rose|grew|grow(?:th)?|jump(?:ed)?|go up|went up|recover(?:ed|y)?|jump|go up|went up|recover|surg|soar|improv)/i.test(
+      /^(increase|climb|rise|rose|grew|grow(?:th)?|jump(?:ed)?|go up|went up|recover(?:ed|y)?|surg|soar|improv)/i.test(
         word,
       )
         ? 'up'

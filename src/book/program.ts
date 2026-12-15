@@ -1,3 +1,4 @@
+import { guideFor } from './guides.ts'
 import { introduction } from './introduction.ts'
 import { overview } from './overview.ts'
 import { dynamic } from './dynamic.ts'
@@ -45,9 +46,14 @@ export function blocksFor(l: CourseLesson): Block[] {
 }
 export function searchText(lesson: CourseLesson) {
   return blocksFor(lesson)
-    .map((b) =>
-      [
+    .map((b, index) => {
+      const guide = guideFor(lesson, index)
+      return [
         b.title,
+        guide?.title,
+        guide?.rule,
+        guide?.example,
+        ...(guide?.points.flat() ?? []),
         ...b.parts.map((p) =>
           typeof p === 'string'
             ? p
@@ -59,8 +65,8 @@ export function searchText(lesson: CourseLesson) {
                   ? p.items.join(' ')
                   : '',
         ),
-      ].join(' '),
-    )
+      ].join(' ')
+    })
     .join(' ')
 }
 const intros = [acid, diet, spending, recycling, map]
@@ -99,13 +105,7 @@ export const sources: Record<string, string[]> = {
 export function questionText(id: string, i: number, t: Exercise) {
   if (t.prompt.includes('___')) return t.prompt
   const original = sources[id]?.[i]
-  if (original)
-    return (
-      original +
-      (id === '3-4'
-        ? '\n\n' + t.prompt.split('\n').slice(1).join('\n') + '\n\n' + t.prompt.split('\n')[0]
-        : '')
-    )
+  if (original) return id === '3-4' ? t.prompt.split('\n').slice(1).join('\n') : original
   if (id === '4-1') return 'Động từ · ' + t.prompt.split('“')[1].split('”')[0]
   if (id === '7-1') return 'Tính từ · ' + t.prompt.split(' →')[0]
   if (id === '1-1') return 'Hình ' + (i + 1) + ' thuộc dạng biểu đồ nào?'

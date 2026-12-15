@@ -383,7 +383,7 @@ export const dynamic: Flow = {
       79,
       'Tương lai hoàn thành và quá khứ đơn',
       '**3. Tương lai hoàn thành** · Ta sử dụng thì tương lai hoàn thành để diễn tả một sự việc sẽ được hoàn thành tại một thời điểm nhất định ở tương lai. Có thể dùng kèm với giới từ by hoặc in.',
-      sample('The price of oil will have reached $300 a barrel by 2020.'),
+      sample('The proportion of people aged 65 and over in Japan will have risen to about 27% by 2040.'),
       '**4. Quá khứ đơn** · Ta sử dụng thì quá khứ đơn để nói về một hành động bắt đầu và kết thúc tại một thời điểm nhất định trong quá khứ.',
       sample('The price of oil fell from $150 in Jan 2014 to $50 in Jan 2015.'),
     ),

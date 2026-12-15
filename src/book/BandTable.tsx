@@ -1,6 +1,5 @@
 import { useState } from 'react'
 
-// The book uses an earlier IELTS grid. This is reference material, separate from the current AI rubric.
 const criteria = [
   'Task Achievement',
   'Coherence and cohesion',

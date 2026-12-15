@@ -263,7 +263,7 @@ export const stationary: Flow = {
   '9-1': [
     read(
       96,
-      '**Tỷ lệ** Viết về phần trăm và phân số.',
+      'Phần trăm và tỷ lệ',
       'Vì so sánh thường đi kèm số liệu, nên ngôn ngữ tỷ lệ (Percentage language) rất quan trọng.',
       '**Percent** có nghĩa là số phần so với một trăm phần – phần trăm, còn từ **Percentage** được dùng rộng hơn với nghĩa là tỷ lệ.',
       'Ta có thể nói “the percentage/proportion of women in the workforce has risen”, nhưng không thể nói “the percent of women in the workforce has risen”. Ngược lại, ta buộc phải dùng “percent” khi nói “the population of Japan increased by 2 percent”.',

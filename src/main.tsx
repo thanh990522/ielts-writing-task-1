@@ -11,7 +11,6 @@ import {
 import { createRoot } from 'react-dom/client'
 import {
   LayoutDashboard,
-  Sparkles,
   ListRestart,
   BookOpen,
   NotebookPen,
@@ -50,8 +49,6 @@ import {
 import { bookLength, chapters, lessons, taskCount, twoDigits, type CourseLesson } from './course'
 import { useProgress, streak, type Store } from './progress'
 import Study, { ClosedLesson } from './Study'
-import { GradingPage } from './ai/Grading'
-import { GradingContext, useGrading } from './ai/useGrading'
 import ReviewList from './ReviewList'
 import { findReviews } from './attempts'
 import { School, useSchool } from './school'
@@ -66,6 +63,8 @@ import '@fontsource/be-vietnam-pro/800.css'
 import './styles.css'
 import './book/book.css'
 import './hct.css'
+import './teaching.css'
+import { usePresentation } from './Presentation'
 import { units, bookUnit } from './book/blocks'
 import { searchText } from './book/program'
 
@@ -79,7 +78,6 @@ const links = [
   ['tong-quan', 'Tổng quan', LayoutDashboard],
   ['luyen-tap', 'Luyện tập', PencilLine],
   ['homework', 'Homework', ClipboardList],
-  ['cham-ai', 'Chấm AI', Sparkles],
   ['on-lai', 'Câu cần ôn', ListRestart],
   ['da-luu', 'Đã lưu', Bookmark],
   ['ghi-chu', 'Ghi chú', NotebookPen],
@@ -836,7 +834,6 @@ function SearchBox({ close }: { close: () => void }) {
 
 function App() {
   const store = useProgress()
-  const grading = useGrading(store)
   const { progress, update } = store
   const [path, setPath] = useState(location.hash)
   const school = useSchool()
@@ -854,6 +851,9 @@ function App() {
     flag === 'hw' && lesson
       ? assigned(school).find((h) => h.id === assignmentId && h.lesson === id && h.tab === step?.tab)
       : undefined
+  const mode = usePresentation(
+    !!lesson && !school.closed.includes(lesson.id) && (flag !== 'hw' || !!homework),
+  )
   const unit = route === 'bai' ? units[Number(id) - 1] : undefined
   const chapterIndex = unit
     ? unit.chapters[0] - 1
@@ -902,7 +902,14 @@ function App() {
   }, [path])
   const close = () => setModal('')
   return (
-    <div className={'layout' + (compact ? ' compact' : '') + (drawer ? ' drawer-open' : '')}>
+    <div
+      className={
+        'layout' +
+        (mode.presenting ? ' presenting' : '') +
+        (compact ? ' compact' : '') +
+        (drawer ? ' drawer-open' : '')
+      }
+    >
       {drawer && <button className="scrim" aria-label="Đóng menu" onClick={() => setDrawer(false)} />}
       <Sidebar
         reviewCount={reviews.length}
@@ -944,43 +951,40 @@ function App() {
             </button>
           </div>
         </header>
-        <GradingContext.Provider value={grading}>
-          <main>
-            {store.failed && (
-              <p role="alert">
-                Bộ nhớ trình duyệt đã đầy hoặc bị khóa. Tiến độ mới chỉ có trong phiên này.
-              </p>
-            )}
-            {route === 'admin' ? (
-              <Suspense fallback={<p>Đang mở…</p>}>
-                <Admin />
-              </Suspense>
-            ) : route === 'homework' ? (
-              <Homework store={store} />
-            ) : unit ? (
-              <UnitOverview index={Number(id) - 1} store={store} />
-            ) : lesson && (school.closed.includes(lesson.id) || (flag === 'hw' && !homework)) ? (
-              <ClosedLesson />
-            ) : lesson ? (
-              <Study
-                key={[id, step?.tab, option === 'ghi-chu', homework?.id].join('/')}
-                lesson={lesson}
-                store={store}
-                route={route}
-                option={option}
-                assignment={homework}
-              />
-            ) : route === 'cham-ai' ? (
-              <GradingPage from={id} />
-            ) : route === 'on-lai' ? (
-              <ReviewList items={reviews} store={store} />
-            ) : ['ghi-chu', 'luyen-tap', 'tien-do'].includes(route) || chapters[chapterIndex] ? (
-              <Library key={path} route={route} chapterIndex={chapterIndex} store={store} />
-            ) : (
-              <Overview key={path} store={store} bookmarks={route === 'da-luu'} />
-            )}
-          </main>
-        </GradingContext.Provider>
+        <main>
+          {store.failed && (
+            <p role="alert">
+              Bộ nhớ trình duyệt đã đầy hoặc bị khóa. Tiến độ mới chỉ có trong phiên này.
+            </p>
+          )}
+          {route === 'admin' ? (
+            <Suspense fallback={<p>Đang mở…</p>}>
+              <Admin />
+            </Suspense>
+          ) : route === 'homework' ? (
+            <Homework store={store} />
+          ) : unit ? (
+            <UnitOverview index={Number(id) - 1} store={store} />
+          ) : lesson && (school.closed.includes(lesson.id) || (flag === 'hw' && !homework)) ? (
+            <ClosedLesson />
+          ) : lesson ? (
+            <Study
+              key={[id, step?.tab, option === 'ghi-chu', homework?.id].join('/')}
+              lesson={lesson}
+              store={store}
+              route={route}
+              option={option}
+              assignment={homework}
+              mode={mode}
+            />
+          ) : route === 'on-lai' ? (
+            <ReviewList items={reviews} store={store} />
+          ) : ['ghi-chu', 'luyen-tap', 'tien-do'].includes(route) || chapters[chapterIndex] ? (
+            <Library key={path} route={route} chapterIndex={chapterIndex} store={store} />
+          ) : (
+            <Overview key={path} store={store} bookmarks={route === 'da-luu'} />
+          )}
+        </main>
       </div>
       {modal === 'search' && <SearchBox close={close} />}
       {modal === 'profile' && (

@@ -14,6 +14,14 @@ Khóa IELTS Academic Writing Task 1 bằng tiếng Việt, xây dựng với Rea
 - **Homework** hiển thị bài được giao theo hạn nộp. Câu đã nộp trong cùng nhóm của khóa học cũng được tính. Khi hoàn thành, dùng **Tải bài làm** để gửi tệp văn bản cho giáo viên qua kênh riêng. Bạn vẫn có thể làm sau hạn.
 - Trình duyệt lưu tiến độ, tên, bản nháp, bài làm và ghi chú trên thiết bị đang học. Xóa dữ liệu trang sẽ xóa thông tin đã lưu. Bài nộp không tự chuyển đến giáo viên hoặc đồng bộ sang thiết bị khác.
 
+## Trình chiếu khi dạy
+
+- Mở [sơ đồ Writing Task 1](https://thanh990522.github.io/ielts-writing-task-1/#hoc/1-1) hoặc chọn bài bất kỳ và bấm **Trình chiếu**. Nếu trình duyệt không cho phép toàn màn hình, bố cục trình chiếu vẫn ẩn thanh bên và các công cụ cá nhân.
+- Chọn nhánh trên sơ đồ để đi thẳng đến nội dung. Dùng hai danh sách ở đầu màn hình để đổi bài hoặc mục. Dùng **←**, **→**, **Page Up**, **Page Down** hoặc hai nút ở chân màn hình để di chuyển qua từng câu. Khi soạn văn bản, các phím mũi tên chỉ di chuyển con trỏ. Bấm **Thoát** hoặc **Esc** để về giao diện học.
+- Khung vàng hiển thị công thức chính. **Bảng tra cứu**, **Bài mẫu** và **Thêm ví dụ** mở ngay tại mục đang giảng. Với nhiều biểu đồ, chuyển giữa các nút **Hình**. Trên điện thoại, hình và nội dung xếp dọc. Khi có nhiều thông tin, có thể cuộn phần nội dung trong khi thanh điều hướng vẫn ở cuối màn hình.
+- Trong bài tập, bấm **Ghi nhớ** để nhắc lại công thức. Chọn **Viết thử** để minh họa hoặc **Đáp án** để mở lời giải. Bảng viết thử chỉ tồn tại trong câu hiện tại. Trình chiếu không hiện nội dung bài làm cá nhân và không nộp bài thay học viên. Để nhập và lưu bài, quay lại giao diện học thông thường.
+- Đối chiếu nhanh chạy trên thiết bị, dựa vào từ khóa, số liệu và quy tắc ngôn ngữ. Phần mô tả band trong bài học là tài liệu tham khảo. Website không chấm band tự động.
+
 ## Dành cho giáo viên
 
 1. Mở **Quản trị** và chọn **Xem thử giao diện** để khám phá mà không ảnh hưởng đến lớp. Thoát chế độ này để chỉnh sửa thật.
@@ -49,25 +57,13 @@ Lệnh cuối kiểm tra và sao chép cấu hình lớp đang được xuất b
 
 Bản tự học độc lập có thể tạo bằng `npm run offline -- /duong/dan/Task-1.html`. Bản này mở toàn bộ bài, không đồng bộ lớp và không chứa tệp PDF. Kiểm tra quyền phân phối trước khi chia sẻ học liệu.
 
-## Chấm AI trên thiết bị
-
-Mở **Chấm AI** (`#cham-ai`) và chọn **Tải và bật AI** hoặc **Chọn tệp GGUF**. Sau khi mô hình sẵn sàng, mở bài luyện rồi nhấn **Nộp bài**. Có thể bật sau khi nộp rồi chọn **Chấm bài này**. Sửa bài sẽ hủy lượt chấm đang chạy và bỏ kết quả gắn với nội dung cũ. Có thể chuyển giữa các bài khi chờ, giữ nguyên thẻ trình duyệt.
-
-- Ứng dụng dùng phương pháp của skill `assess-ielts-academic-writing` với mô hình cục bộ. Đây là phần triển khai độc lập, không có kết nối dịch vụ SkillCheck hoặc tài khoản ChatGPT. Để dùng chính skill trong ChatGPT, chọn **Tải đề và bài làm (.txt)** và gửi tệp vào phiên có skill cùng nguồn tiêu chí nếu cần.
-- Trình duyệt chạy mô hình Instruct bằng WebAssembly và WebGPU khi được hỗ trợ. Bước tải tùy chọn truy cập [Qwen2.5 3B Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF), bản Q4_K_M khoảng 2,1 GB. Mô hình không nằm trong gói web. Khuyến nghị Chrome mới trên máy tính và có ít nhất 4 GB RAM trống. Khi bị chặn mạng, có thể chọn tệp GGUF đơn từ nguồn đáng tin cậy trên máy.
-- AI chỉ bật trong thẻ hiện tại. Trình duyệt có thể giữ bản tải trong bộ nhớ đệm. Bật lại khi tải lại trang. Không gửi đề và bài viết tới dịch vụ chấm. Bản HTML độc lập hoạt động ngoại tuyến với tệp GGUF cục bộ. Máy chỉ có CPU có thể mất nhiều phút cho mỗi lượt.
-- Khi phục vụ website qua HTTPS, có thể đặt hai header `Cross-Origin-Opener-Policy: same-origin` và `Cross-Origin-Embedder-Policy: require-corp` để hỗ trợ đa luồng như cấu hình Vite. Nếu không có hai header này, ứng dụng vẫn có thể dùng một luồng.
-- Áp dụng bốn cột cho Academic Task 1 trong PDF *IELTS Writing Band Descriptors* do người dùng cung cấp, bản tháng 5/2023. Nguồn và mã SHA-256 của PDF được ghi trong `src/ai/rubric.ts`. Không dùng mô tả riêng của General Training hoặc Task 2.
-- Nếu chỉ gửi một đoạn trong đề trọn bài, hãy đánh dấu **Tôi chỉ nộp một phần bài viết** để bỏ phần tính band và kiểm tra yêu cầu toàn bài. Bốn đề trọn bài nằm tại `#tap/6-1`, `#tap/18-1`, `#tap/18-2` và `#tap/18-3`. Mô hình đọc riêng từng cột tiêu chí, đề, dữ liệu hình và bài gốc trước bước gợi ý sửa. Mỗi điểm nguyên phải có trích dẫn tìm được trong bài. Thiếu dữ liệu hình hay thiếu bất kỳ tiêu chí hợp lệ nào thì không tính điểm tổng. Bốn điểm có trọng số bằng nhau. Hiển thị cả trung bình gốc và giá trị làm tròn đến 0,5 gần nhất, làm tròn lên khi ở giữa.
-- 149 câu và đoạn viết mở chỉ nhận góp ý. 214 bài còn lại dùng quy tắc đối chiếu nhanh. Chỉ các đoạn trích xác định được duy nhất, không chồng lấn và được mô hình đánh dấu lỗi rõ ràng mới được đưa vào bản sửa tối thiểu. Bài gốc được giữ riêng.
-- Đây là **band ước lượng phục vụ học tập**. Chưa hiệu chỉnh bằng bộ bài có điểm tham chiếu. Việc trích đúng chuỗi ký tự không đảm bảo nhận định của mô hình đúng. Hãy kiểm tra số liệu, dẫn chứng và đề xuất sửa, nhất là khi dùng mô hình nhỏ.
-
 ## Cấu trúc mã
+
+- `src/book/guides.ts` chứa sơ đồ, công thức và ví dụ cho từng mục lý thuyết. `src/book/Guide.tsx` và `src/Presentation.tsx` hiển thị nội dung và điều khiển trình chiếu. `tests/guides.test.mjs` kiểm tra liên kết giữa các mục, công thức và hình minh họa.
 
 - `src/book/` chứa nội dung theo bốn bài, ánh xạ trang in và câu hỏi, hình minh họa và bảng tiêu chí trong sách. `tests/flow.test.mjs` kiểm tra thứ tự, phạm vi trang và câu hỏi.
 - `src/opening.ts`, `src/textbook.ts`, `src/keys.ts` và `src/samples.ts` chứa lộ trình theo sách, câu hỏi và bài mẫu. `src/course.ts` ghép lộ trình và các bài bổ trợ.
 - `src/plots.ts`, `src/Plot.tsx` và `src/Charts.tsx` chứa số liệu và giao diện tương tác.
 - `src/path.ts` quản lý đường dẫn, bước học và tiến độ. `src/classroom.ts`, `src/school.tsx`, `src/adminApi.ts`, `src/Admin.tsx` và `src/Homework.tsx` xử lý cấu hình và quản trị lớp. `tests/classroom.test.mjs` kiểm tra điều hướng, đóng mở bài, hạn nộp, tiến độ và giao tiếp qua API GitHub mô phỏng.
 - `src/Study.tsx`, `src/Practice.tsx`, `src/review.ts` và `src/progress.ts` xử lý bài nộp, phản hồi và tiến độ.
-- `src/ai/` xử lý nguồn dữ liệu bài viết, mô tả band, mô hình cục bộ, kiểm tra đầu ra, hàng đợi và giao diện. `tests/ai.test.mjs` dùng dữ liệu kiểm thử để kiểm tra các quy tắc này, không đo độ chính xác của mô hình.
 - `tests/course.test.mjs` kiểm tra liên kết trang, dữ liệu hình, đáp án và một số tình huống chấm bài.

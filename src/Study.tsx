@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,13 +22,28 @@ import { recordDay, type Store } from './progress'
 import { bookUnit, units } from './book/blocks'
 import { Parts } from './book/Parts'
 import { questionFigure } from './book/program'
-import { Practice } from './Practice'
+import { Practice, TeachingPrompt } from './Practice'
+import {
+  GuideHeading,
+  LessonGuide,
+  Gallery,
+  Sheet,
+  Reminder,
+  Extras,
+  ReadingPassage,
+} from './book/Guide'
+import { guideFor } from './book/guides'
+import { PresentButton, useSlideKeys, type Presentation } from './Presentation'
 import { paths, currentStep, completed, indices, lessonMeter, tabLink, resumeLink } from './path'
 import { useSchool } from './school'
 import { assignmentLink, formatDue, statsFor, type Assignment } from './classroom'
 import { DownloadAnswers } from './Homework'
 import { reviewReason } from './attempts'
-const ChartPanel = lazy(() => import('./Charts'))
+
+function endOf(id: string, index: number) {
+  const last = paths[id][index].range?.[1]
+  return tabLink(id, index, last === undefined ? undefined : last - 1)
+}
 
 export function ClosedLesson() {
   return (
@@ -99,7 +114,9 @@ export default function Study({
   option,
   store,
   assignment,
+  mode,
 }: {
+  mode: Presentation
   lesson: CourseLesson
   route: string
   option?: string
@@ -115,6 +132,9 @@ export default function Study({
   const { tab, q } = currentStep(lesson, route, option, progress)
   const block = blocks[tab]
   const { range } = block
+  const [outline, showOutline] = useState(false)
+  const { presenting } = mode
+  const nameOf = (i: number) => guideFor(lesson, i)?.title ?? blocks[i].title
   const [showNote, setShowNote] = useState(option === 'ghi-chu')
   const tabs = useRef<HTMLElement>(null)
   const [arrows, setArrows] = useState({ left: false, right: false })
@@ -161,18 +181,20 @@ export default function Study({
     return tabLink(id, i, n)
   }
   const picture = activeQ !== undefined ? questionFigure(lesson, block, activeQ) : {}
-  const shared = block.parts.some((p) => typeof p !== 'string' && p.kind === 'figure')
+  const chartName = picture.reference || picture.figure
+  const directions = block.parts.filter((p) => typeof p === 'string' || p.kind !== 'figure')
+  const illustrated = !!chartName || !lesson.pages
+  const intro = directions.filter((p) => typeof p === 'string')
+  const aids = directions.filter((p) => typeof p !== 'string')
+  const split = illustrated || aids.length > 0
+  const notes = id === '2-3' ? intro : directions
   const before =
     activeQ !== undefined && activeQ > numbers[0]
       ? linkQ(activeQ - 1)
       : inHomework
         ? '#homework'
         : tab > 0
-          ? tabLink(
-              id,
-              tab - 1,
-              blocks[tab - 1].range?.[1] !== undefined ? blocks[tab - 1].range![1] - 1 : undefined,
-            )
+          ? endOf(id, tab - 1)
           : prevLesson
             ? '#hoc/' + prevLesson.id
             : pathHome
@@ -229,10 +251,24 @@ export default function Study({
         ?.focus()
     } else location.hash = target
   }
+  const forwardSlide = moreQuestions
+    ? linkQ(activeQ! + 1)
+    : inHomework
+      ? '#homework'
+      : !lastTab
+        ? tabLink(id, tab + 1)
+        : finishLink
+  const backSlide =
+    !inHomework && tab === 0 && prevLesson
+      ? endOf(prevLesson.id, paths[prevLesson.id].length - 1)
+      : before
+  useSlideKeys(presenting, backSlide, forwardSlide)
   const previousQuestion = useRef(q)
   useEffect(() => {
     if (previousQuestion.current !== q) {
-      document.querySelector('.question-selector')?.scrollIntoView({ block: 'start' })
+      const panel = document.querySelector<HTMLElement>('.drill-right')
+      if (panel) panel.scrollTop = 0
+      if (!presenting) document.querySelector('.workbook')?.scrollIntoView({ block: 'start' })
       previousQuestion.current = q
     }
     const cursor = tabLink(id, tab, q)
@@ -246,7 +282,56 @@ export default function Study({
       tabs.current.scrollLeft = node.offsetLeft - (tabs.current.clientWidth - node.offsetWidth) / 2
   }, [id, tab, q])
   return (
-    <div className="guided hct-study">
+    <div className="guided hct-study studio">
+      {presenting && (
+        <div className="show-bar">
+          <img src="./logo.svg" alt="IELTS with HCT" />
+          <div className="show-title">
+            <small>{unit?.name ?? lesson.chapter.title}</small>
+            <label>
+              {lesson.title}
+              <ChevronDown />
+              <select
+                aria-label="Chọn bài trình chiếu"
+                value={id}
+                onChange={(e) => {
+                  location.hash = '#hoc/' + e.target.value
+                }}
+              >
+                {chapters.map((ch, i) => (
+                  <optgroup key={i} label={ch.title}>
+                    {lessons
+                      .filter((l) => l.chapterIndex === i)
+                      .map((l) => (
+                        <option key={l.id} disabled={closed.includes(l.id)} value={l.id}>
+                          {l.title}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className="show-section">
+            Mục {tab + 1}/{blocks.length} <ChevronDown />
+            <select
+              aria-label="Chọn mục trình chiếu"
+              value={tab}
+              onChange={(e) => {
+                location.hash = tabLink(id, +e.target.value)
+              }}
+            >
+              {blocks.map((_, i) => (
+                <option key={i} value={i}>
+                  {i + 1}. {nameOf(i)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <PresentButton mode={mode} />
+          <progress max={blocks.length} value={tab + 1} aria-label="Vị trí trong bài" />
+        </div>
+      )}
       <div className="between-row lesson-tools">
         <div className="lesson-crumb">
           <a href={pathHome} className="text">
@@ -256,10 +341,17 @@ export default function Study({
           <ChevronRight />
           <a href={'#chuong/' + (chapterIndex + 1)}>{lesson.chapter.title}</a>
         </div>
-        <button className="text" onClick={() => setShowNote(!showNote)} aria-expanded={showNote}>
-          <NotebookPen />
-          Ghi chú
-        </button>
+        <div className="studio-tools">
+          <button className="text" onClick={() => showOutline(true)}>
+            <Layers />
+            Mục lục
+          </button>
+          <button className="text" onClick={() => setShowNote(!showNote)} aria-expanded={showNote}>
+            <NotebookPen />
+            Ghi chú
+          </button>
+          {!presenting && <PresentButton mode={mode} />}
+        </div>
       </div>
       <div className="lesson-banner">
         <div className="book-caption">
@@ -287,7 +379,18 @@ export default function Study({
           }}
         />
       </div>
-      {showNote && (
+      {outline && !presenting && (
+        <Sheet title="Mục lục" close={() => showOutline(false)}>
+          <div
+            onClick={(e) => {
+              if ((e.target as Element).closest('a[href]')) showOutline(false)
+            }}
+          >
+            <Syllabus lesson={lesson} store={store} />
+          </div>
+        </Sheet>
+      )}
+      {showNote && !presenting && (
         <div className="panel notes">
           <div className="between-row">
             <b>Ghi chú của bạn</b>
@@ -324,7 +427,7 @@ export default function Study({
             <nav className="step-tabs" ref={tabs} aria-label="Các mục trong bài">
               {blocks.map((b, i) => {
                 const complete = completed(lesson, i, progress)
-                const name = b.title
+                const name = nameOf(i)
                   .replace(/^\d+(?:\.\d+)*\.\s*/, '')
                   .replace(/^Bài tập (\d+) · /, '$1. ')
                 return (
@@ -356,7 +459,7 @@ export default function Study({
               </button>
             )}
           </div>
-          {inHomework && (
+          {inHomework && !presenting && (
             <div className="hw-context">
               <a className="text" href="#homework">
                 <ClipboardList />
@@ -394,56 +497,93 @@ export default function Study({
                 </button>
               )}
             </div>
-            <h2>{block.title}</h2>
-            <Parts items={block.parts} />
-            {!lesson.pages && range && (
-              <Suspense fallback={<p>Đang tải hình…</p>}>
-                <div className="lesson-figure">
-                  <ChartPanel kind={lesson.chart} />
-                </div>
-              </Suspense>
-            )}
-            {activeQ !== undefined && (
+            {activeQ === undefined ? (
               <>
-                {numbers.length > 1 && (
-                  <nav className="question-selector" aria-label="Chọn câu">
-                    {numbers.map((n, j) => {
-                      const response = progress.answers[id + '-' + n],
-                        warn = reviewReason(tasks[n], response)
-                      return (
-                        <a
-                          key={n}
-                          href={linkQ(n)}
-                          aria-current={n === activeQ ? 'step' : undefined}
-                          className={
-                            warn
-                              ? 'retry'
-                              : response?.submitted
-                                ? 'complete'
-                                : response?.draft
-                                  ? 'started'
-                                  : ''
-                          }
-                          aria-label={
-                            'Câu ' +
-                            (j + 1) +
-                            (warn ? ' cần xem lại' : response?.submitted ? ' đã nộp' : '')
-                          }
-                        >
-                          {j + 1}
-                        </a>
-                      )
-                    })}
-                  </nav>
-                )}
-                <Practice
-                  key={activeQ}
-                  index={activeQ}
-                  number={numbers.indexOf(activeQ) + 1}
-                  lesson={lesson}
-                  store={store}
-                  figure={shared ? undefined : picture.figure || picture.reference}
-                />
+                <GuideHeading lesson={lesson} tab={tab} />
+                <LessonGuide lesson={lesson} tab={tab} />
+              </>
+            ) : (
+              <>
+                <div className="guide-heading">
+                  <h2>{block.title}</h2>
+                  {id === '2-3' && <Extras lesson={lesson} block={block} />}
+                  <Reminder lesson={lesson} tab={tab} />
+                </div>
+                <div className={'drill-grid' + (split ? ' split' : '')}>
+                  {split && (
+                    <div className="drill-left">
+                      {id === '9-2' ? (
+                        <ReadingPassage text={lesson.example} />
+                      ) : illustrated ? (
+                        <Gallery
+                          key={chartName ?? lesson.id}
+                          names={chartName ? [chartName] : undefined}
+                          lesson={lesson}
+                        />
+                      ) : (
+                        <Parts items={aids} />
+                      )}
+                    </div>
+                  )}
+                  <div className="drill-right" key={activeQ}>
+                    {intro.length > 0 && !illustrated && <Parts items={intro} />}
+                    {notes.length > 0 && illustrated && <Parts items={notes} />}
+                    {numbers.length > 1 && (
+                      <nav className="question-selector" aria-label="Chọn câu">
+                        {numbers.map((n, j) => {
+                          const response = progress.answers[id + '-' + n],
+                            warn = !presenting && reviewReason(tasks[n], response)
+                          return (
+                            <a
+                              key={n}
+                              href={linkQ(n)}
+                              aria-current={n === activeQ ? 'step' : undefined}
+                              className={
+                                presenting
+                                  ? ''
+                                  : warn
+                                    ? 'retry'
+                                    : response?.submitted
+                                      ? 'complete'
+                                      : response?.draft
+                                        ? 'started'
+                                        : ''
+                              }
+                              aria-label={
+                                'Câu ' +
+                                (j + 1) +
+                                (presenting
+                                  ? ''
+                                  : warn
+                                    ? ' cần xem lại'
+                                    : response?.submitted
+                                      ? ' đã nộp'
+                                      : '')
+                              }
+                            >
+                              {j + 1}
+                            </a>
+                          )
+                        })}
+                      </nav>
+                    )}
+                    {presenting ? (
+                      <TeachingPrompt
+                        lesson={lesson}
+                        index={activeQ}
+                        number={numbers.indexOf(activeQ) + 1}
+                      />
+                    ) : (
+                      <Practice
+                        key={activeQ}
+                        index={activeQ}
+                        number={numbers.indexOf(activeQ) + 1}
+                        lesson={lesson}
+                        store={store}
+                      />
+                    )}
+                  </div>
+                </div>
               </>
             )}
           </article>
@@ -474,24 +614,52 @@ export default function Study({
               )}
             </div>
           )}
-          <div className="step-navigation">
-            <a className="text" href={before}>
-              <ArrowLeft />
-              Quay lại
-            </a>
-            <button className="primary" onClick={jump}>
-              {!range && !completed(lesson, tab, progress) && <Check />}
-              {action}
-              <ArrowRight />
-            </button>
-          </div>
-          {lastTab && !moreQuestions && !inHomework && remaining && (
+          {presenting ? (
+            <div className="show-nav">
+              <a className="secondary" aria-label="Trình chiếu phần trước" href={backSlide}>
+                <ArrowLeft />
+                <span>Trước</span>
+              </a>
+              <div>
+                <span>{range ? 'Luyện tập' : 'Lý thuyết'}</span> ·{' '}
+                {range
+                  ? 'Câu ' + (numbers.indexOf(activeQ!) + 1) + '/' + numbers.length
+                  : 'Mục ' + (tab + 1) + '/' + blocks.length}
+              </div>
+              <a className="primary" aria-label="Trình chiếu phần sau" href={forwardSlide}>
+                <span>
+                  {moreQuestions
+                    ? 'Câu tiếp'
+                    : inHomework
+                      ? 'Homework'
+                      : !lastTab
+                        ? 'Mục tiếp'
+                        : nextLesson
+                          ? 'Bài tiếp'
+                          : 'Tổng quan'}
+                </span>
+                <ArrowRight />
+              </a>
+            </div>
+          ) : (
+            <div className="step-navigation">
+              <a className="text" href={before}>
+                <ArrowLeft />
+                Quay lại
+              </a>
+              <button className="primary" onClick={jump}>
+                {!range && !completed(lesson, tab, progress) && <Check />}
+                {action}
+                <ArrowRight />
+              </button>
+            </div>
+          )}
+          {!presenting && lastTab && !moreQuestions && !inHomework && remaining && (
             <a className="skip-lesson text" href={finishLink}>
               Học sau · {nextLesson?.title || 'Về tổng quan'} <ArrowUpRight />
             </a>
           )}
         </div>
-        <Syllabus lesson={lesson} store={store} />
       </div>
     </div>
   )

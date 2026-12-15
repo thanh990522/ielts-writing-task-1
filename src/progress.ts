@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 
-import type { Assessment } from './ai/assess'
 import { reconcile, restoreLearning } from './path'
 import type { Response } from './attempts'
 export type Learning = {
@@ -51,14 +50,7 @@ export function useProgress() {
       return patch.read || patch.answers ? reconcile(next) : next
     })
   }
-  function saveAI(id: string, submitted: string, ai: Assessment) {
-    set((prev) => {
-      const response = prev.answers[id]
-      if (response?.submitted !== submitted) return prev
-      return { ...prev, answers: { ...prev.answers, [id]: { ...response, ai } } }
-    })
-  }
-  return { progress, update, failed, saveAI }
+  return { progress, update, failed }
 }
 
 export type Store = ReturnType<typeof useProgress>

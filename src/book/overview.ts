@@ -247,7 +247,7 @@ export const overview: Flow = {
       'Bài tập 7 · Phương pháp A và B',
       1,
       2,
-      'Đọc đoạn khái quát và xác định phương pháp được sử dụng. Chọn **A** nếu so sánh tỷ trọng lớn nhất và nhỏ nhất, **B** nếu mô tả sự thay đổi, hoặc **A / B** nếu có cả hai.',
+      'Chọn **A** nếu so sánh phần lớn nhất và nhỏ nhất, **B** nếu mô tả thay đổi, **A / B** nếu kết hợp cả hai.',
     ),
     read(
       50,
