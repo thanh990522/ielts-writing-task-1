@@ -35,6 +35,7 @@ import {
 import { guideFor } from './book/guides'
 import { PresentButton, useSlideKeys, type Presentation } from './Presentation'
 import { paths, currentStep, completed, indices, lessonMeter, tabLink, resumeLink } from './path'
+import { members, meetingLink, planOf, type Meeting } from './schedule'
 import { useSchool } from './school'
 import { assignmentLink, formatDue, statsFor, type Assignment } from './classroom'
 import { DownloadAnswers } from './Homework'
@@ -114,6 +115,7 @@ export default function Study({
   option,
   store,
   assignment,
+  meeting,
   mode,
 }: {
   mode: Presentation
@@ -121,9 +123,15 @@ export default function Study({
   route: string
   option?: string
   store: Store
+  meeting?: Meeting
   assignment?: Assignment
 }) {
-  const { closed } = useSchool()
+  const school = useSchool()
+  const { closed } = school
+  const order = meeting ? members(meeting) : lessons
+  const suffix = meeting ? '/buoi/' + meeting.id : ''
+  const first = (key: string) => '#hoc/' + key + (meeting ? '/1' + suffix : '')
+  const homeLabel = meeting ? 'Về lịch học' : 'Về tổng quan'
   const { progress, update } = store
   const { id, chapterIndex, tasks } = lesson
   const unitIndex = bookUnit(chapterIndex)
@@ -160,25 +168,30 @@ export default function Study({
       nav.removeEventListener('scroll', measure)
     }
   }, [])
-  const position = lessons.indexOf(lesson)
-  const prevLesson = lessons
+  const position = order.indexOf(lesson)
+  const prevLesson = order
     .slice(0, position)
     .reverse()
     .find((l) => !closed.includes(l.id))
-  const nextLesson = lessons.slice(position + 1).find((l) => !closed.includes(l.id))
+  const nextLesson = order.slice(position + 1).find((l) => !closed.includes(l.id))
   const meter = lessonMeter(lesson, progress)
   const done = meter.done === meter.total
   const firstMissing = blocks.findIndex((_, i) => !completed(lesson, i, progress))
-  const pathHome = unit ? '#bai/' + (unitIndex + 1) : '#chuong/' + (chapterIndex + 1)
+  const pathHome = meeting
+    ? meetingLink(meeting)
+    : unit
+      ? '#bai/' + (unitIndex + 1)
+      : '#chuong/' + (chapterIndex + 1)
   const activeQ = range && q !== undefined ? q : undefined
   const numbers = range ? indices(range) : []
   const inHomework = assignment?.tab === tab ? assignment : undefined
   const work = inHomework && statsFor(inHomework, progress)
-  const linkQ = (n: number) => (inHomework ? assignmentLink(inHomework, n) : tabLink(id, tab, n))
+  const linkQ = (n: number) =>
+    inHomework ? assignmentLink(inHomework, n) : tabLink(id, tab, n) + suffix
   const hrefFor = (i: number) => {
     const r = blocks[i].range
     const n = r ? indices(r).find((k) => !progress.answers[id + '-' + k]?.submitted) : undefined
-    return tabLink(id, i, n)
+    return tabLink(id, i, n) + suffix
   }
   const picture = activeQ !== undefined ? questionFigure(lesson, block, activeQ) : {}
   const chartName = picture.reference || picture.figure
@@ -194,13 +207,13 @@ export default function Study({
       : inHomework
         ? '#homework'
         : tab > 0
-          ? endOf(id, tab - 1)
+          ? endOf(id, tab - 1) + suffix
           : prevLesson
-            ? '#hoc/' + prevLesson.id
+            ? first(prevLesson.id)
             : pathHome
   const moreQuestions = activeQ !== undefined && activeQ < numbers.at(-1)!
   const lastTab = tab === blocks.length - 1
-  const finishLink = nextLesson ? '#hoc/' + nextLesson.id : '#tong-quan'
+  const finishLink = nextLesson ? first(nextLesson.id) : meeting ? pathHome : '#tong-quan'
   const remaining =
     firstMissing !== -1 &&
     !(
@@ -237,7 +250,7 @@ export default function Study({
             : done
               ? nextLesson
                 ? 'Bài tiếp theo'
-                : 'Về tổng quan'
+                : homeLabel
               : 'Hoàn thành bài'
   const markRead = () => {
     if (!range && !completed(lesson, tab, progress))
@@ -256,11 +269,11 @@ export default function Study({
     : inHomework
       ? '#homework'
       : !lastTab
-        ? tabLink(id, tab + 1)
+        ? tabLink(id, tab + 1) + suffix
         : finishLink
   const backSlide =
     !inHomework && tab === 0 && prevLesson
-      ? endOf(prevLesson.id, paths[prevLesson.id].length - 1)
+      ? endOf(prevLesson.id, paths[prevLesson.id].length - 1) + suffix
       : before
   useSlideKeys(presenting, backSlide, forwardSlide)
   const previousQuestion = useRef(q)
@@ -295,7 +308,9 @@ export default function Study({
                 aria-label="Chọn bài trình chiếu"
                 value={id}
                 onChange={(e) => {
-                  location.hash = '#hoc/' + e.target.value
+                  location.hash = meeting?.lessons.includes(e.target.value)
+                    ? first(e.target.value)
+                    : '#hoc/' + e.target.value
                 }}
               >
                 {chapters.map((ch, i) => (
@@ -318,7 +333,7 @@ export default function Study({
               aria-label="Chọn mục trình chiếu"
               value={tab}
               onChange={(e) => {
-                location.hash = tabLink(id, +e.target.value)
+                location.hash = tabLink(id, +e.target.value) + suffix
               }}
             >
               {blocks.map((_, i) => (
@@ -336,7 +351,11 @@ export default function Study({
         <div className="lesson-crumb">
           <a href={pathHome} className="text">
             <ArrowLeft />
-            {unit ? 'Chuyên đề ' + twoDigits(unitIndex + 1) : 'Bổ trợ'}
+            {meeting
+              ? 'Buổi ' + twoDigits(planOf(school).indexOf(meeting) + 1)
+              : unit
+                ? 'Chuyên đề ' + twoDigits(unitIndex + 1)
+                : 'Bổ trợ'}
           </a>
           <ChevronRight />
           <a href={'#chuong/' + (chapterIndex + 1)}>{lesson.chapter.title}</a>
@@ -437,7 +456,11 @@ export default function Study({
                     className={(b.range ? 'exercise-tab' : '') + (complete ? ' finished' : '')}
                     aria-current={tab === i ? 'step' : undefined}
                     href={
-                      inHomework && i === tab ? linkQ(q!) : i === tab ? tabLink(id, i, q) : hrefFor(i)
+                      inHomework && i === tab
+                        ? linkQ(q!)
+                        : i === tab
+                          ? tabLink(id, i, q) + suffix
+                          : hrefFor(i)
                     }
                   >
                     <span>
@@ -450,11 +473,7 @@ export default function Study({
               })}
             </nav>
             {arrows.right && (
-              <button
-                className="slide-tabs right"
-                aria-label="Xem các mục sau"
-                onClick={() => slide(1)}
-              >
+              <button className="slide-tabs right" aria-label="Xem các mục sau" onClick={() => slide(1)}>
                 <ChevronRight />
               </button>
             )}
@@ -636,7 +655,9 @@ export default function Study({
                         ? 'Mục tiếp'
                         : nextLesson
                           ? 'Bài tiếp'
-                          : 'Tổng quan'}
+                          : meeting
+                            ? 'Lịch học'
+                            : 'Tổng quan'}
                 </span>
                 <ArrowRight />
               </a>
@@ -656,7 +677,7 @@ export default function Study({
           )}
           {!presenting && lastTab && !moreQuestions && !inHomework && remaining && (
             <a className="skip-lesson text" href={finishLink}>
-              Học sau · {nextLesson?.title || 'Về tổng quan'} <ArrowUpRight />
+              Học sau · {nextLesson?.title || homeLabel} <ArrowUpRight />
             </a>
           )}
         </div>

@@ -24,9 +24,17 @@ const initial: Learning = {
   name: 'Học viên',
   list: false,
 }
-const key = 'ielts-studio-v1'
+const guestKey = 'ielts-studio-v1'
+export const progressKey = (id?: string) => (id ? 'hct-study-' + id : guestKey)
 
-export function useProgress() {
+export function copyGuest(id: string) {
+  const own = progressKey(id)
+  const guest = localStorage.getItem(guestKey)
+  if (guest && !localStorage.getItem(own)) localStorage.setItem(own, guest)
+}
+
+export function useProgress(id?: string) {
+  const key = progressKey(id)
   const [progress, set] = useState<Learning>(() => {
     try {
       const data = { ...initial, ...JSON.parse(localStorage.getItem(key) || '{}') } as Learning
@@ -43,7 +51,7 @@ export function useProgress() {
     } catch {
       setFailed(true)
     }
-  }, [progress])
+  }, [progress, key])
   function update(patch: Partial<Learning>) {
     set((previous) => {
       const next = { ...previous, ...patch }

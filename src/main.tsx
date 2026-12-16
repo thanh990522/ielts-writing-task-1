@@ -11,6 +11,8 @@ import {
 import { createRoot } from 'react-dom/client'
 import {
   LayoutDashboard,
+  CalendarDays,
+  CloudOff,
   ListRestart,
   BookOpen,
   NotebookPen,
@@ -54,6 +56,9 @@ import { findReviews } from './attempts'
 import { School, useSchool } from './school'
 import { assigned, statsFor, formatDue, assignmentLink } from './classroom'
 import { nextLessonIn, resumeLink, progressOf, lessonMeter, currentStep } from './path'
+import { useEnrollment, loadAccess, profileId } from './Enrollment'
+import { SessionPlan } from './Meetings'
+import { planOf } from './schedule'
 import { Homework } from './Homework'
 import '@fontsource/be-vietnam-pro/400.css'
 import '@fontsource/be-vietnam-pro/500.css'
@@ -64,6 +69,7 @@ import './styles.css'
 import './book/book.css'
 import './hct.css'
 import './teaching.css'
+import './classroom.css'
 import { usePresentation } from './Presentation'
 import { units, bookUnit } from './book/blocks'
 import { searchText } from './book/program'
@@ -76,6 +82,7 @@ const unitStyle = (index: number) => styleFor([0, 2, 3, 4][index])
 const Admin = lazy(() => import('./Admin'))
 const links = [
   ['tong-quan', 'Tổng quan', LayoutDashboard],
+  ['buoi-hoc', 'Lịch học', CalendarDays],
   ['luyen-tap', 'Luyện tập', PencilLine],
   ['homework', 'Homework', ClipboardList],
   ['on-lai', 'Câu cần ôn', ListRestart],
@@ -639,15 +646,7 @@ function LessonList({ members, store, mode }: { members: CourseLesson[]; store: 
   )
 }
 
-function Library({
-  route,
-  chapterIndex,
-  store,
-}: {
-  route: string
-  chapterIndex: number
-  store: Store
-}) {
+function Library({ route, chapterIndex, store }: { route: string; chapterIndex: number; store: Store }) {
   const [selected, setSelected] = useState(-1)
   const { progress } = store
   const chapter = chapters[chapterIndex]
@@ -833,9 +832,21 @@ function SearchBox({ close }: { close: () => void }) {
 }
 
 function App() {
-  const store = useProgress()
+  const [access, enter] = useState(loadAccess)
+  return <Workspace key={access ? profileId(access.account) : 'guest'} access={access} enter={enter} />
+}
+
+function Workspace({
+  access,
+  enter,
+}: {
+  access: ReturnType<typeof loadAccess>
+  enter: (a?: ReturnType<typeof loadAccess>) => void
+}) {
+  const store = useProgress(access ? profileId(access.account) : undefined)
   const { progress, update } = store
   const [path, setPath] = useState(location.hash)
+  const enrollment = useEnrollment(access, enter, progress, path)
   const school = useSchool()
   const reviews = useMemo(
     () => findReviews(progress.answers).filter((r) => !school.closed.includes(r.lesson.id)),
@@ -935,6 +946,21 @@ function App() {
             <strong>{title}</strong>
           </div>
           <div className="header-right">
+            {enrollment.account && (
+              <a
+                href="#buoi-hoc"
+                className={'cloud-state ' + (enrollment.failure ? 'lost' : '')}
+                aria-label="Trạng thái đồng bộ"
+                title={enrollment.failure || 'Tiến độ lớp học'}
+              >
+                {enrollment.failure ? <CloudOff /> : <CircleCheck />}
+                {enrollment.failure
+                  ? 'Thử lại'
+                  : enrollment.busy || enrollment.pending
+                    ? 'Đang lưu'
+                    : 'Lớp học'}
+              </a>
+            )}
             <button className="search" onClick={() => setModal('search')} aria-label="Tìm kiếm">
               <Search />
               <span>Tìm bài học, dạng bài...</span>
@@ -959,8 +985,10 @@ function App() {
           )}
           {route === 'admin' ? (
             <Suspense fallback={<p>Đang mở…</p>}>
-              <Admin />
+              <Admin section={id} />
             </Suspense>
+          ) : route === 'buoi-hoc' ? (
+            <SessionPlan id={id} store={store} enrollment={enrollment} />
           ) : route === 'homework' ? (
             <Homework store={store} />
           ) : unit ? (
@@ -975,6 +1003,11 @@ function App() {
               route={route}
               option={option}
               assignment={homework}
+              meeting={
+                flag === 'buoi'
+                  ? planOf(school).find((m) => m.id === assignmentId && m.lessons.includes(lesson.id))
+                  : undefined
+              }
               mode={mode}
             />
           ) : route === 'on-lai' ? (
@@ -1002,15 +1035,17 @@ function App() {
           >
             <label>
               Tên hiển thị
-              <input
-                name="name"
-                defaultValue={progress.name}
-                maxLength={40}
-                required
-                pattern=".*\S.*"
-              />
+              <input name="name" defaultValue={progress.name} maxLength={40} required pattern=".*\S.*" />
             </label>
-            <small>Tiến độ, ghi chú và bài làm được lưu trong trình duyệt này.</small>
+            <small>
+              {enrollment.account
+                ? 'Các mục đã học và câu đã nộp được đồng bộ với lớp. Bài viết và ghi chú vẫn ở máy này.'
+                : 'Tiến độ, ghi chú và bài làm được lưu trong trình duyệt này.'}
+            </small>
+            <a className="text" onClick={close} href="#buoi-hoc">
+              <CalendarDays />
+              Lịch học và kết nối lớp
+            </a>
             <div className="between-row">
               <a className="text" onClick={close} href="#tien-do">
                 <CircleCheck /> Xem tiến độ

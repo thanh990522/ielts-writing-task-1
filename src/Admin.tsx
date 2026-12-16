@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   BookOpen,
+  CalendarDays,
+  Users,
+  ArrowLeft,
   ChevronDown,
   CircleCheck,
   ClipboardList,
@@ -22,6 +25,9 @@ import { paths } from './path'
 import { setOpen, validate, formatDue, type Assignment, type Classroom } from './classroom'
 import { connect, type AdminSession } from './adminApi'
 import { useSchool } from './school'
+import { Planner } from './Meetings'
+import { StudentManager } from './Roster'
+import type { Meeting } from './schedule'
 
 const groups = [
   ...units.map((u, i) => ({
@@ -317,7 +323,9 @@ function Dashboard({ session, exit }: { session: AdminSession | null; exit: () =
   const [draft, change] = useState(baseline)
   const [busy, wait] = useState(false)
   const [mode, select] = useState(0)
-  const [editing, edit] = useState<Assignment>()
+  const [assignment, edit] = useState<Assignment>()
+  const [meeting, arrange] = useState<Meeting>()
+  const editing = meeting ?? assignment
   const [message, notify] = useState('')
   const [failure, fail] = useState('')
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline)
@@ -387,9 +395,17 @@ function Dashboard({ session, exit }: { session: AdminSession | null; exit: () =
       </div>
       <div className="admin-toolbar">
         <div className="group-picker">
-          {['Bài học', 'Homework'].map((label, i) => (
+          {['Bài học', 'Homework', 'Buổi học', 'Học viên'].map((label, i) => (
             <button key={i} disabled={!!editing} aria-pressed={i === mode} onClick={() => select(i)}>
-              {i ? <ClipboardList /> : <BookOpen />}
+              {i === 0 ? (
+                <BookOpen />
+              ) : i === 1 ? (
+                <ClipboardList />
+              ) : i === 2 ? (
+                <CalendarDays />
+              ) : (
+                <Users />
+              )}
               {label}
             </button>
           ))}
@@ -407,10 +423,16 @@ function Dashboard({ session, exit }: { session: AdminSession | null; exit: () =
               Hoàn tác
             </button>
           )}
-          <button className="primary" onClick={save} disabled={!session || busy || !dirty || !!editing}>
-            <Save />
-            {busy ? 'Đang lưu…' : 'Xuất bản'}
-          </button>
+          {(mode !== 3 || dirty) && (
+            <button
+              className="primary"
+              onClick={save}
+              disabled={!session || busy || !dirty || !!editing}
+            >
+              <Save />
+              {busy ? 'Đang lưu…' : 'Xuất bản'}
+            </button>
+          )}
         </div>
       </div>
       {failure && <p role="alert">{failure}</p>}
@@ -427,15 +449,21 @@ function Dashboard({ session, exit }: { session: AdminSession | null; exit: () =
       <fieldset className="panel admin-panel" disabled={busy}>
         {mode === 0 ? (
           <LessonManager data={draft} change={change} />
-        ) : (
-          <Assignments data={draft} change={change} editing={editing} edit={edit} />
-        )}
+        ) : mode === 1 ? (
+          <Assignments data={draft} change={change} editing={assignment} edit={edit} />
+        ) : mode === 2 ? (
+          <Planner data={draft} change={change} editing={meeting} edit={arrange} />
+        ) : null}
+        <div hidden={mode !== 3}>
+          <StudentManager data={draft} preview={!session} />
+        </div>
       </fieldset>
     </>
   )
 }
 
-export default function Admin() {
+export default function Admin({ section }: { section?: string }) {
+  const school = useSchool()
   const [session, enter] = useState<AdminSession | null>()
   const [busy, wait] = useState(false)
   const [message, notify] = useState('')
@@ -458,6 +486,24 @@ export default function Admin() {
       wait(false)
     }
   }
+  if (section === 'hoc-vien')
+    return (
+      <div className="admin-page">
+        <div className="admin-intro">
+          <div>
+            <small>IELTS WITH HCT</small>
+            <h1>Tiến độ lớp học</h1>
+          </div>
+          <a className="secondary" href="#admin">
+            <ArrowLeft />
+            Quản trị
+          </a>
+        </div>
+        <div className="panel admin-panel standalone">
+          <StudentManager data={school} />
+        </div>
+      </div>
+    )
   return (
     <div className="admin-page">
       {session !== undefined ? (
@@ -468,6 +514,14 @@ export default function Admin() {
             <ShieldCheck size={48} />
             <h1>Quản trị lớp học</h1>
             <p>IELTS with HCT</p>
+            <a className="student-entry" href="#admin/hoc-vien">
+              <Users />
+              Theo dõi học viên
+            </a>
+            <div>
+              <CalendarDays />
+              Sắp xếp bài theo buổi
+            </div>
             <div>
               <Unlock />
               Đóng mở từng bài học
@@ -478,6 +532,10 @@ export default function Admin() {
             </div>
           </div>
           <form onSubmit={login} autoComplete="off">
+            <a className="secondary narrow-entry" href="#admin/hoc-vien">
+              <Users />
+              Theo dõi học viên
+            </a>
             <h2>Đăng nhập bằng GitHub</h2>
             <p>Dành cho người có quyền ghi vào kho khóa học.</p>
             {secure && (

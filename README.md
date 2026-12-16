@@ -12,7 +12,7 @@ Khóa IELTS Academic Writing Task 1 bằng tiếng Việt, xây dựng với Rea
 - Với bài tập, nhập câu trả lời, chọn nhanh hoặc điền vào ô trống. Bấm biểu tượng mắt **Đáp án** để xem trước mà không nộp bài. Chọn **Nộp bài** để xem kết quả đối chiếu. Màu đánh dấu giúp so sánh hai cách viết. Có thể có nhiều đáp án đúng cho cùng một đề.
 - Bấm **Làm lại** để sửa câu trả lời. Mở **Lần nộp trước** để khôi phục. Mục **Câu cần ôn** đưa bạn đến chính xác câu cần sửa. Chọn **Đã hiểu** để đưa câu ra khỏi danh sách ôn.
 - **Homework** hiển thị bài được giao theo hạn nộp. Câu đã nộp trong cùng nhóm của khóa học cũng được tính. Khi hoàn thành, dùng **Tải bài làm** để gửi tệp văn bản cho giáo viên qua kênh riêng. Bạn vẫn có thể làm sau hạn.
-- Trình duyệt lưu tiến độ, tên, bản nháp, bài làm và ghi chú trên thiết bị đang học. Xóa dữ liệu trang sẽ xóa thông tin đã lưu. Bài nộp không tự chuyển đến giáo viên hoặc đồng bộ sang thiết bị khác.
+- Trình duyệt lưu tiến độ, tên, bản nháp, bài làm và ghi chú trên thiết bị đang học. Xóa dữ liệu trang sẽ xóa thông tin đã lưu. Khi tham gia lớp, các mã mục đã học và câu đã nộp được đồng bộ với giáo viên. Nội dung bài viết, bản nháp và ghi chú vẫn lưu cục bộ.
 
 ## Trình chiếu khi dạy
 
@@ -32,6 +32,32 @@ Khóa IELTS Academic Writing Task 1 bằng tiếng Việt, xây dựng với Rea
 6. GitHub Pages cần thời gian để triển khai. Trang học kiểm tra cấu hình mỗi phút và khi quay lại thẻ. Nếu có người khác vừa lưu, hãy tải lại trước khi sửa tiếp.
 
 Cấu hình lớp là tệp công khai `classroom.json` trên nhánh `gh-pages`. Chỉ nhập thông tin được phép công khai. Không đưa danh sách lớp, tên, điểm hoặc bài làm cá nhân vào tệp. Website tĩnh quản lý việc hiển thị và điều hướng theo lớp. Mã nguồn, học liệu và lịch sử cấu hình đều công khai. Không dùng cơ chế này để bảo vệ tài liệu mật.
+
+### Xếp lịch và theo dõi từng buổi
+
+- Tab **Buổi học** trong [Quản trị](https://thanh990522.github.io/ielts-writing-task-1/#admin) có sẵn 14 buổi cho 43 bài chính. Sửa tên, ngày, thứ tự buổi và thứ tự bài. Có thể thêm 27 bài bổ trợ. Mỗi bài chỉ thuộc một buổi. Để chuyển bài, bỏ khỏi buổi cũ, bấm **Áp dụng**, rồi thêm vào buổi mới. Nếu chỉ có một bài trong buổi cũ, có thể xóa buổi đó. Bấm **Xuất bản** sau khi sắp xếp xong.
+- Ngày học giúp ghi nhớ lịch. Thứ tự do giáo viên sắp xếp. Việc khóa bài do tab **Bài học** điều khiển. Bài đang khóa vẫn tính vào tổng số mục của lịch. Chuyển hoặc bỏ bài khỏi lịch không xóa kết quả. Cả lớp dùng chung một lịch công khai.
+- Học viên mở [Lịch học](https://thanh990522.github.io/ielts-writing-task-1/#buoi-hoc), chọn buổi và bấm **Bắt đầu** hoặc **Học tiếp**. Khi vào từ lịch, các nút chuyển bài đi theo thứ tự buổi. Các bài Homework đang giao xuất hiện cạnh nội dung buổi tương ứng.
+- Có thể thử với dữ liệu minh họa trong **Quản trị → Xem thử giao diện → Học viên**. Bản xem thử không ghi vào Google Sheets hoặc GitHub.
+
+### Kết nối Google Sheets riêng một lần
+
+1. Mở [Theo dõi học viên](https://thanh990522.github.io/ielts-writing-task-1/#admin/hoc-vien). Giáo viên vào thẳng trang này bằng khóa Google Sheets, không cần token GitHub để xem lớp.
+2. Tạo một [bảng tính mới](https://sheets.new/) trong tài khoản Google của giáo viên, giữ chế độ **Bị hạn chế**. Người có quyền truy cập bảng tính có thể xem thông tin học viên và mã mời. Không chia sẻ bảng cho học viên.
+3. Chọn **Tiện ích mở rộng → Apps Script**. Thay nội dung Code.gs bằng mã từ nút **Sao chép mã Apps Script** trên trang quản trị hoặc tệp [Code.gs](apps-script/Code.gs) của dự án. Lưu, rồi tải lại bảng tính.
+4. Trong bảng tính, chọn **IELTS with HCT → Khởi tạo và xem khóa**. Kiểm tra và cấp quyền cho đoạn mã trong tài khoản của mình. Nếu Google yêu cầu, chọn lại lệnh sau khi cấp quyền. Mã tạo trang HCT_Students và hiển thị khóa riêng. Không chỉnh sửa tên trang, dòng tiêu đề hoặc các cột ẩn. Có thể dùng lại menu để xem hoặc đổi khóa.
+5. Trong Apps Script, chọn **Deploy → New deployment → Web app**. Chọn **Execute as Me** và **Who has access → Anyone** để ứng dụng nhận yêu cầu từ trình duyệt học viên. Dữ liệu bảng tính vẫn giữ riêng. Mọi yêu cầu đọc và ghi qua ứng dụng đều cần thông tin xác thực phù hợp. Nếu Workspace chặn ứng dụng web ẩn danh, cần chủ tài khoản quản lý cho phép trước khi kết nối.
+6. Dán URL kết thúc bằng `/exec` và khóa quản trị vào **Theo dõi học viên**. Chỉ sử dụng URL do chính giáo viên triển khai. Trình duyệt lưu URL để dùng lại. Khóa quản trị chỉ giữ trong bộ nhớ khi quản trị. Chọn **Ngắt Google Sheets** sau khi sử dụng. Không đưa khóa lên GitHub, vào URL hoặc gửi qua tin nhắn.
+7. Khi nâng cấp mã, cập nhật Code.gs rồi chỉnh sửa bản triển khai đang dùng, chọn **New version** để giữ URL và liên kết mời.
+
+### Thêm học viên và nhận tiến độ
+
+- Chọn **Thêm học viên**, nhập email và tên tùy chọn, lưu rồi chọn **Sao chép liên kết mời**. Gửi riêng cho đúng người. Website không tự gửi email. Học viên cần cả liên kết và địa chỉ email đã đăng ký. Đây là xác thực bằng liên kết riêng, không kiểm tra quyền sở hữu hộp thư.
+- Khi mở liên kết, học viên nhập email và chọn **Tham gia lớp**. Chỉ chọn nhập bài tự học cũ nếu đúng là bài của mình. Mỗi hồ sơ trên máy có vùng lưu bài riêng. Chỉ chọn ghi nhớ kết nối trên máy cá nhân. Trên máy dùng chung, nên dùng cửa sổ riêng tư và đóng sau khi đã đồng bộ.
+- **Lịch học** gộp các mục đã học và câu từng nộp trên các thiết bị. Từng bước được tính một lần kể cả khi làm lại. Các bài tự học ngoài lịch không tính vào tỷ lệ lớp. Kết quả này thể hiện hoạt động do thiết bị báo về, không phải điểm số hay căn cứ chống gian lận. Học viên vẫn xem bài viết, nội dung phản hồi và bản nháp trên máy đã làm bài.
+- Giáo viên có thể lọc theo buổi, tìm email hoặc tên, lọc trạng thái rồi chọn một học viên để xem lý thuyết, câu đã nộp và Homework. Bảng làm mới mỗi phút khi trang mở. Dùng **Làm mới** để kiểm tra ngay. **Đổi liên kết** hoặc sửa email sẽ thu hồi liên kết cũ, giữ tiến độ và cần gửi liên kết mới. **Xóa** xóa dòng dữ liệu và thu hồi quyền của người đó. Lịch sử phiên bản của Google Sheets có thể giữ bản cũ.
+- Khi mất mạng, giữ trang mở hoặc vào lại lớp bằng cùng liên kết trên thiết bị có bài làm. Có thể chọn **Đồng bộ** hoặc **Tải báo cáo** rồi gửi riêng tệp JSON cho giáo viên. Giáo viên dùng **Nhập báo cáo** sau khi kết nối Google Sheets. Tệp chỉ gồm mã học viên, mã bước và chữ ký. Báo cáo từ liên kết đã đổi sẽ bị từ chối.
+- Bảng lưu email, tên, mã và mã mời, thời gian tạo, tham gia, lần cuối thêm tiến độ cùng danh sách mã bước. Ứng dụng có giới hạn theo hạn mức Google Apps Script của tài khoản triển khai. Chỉ thu thập dữ liệu khi được phép và xóa khi hết nhu cầu.
 
 ## Phát triển và triển khai
 
@@ -58,6 +84,8 @@ Lệnh cuối kiểm tra và sao chép cấu hình lớp đang được xuất b
 Bản tự học độc lập có thể tạo bằng `npm run offline -- /duong/dan/Task-1.html`. Bản này mở toàn bộ bài, không đồng bộ lớp và không chứa tệp PDF. Kiểm tra quyền phân phối trước khi chia sẻ học liệu.
 
 ## Cấu trúc mã
+
+- `src/schedule.ts` và `src/Meetings.tsx` quản lý lịch. `src/Enrollment.tsx`, `src/tracking.ts`, `src/Roster.tsx` và `apps-script/Code.gs` kết nối bảng tính riêng. `tests/roster.test.mjs` chạy mã Apps Script với mô phỏng dịch vụ Google và kiểm tra danh sách 480 mã bước khớp nội dung khóa học.
 
 - `src/book/guides.ts` chứa sơ đồ, công thức và ví dụ cho từng mục lý thuyết. `src/book/Guide.tsx` và `src/Presentation.tsx` hiển thị nội dung và điều khiển trình chiếu. `tests/guides.test.mjs` kiểm tra liên kết giữa các mục, công thức và hình minh họa.
 

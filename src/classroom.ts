@@ -1,3 +1,4 @@
+import { validateSchedule, type Meeting } from './schedule.ts'
 import { lessons } from './course.ts'
 import { indices, paths } from './path.ts'
 import type { Learning } from './progress.ts'
@@ -15,6 +16,7 @@ export interface Classroom {
   version: 1
   closed: string[]
   homework: Assignment[]
+  schedule?: Meeting[]
 }
 
 const ids = new Set(lessons.map((l) => l.id))
@@ -58,7 +60,12 @@ export function validate(input: unknown): Classroom {
     const { id, lesson, tab, title, instructions, due, active } = h
     return { id, lesson, tab, title: title.trim(), instructions: instructions.trim(), due, active }
   })
-  return { version: 1, closed: value.closed, homework }
+  return {
+    version: 1,
+    closed: value.closed,
+    homework,
+    ...(value.schedule !== undefined ? { schedule: validateSchedule(value.schedule, dateOK) } : {}),
+  }
 }
 export function setOpen(c: Classroom, targets: string[], open: boolean): Classroom {
   const locked = new Set(c.closed)
