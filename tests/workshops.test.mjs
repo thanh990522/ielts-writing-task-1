@@ -16,7 +16,7 @@ import { plots } from '../src/plots.ts'
 import { review } from '../src/review.ts'
 
 test('All lessons end with four distinct writing prompts and an assignable pair of homework questions', () => {
-  const sets = lessonHomework({ closed: [] })
+  const sets = lessonHomework({ closed: [] }).filter(({ l }) => !l.essayGuides)
   assert.equal(sets.length, 43)
   assert.deepEqual(Object.keys(workshops).sort(), lessons.map((l) => l.id).sort())
   const prompts = new Set(),
@@ -59,8 +59,8 @@ test('All lessons end with four distinct writing prompts and an assignable pair 
     'canadaEducation',
   ])
     assert.ok(figures.has(fig))
-  assert.equal(lessonHomework({ closed: ['1-1'] }).length, 42)
-  assert.equal(lessonHomework({ closed: lessons.map((l) => l.id) }).length, 0)
+  assert.equal(lessonHomework({ closed: ['1-1'] }).length, 66)
+  assert.equal(lessonHomework({ closed: lessons.map((l) => l.id) }).length, 24)
 })
 
 test('Completing the old course does not submit new answers. Homework and teacher progress count the same work once', () => {

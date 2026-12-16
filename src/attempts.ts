@@ -1,4 +1,4 @@
-import { answerKey, lessons, type Exercise } from './course.ts'
+import { answerKey, lessons, type Exercise } from './catalog.ts'
 import { review } from './review.ts'
 
 export type Response = {
@@ -9,7 +9,11 @@ export type Response = {
   reviewed?: boolean
 }
 
-export function recordResponse(last: Response | undefined, text: string, submit: boolean): Response {
+export function recordResponse(
+  last: Response | undefined,
+  text: string,
+  submit: boolean,
+): Response {
   const previous = last?.submitted ?? last?.previous
   return {
     draft: text,

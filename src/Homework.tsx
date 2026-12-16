@@ -7,7 +7,7 @@ import {
   Clock,
   ChevronRight,
 } from 'lucide-react'
-import { answerKey, lessons, chapters } from './course'
+import { answerKey, lessons, chapters, chapterLabel } from './catalog'
 import { paths, indices, tabLink } from './path'
 import type { Store } from './progress'
 import {
@@ -160,7 +160,7 @@ export function Homework({ store }: { store: Store }) {
             <option value={-1}>Tất cả chương</option>
             {chapters.map((ch, i) => (
               <option key={i} value={i}>
-                {i + 1}. {ch.title}
+                {chapterLabel(i)} · {ch.title}
               </option>
             ))}
           </select>
@@ -191,7 +191,9 @@ export function Homework({ store }: { store: Store }) {
               </span>
               <span className="set-summary">
                 <small>
-                  {l.lessonLabel} · {l.title}
+                  {l.essayGuides
+                    ? 'Task 2 · ' + l.lessonLabel + ' · ' + l.chapter.title
+                    : l.numberedTitle}
                 </small>
                 <strong>{h.title}</strong>
                 <span className="set-state">

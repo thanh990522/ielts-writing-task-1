@@ -243,17 +243,30 @@ export function Visual({ name }: { name: ReturnType<typeof visual>['name'] }) {
 
 const cues =
   /\b(increase(?:d|s)?|climb(?:ed)?|rise|rose|grew|grow(?:th)?|jump(?:ed)?|go up|went up|recover(?:ed|y)?|surge(?:d)?|soar(?:ed)?|improve(?:d)?|drop(?:ped|s)?|go down|went down|plunge(?:d)?|dip(?:ped)?|fall|fell|decline(?:d)?|decrease(?:d)?|plummet(?:ed)?|reduction|overall|whereas|while|compared (?:to|with)|by contrast|however|respectively|in contrast|on the other hand|from|between|by|to|during|over|how (?:much|many)|the (?:number|amount|proportion|percentage) of)\b|\b\d+(?:[.,]\d+)*%/gi
-export function highlighted(value: string) {
+const essayCues =
+  /\b(although|even though|while|however|by contrast|despite|admittedly|rather than|whereas|on the other hand|because of|because|as a result|consequently|therefore|for example|for instance|such as|in addition|in conclusion|in summary|to sum up|in short|in my (?:opinion|view)|I (?:believe|support|oppose|agree|disagree|consider|prefer)|to what extent|do you agree or disagree|discuss both views|give your own opinion|advantages and disadvantages|outweigh|why|what measures|should|provided that|only when)\b/gi
+export function highlighted(value: string, essay = false) {
   const result = []
   let start = 0
-  for (const hit of value.matchAll(cues)) {
+  for (const hit of value.matchAll(essay ? essayCues : cues)) {
     const word = hit[0]
-    const tone =
-      /^(increase|climb|rise|rose|grew|grow(?:th)?|jump(?:ed)?|go up|went up|recover(?:ed|y)?|surg|soar|improv)/i.test(
-        word,
-      )
+    const tone = essay
+      ? /^(?:because|for example|for instance|such as|as a result|therefore|consequently)$/i.test(
+          word,
+        )
         ? 'up'
-        : /^(go down|went down|plunge|dip|drop|fall|fell|declin|decreas|plummet|reduction)/i.test(word)
+        : /^(?:although|admittedly|despite|even though|while|however|by contrast|whereas|on the other hand)$/i.test(
+              word,
+            )
+          ? 'phrase'
+          : 'prep'
+      : /^(increase|climb|rise|rose|grew|grow(?:th)?|jump(?:ed)?|go up|went up|recover(?:ed|y)?|surg|soar|improv)/i.test(
+            word,
+          )
+        ? 'up'
+        : /^(go down|went down|plunge|dip|drop|fall|fell|declin|decreas|plummet|reduction)/i.test(
+              word,
+            )
           ? 'down'
           : /^(from|between|by$|to|during|over$)/i.test(word)
             ? 'prep'

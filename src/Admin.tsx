@@ -19,7 +19,7 @@ import {
   Unlock,
   X,
 } from 'lucide-react'
-import { chapters, lessons, twoDigits } from './course'
+import { isEssayChapter, chapters, lessons, twoDigits } from './catalog'
 import { bookUnit, units } from './book/blocks'
 import { paths } from './path'
 import { setOpen, validate, formatDue, type Assignment, type Classroom } from './classroom'
@@ -29,10 +29,18 @@ import { Planner } from './Meetings'
 import { StudentManager } from './Roster'
 import type { Meeting } from './schedule'
 
-const groups = units.map((u, i) => ({
-  title: 'Chuyên đề ' + twoDigits(i + 1) + ' · ' + u.name,
-  members: lessons.filter((l) => bookUnit(l.chapterIndex) === i),
-}))
+const groups = units
+  .map((u, i) => ({
+    title: 'Chuyên đề ' + twoDigits(i + 1) + ' · ' + u.name,
+    members: lessons.filter((l) => bookUnit(l.chapterIndex) === i),
+  }))
+  .concat(
+    chapters.flatMap((ch, i) =>
+      isEssayChapter(i)
+        ? [{ title: 'Task 2 · ' + ch.title, members: lessons.filter((l) => l.chapterIndex === i) }]
+        : [],
+    ),
+  )
 const errorText = (err: unknown) =>
   err instanceof Error && !(err instanceof TypeError)
     ? err.message
@@ -48,7 +56,9 @@ function LessonManager({ data, change }: { data: Classroom; change: (next: Class
       <div className="group-picker">
         {groups.map((g, i) => (
           <button key={g.title} aria-pressed={i === index} onClick={() => set(i)}>
-            Chuyên đề {twoDigits(i + 1)}
+            {i < units.length
+              ? 'Task 1 · ' + twoDigits(i + 1)
+              : 'Task 2 · ' + twoDigits(i + 1 - units.length)}
           </button>
         ))}
       </div>
@@ -60,7 +70,11 @@ function LessonManager({ data, change }: { data: Classroom; change: (next: Class
           </small>
         </div>
         <div>
-          <button className="text" disabled={!count} onClick={() => change(setOpen(data, ids, false))}>
+          <button
+            className="text"
+            disabled={!count}
+            onClick={() => change(setOpen(data, ids, false))}
+          >
             Đóng nhóm
           </button>
           <button
@@ -197,7 +211,11 @@ function Editor({
       </label>
       <label>
         Hạn nộp · 23:59 giờ Việt Nam
-        <input type="date" value={form.due} onChange={(e) => edit({ ...form, due: e.target.value })} />
+        <input
+          type="date"
+          value={form.due}
+          onChange={(e) => edit({ ...form, due: e.target.value })}
+        />
       </label>
       <label className="publish-check">
         <input
@@ -234,7 +252,8 @@ function Assignments({
   editing?: Assignment
   edit: (a?: Assignment) => void
 }) {
-  if (editing) return <Editor assignment={editing} data={data} close={() => edit()} change={change} />
+  if (editing)
+    return <Editor assignment={editing} data={data} close={() => edit()} change={change} />
   function add() {
     const first = lessons.find((l) => !data.closed.includes(l.id)) ?? lessons[0]
     edit({
@@ -264,7 +283,8 @@ function Assignments({
           <div>
             <b>{a.title}</b>
             <small>
-              {lessons.find((l) => l.id === a.lesson)?.numberedTitle} · {paths[a.lesson][a.tab].title}
+              {lessons.find((l) => l.id === a.lesson)?.numberedTitle} ·{' '}
+              {paths[a.lesson][a.tab].title}
             </small>
             <small>
               {formatDue(a.due)} {data.closed.includes(a.lesson) && '· Bài học đang đóng'}
@@ -276,7 +296,9 @@ function Assignments({
               onClick={() =>
                 change({
                   ...data,
-                  homework: data.homework.map((h) => (h.id === a.id ? { ...h, active: !h.active } : h)),
+                  homework: data.homework.map((h) =>
+                    h.id === a.id ? { ...h, active: !h.active } : h,
+                  ),
                 })
               }
             >
@@ -306,8 +328,8 @@ function Assignments({
         </div>
       )}
       <small>
-        Học viên làm trong khóa học và có thể tải bài để gửi riêng. Không ghi thông tin cá nhân vào bài
-        giao công khai.
+        Học viên làm trong khóa học và có thể tải bài để gửi riêng. Không ghi thông tin cá nhân vào
+        bài giao công khai.
       </small>
     </>
   )
@@ -383,7 +405,8 @@ function Dashboard({ session, exit }: { session: AdminSession | null; exit: () =
           className="secondary"
           disabled={busy}
           onClick={() => {
-            if ((!dirty && !editing) || confirm('Rời trình chỉnh sửa và bỏ thay đổi chưa lưu?')) exit()
+            if ((!dirty && !editing) || confirm('Rời trình chỉnh sửa và bỏ thay đổi chưa lưu?'))
+              exit()
           }}
         >
           <LogOut />
@@ -393,7 +416,12 @@ function Dashboard({ session, exit }: { session: AdminSession | null; exit: () =
       <div className="admin-toolbar">
         <div className="group-picker">
           {['Bài học', 'Homework', 'Buổi học', 'Học viên'].map((label, i) => (
-            <button key={i} disabled={!!editing} aria-pressed={i === mode} onClick={() => select(i)}>
+            <button
+              key={i}
+              disabled={!!editing}
+              aria-pressed={i === mode}
+              onClick={() => select(i)}
+            >
               {i === 0 ? (
                 <BookOpen />
               ) : i === 1 ? (

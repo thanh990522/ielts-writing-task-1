@@ -2,6 +2,7 @@ import type { CourseLesson } from '../course.ts'
 // Each entry follows the stable lesson and tab order. Links use zero-based theory tabs.
 export type TopicNode = [title: string, value: string, related?: string]
 export type Guide = {
+  advanced?: boolean
   title: string
   rule: string
   points: TopicNode[]
@@ -1177,6 +1178,8 @@ const extra: Record<string, Pick<Guide, 'rule' | 'points'>> = {
 }
 
 export function guideFor(lesson: CourseLesson, tab: number): Guide | undefined {
+  if (lesson.essayGuides)
+    return tab === 0 ? lesson.essayGuides[0] : tab === 2 ? lesson.essayGuides[1] : undefined
   const topic = lesson.topics.find((t) => t.tab === tab)
   if (topic) return { title: topic.title, example: topic.example, ...extra[topic.sourceId] }
   return guides[lesson.id + '/' + tab]
@@ -1200,4 +1203,4 @@ const advancedTabs = new Set([
   '9-4/2',
 ])
 export const advancedRule = (lesson: CourseLesson, tab: number) =>
-  advancedTabs.has(lesson.id + '/' + tab)
+  !!guideFor(lesson, tab)?.advanced || advancedTabs.has(lesson.id + '/' + tab)

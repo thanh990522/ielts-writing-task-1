@@ -17,7 +17,17 @@ import {
   ChevronLeft,
   Trophy,
 } from 'lucide-react'
-import { answerKey, readingKey, lessons, chapters, twoDigits, type CourseLesson } from './course'
+import {
+  chapterLink,
+  essayLessons,
+  reportLessons,
+  answerKey,
+  readingKey,
+  lessons,
+  chapters,
+  twoDigits,
+  type CourseLesson,
+} from './catalog'
 import { recordDay, type Store } from './progress'
 import { bookUnit, units } from './book/blocks'
 import { Parts } from './book/Parts'
@@ -63,11 +73,14 @@ function Syllabus({ lesson, store }: { lesson: CourseLesson; store: Store }) {
   const { closed } = useSchool()
   const { chapterIndex, id } = lesson
   const unit = units[bookUnit(chapterIndex)]
-  const list = unit?.chapters ?? [chapterIndex + 1]
+  const list = lesson.essayGuides
+    ? [...new Set(essayLessons.map((l) => l.chapterIndex + 1))]
+    : (unit?.chapters ?? [chapterIndex + 1])
   return (
     <aside className="syllabus-hct">
       <div className="syllabus-heading">
-        <Layers /> {unit ? 'Nội dung chuyên đề' : 'Cùng chương'}
+        <Layers />{' '}
+        {lesson.essayGuides ? 'Writing Task 2' : unit ? 'Nội dung chuyên đề' : 'Cùng chương'}
       </div>
       {list.map((n) => (
         <details key={n} open={n === chapterIndex + 1}>
@@ -123,7 +136,8 @@ export default function Study({
 }) {
   const school = useSchool()
   const { closed } = school
-  const order = meeting ? members(meeting) : lessons
+  const essay = !!lesson.essayGuides
+  const order: CourseLesson[] = meeting ? members(meeting) : essay ? essayLessons : reportLessons
   const suffix = meeting ? '/buoi/' + meeting.id : ''
   const first = (key: string) => '#hoc/' + key + (meeting ? '/1' + suffix : '')
   const homeLabel = meeting ? 'Về lớp học' : 'Về tổng quan'
@@ -174,9 +188,11 @@ export default function Study({
   const firstMissing = blocks.findIndex((_, i) => !completed(lesson, i, progress))
   const pathHome = meeting
     ? meetingLink(meeting)
-    : unit
-      ? '#bai/' + (unitIndex + 1)
-      : '#chuong/' + (chapterIndex + 1)
+    : essay
+      ? '#task-2'
+      : unit
+        ? '#bai/' + (unitIndex + 1)
+        : chapterLink(chapterIndex)
   const activeQ = range && q !== undefined ? q : undefined
   const numbers = range ? indices(range) : []
   const inHomework = assignment?.tab === tab ? assignment : undefined
@@ -308,7 +324,7 @@ export default function Study({
       tabs.current.scrollLeft = node.offsetLeft - (tabs.current.clientWidth - node.offsetWidth) / 2
   }, [id, tab, q])
   return (
-    <div className="guided hct-study studio">
+    <div className={'guided hct-study studio' + (essay ? ' essay-study' : '')}>
       {presenting && (
         <div className="show-bar">
           <img src="./logo.svg" alt="IELTS with HCT" />
@@ -366,10 +382,12 @@ export default function Study({
             <ArrowLeft />
             {meeting
               ? 'Buổi ' + twoDigits(planOf(school).indexOf(meeting) + 1)
-              : 'Chuyên đề ' + twoDigits(unitIndex + 1)}
+              : essay
+                ? 'Writing Task 2'
+                : 'Chuyên đề ' + twoDigits(unitIndex + 1)}
           </a>
           <ChevronRight />
-          <a href={'#chuong/' + (chapterIndex + 1)}>{lesson.chapter.title}</a>
+          <a href={chapterLink(chapterIndex)}>{lesson.chapter.title}</a>
         </div>
         <div className="studio-tools">
           <button className="text" onClick={() => showOutline(true)}>
@@ -389,7 +407,8 @@ export default function Study({
       </div>
       <div className="lesson-banner">
         <div className="book-caption">
-          <strong>{lesson.lessonLabel}</strong> · {unit?.en ?? lesson.chapter.title}
+          <strong>{lesson.lessonLabel}</strong> ·{' '}
+          {essay ? 'Task 2 · ' + lesson.chapter.title : (unit?.en ?? lesson.chapter.title)}
         </div>
         <h1>{lesson.title}</h1>
         <div className="path-label">
@@ -570,7 +589,7 @@ export default function Study({
                       ) : (
                         aids.length > 0 && <Parts items={aids} />
                       )}
-                      {block.workshop && <Reminder lesson={lesson} tab={tab} />}
+                      {block.workshop && <Reminder lesson={lesson} tab={tab} question={activeQ} />}
                     </div>
                   )}
                   <div className="drill-right" key={activeQ}>

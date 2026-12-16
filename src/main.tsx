@@ -11,6 +11,9 @@ import {
 import { createRoot } from 'react-dom/client'
 import {
   LayoutDashboard,
+  Timer,
+  ChartNoAxesCombined,
+  Feather,
   Users,
   CloudOff,
   ListRestart,
@@ -43,6 +46,12 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import {
+  chapterIndexFor,
+  chapterLabel,
+  chapterLink,
+  chapterKey,
+  isEssayChapter,
+  reportLessons,
   answerKey,
   chapters,
   lessons,
@@ -50,7 +59,7 @@ import {
   twoDigits,
   lessonRange,
   type CourseLesson,
-} from './course'
+} from './catalog'
 import { useProgress, streak, type Store } from './progress'
 import Study, { ClosedLesson } from './Study'
 import ReviewList from './ReviewList'
@@ -81,17 +90,24 @@ import './hct.css'
 import './teaching.css'
 import './classroom.css'
 import './workshops.css'
+import './academy.css'
+import { skillBank } from './skillBank'
+import { Academy, EssayHome } from './Academy'
+import { ExamRoom, useDeadline } from './ExamRoom'
 import { usePresentation } from './Presentation'
 import { units, bookUnit } from './book/blocks'
 import { searchText } from './book/program'
 
-const titles = ['Mở bài', 'Đoạn khái quát', 'Biểu đồ động', 'Biểu đồ tĩnh']
 const unitStyle = (index: number) => styleFor([0, 2, 3, 4][index])
 
+const SkillRoom = lazy(() => import('./SkillRoom'))
 const Admin = lazy(() => import('./Admin'))
 const links = [
   ['tong-quan', 'Tổng quan', LayoutDashboard],
-  ['luyen-tap', 'Luyện tập', PencilLine],
+  ['task-1', 'Writing Task 1', ChartNoAxesCombined],
+  ['task-2', 'Writing Task 2', Feather],
+  ['luyen-thi', 'Phòng luyện thi', Timer],
+  ['luyen-tap', 'Luyện theo bài', PencilLine],
   ['homework', 'Homework', ClipboardList],
   ['on-lai', 'Câu cần ôn', ListRestart],
   ['da-luu', 'Đã lưu', Bookmark],
@@ -122,7 +138,7 @@ const normalize = (s: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
-const pathFor = (index: number) => '#chuong/' + (index + 1)
+const pathFor = chapterLink
 
 function Sidebar({
   reviewCount,
@@ -156,31 +172,41 @@ function Sidebar({
       >
         <div className="side-links">
           {links.map(([slug, title, Icon]) => (
-            <a href={'#' + slug} key={slug} className={route === slug ? 'active' : ''}>
+            <a
+              href={'#' + slug}
+              key={slug}
+              className={
+                (current >= 0 ? (isEssayChapter(current) ? 'task-2' : 'task-1') : route) === slug
+                  ? 'active'
+                  : ''
+              }
+            >
               <Icon />
               {title}
-              {slug === 'homework' && pending > 0 && <small className="review-badge">{pending}</small>}
+              {slug === 'homework' && pending > 0 && (
+                <small className="review-badge">{pending}</small>
+              )}
               {slug === 'on-lai' && reviewCount > 0 && (
                 <small className="review-badge">{reviewCount}</small>
               )}
-              {slug === 'da-luu' && progress.saved.length > 0 && <small>{progress.saved.length}</small>}
-            </a>
-          ))}
-        </div>
-        <div className="side-links formats">
-          <h4>CHUYÊN ĐỀ</h4>
-          {units.map((u, i) => (
-            <a
-              href={'#bai/' + (i + 1)}
-              key={u.start}
-              className={bookUnit(current) === i ? 'active' : ''}
-            >
-              <span className="unit-number">{twoDigits(i + 1)}</span>
-              {titles[i]}
+              {slug === 'da-luu' && progress.saved.length > 0 && (
+                <small>{progress.saved.length}</small>
+              )}
             </a>
           ))}
         </div>
         <div className="side-links resources">
+          {skillBank
+            .filter((s) => s.activities.length)
+            .map((s) => (
+              <a key={s.id} href={'#ky-nang/' + s.id}>
+                <BookOpen />
+                {s.title}
+              </a>
+            ))}
+          <a href="#buoi-hoc" className={route === 'buoi-hoc' ? 'active' : ''}>
+            <Users /> Lớp học
+          </a>
           <a href="#admin" className={route === 'admin' ? 'active' : ''}>
             <ShieldCheck />
             Quản trị
@@ -206,7 +232,7 @@ function Sidebar({
 function Hero({ store }: { store: Store }) {
   const { progress } = store
   const { closed } = useSchool()
-  const available = lessons.filter((l) => !closed.includes(l.id))
+  const available = reportLessons.filter((l) => !closed.includes(l.id))
   const last = nextLessonIn(available, progress)
   return (
     <section className="hero">
@@ -224,11 +250,11 @@ function Hero({ store }: { store: Store }) {
           </span>
           <span>
             <BookOpen />
-            {lessons.length} bài học
+            {reportLessons.length} bài học
           </span>
           <span>
             <PencilLine />
-            {taskCount} câu
+            {reportLessons.reduce((sum, l) => sum + l.tasks.length, 0)} câu
           </span>
         </div>
         {available.length > 0 && (
@@ -244,18 +270,21 @@ function Hero({ store }: { store: Store }) {
   )
 }
 
-function Save({ index, store }: { index: number; store: Store }) {
+function Save({ index: chapterIndex, store }: { index: number; store: Store }) {
   const {
     progress: { saved },
     update,
   } = store
+  const index = chapterKey(chapterIndex)
   const active = saved.includes(index)
   return (
     <button
       className={'save icon' + (active ? ' saved' : '')}
       aria-pressed={active}
       title={active ? 'Bỏ lưu chương' : 'Lưu chương'}
-      onClick={() => update({ saved: active ? saved.filter((n) => n !== index) : [...saved, index] })}
+      onClick={() =>
+        update({ saved: active ? saved.filter((n) => n !== index) : [...saved, index] })
+      }
     >
       <Bookmark fill={active ? 'currentColor' : 'none'} />
     </button>
@@ -270,7 +299,7 @@ function UnitOverview({ store, index }: { store: Store; index: number }) {
   const current = nextLessonIn(available, store.progress)
   return (
     <>
-      <a className="text" href="#tong-quan">
+      <a className="text" href="#task-1">
         <ArrowLeft />
         Lộ trình học
       </a>
@@ -281,7 +310,8 @@ function UnitOverview({ store, index }: { store: Store; index: number }) {
           </strong>
           <h1>{unit.name}</h1>
           <p>
-            {members.length} bài học · {members.reduce((s, l) => s + l.tasks.length, 0)} câu luyện tập
+            {members.length} bài học · {members.reduce((s, l) => s + l.tasks.length, 0)} câu luyện
+            tập
           </p>
           <progress
             className="unit-progress"
@@ -411,7 +441,8 @@ function LearningSummary({ store }: { store: Store }) {
           </span>
           <span>
             <small>
-              {progress.cursor?.[current.id] ? 'Đang học' : 'Kế tiếp'} · {current.lessonLabel}
+              {progress.cursor?.[current.id] ? 'Đang học' : 'Kế tiếp'} ·{' '}
+              {current.essayGuides ? 'Task 2' : 'Task 1'} · {current.lessonLabel}
             </small>
             <strong>{current.title}</strong>
           </span>
@@ -455,7 +486,8 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
       const members = lessons.filter((l) => l.chapterIndex === i)
       const pc = progressOf(members, progress)
       const started = members.some(
-        (l) => l.id === progress.last || l.tasks.some((_, n) => progress.answers[answerKey(l.id, n)]),
+        (l) =>
+          l.id === progress.last || l.tasks.some((_, n) => progress.answers[answerKey(l.id, n)]),
       )
       const status = pc === 100 ? 3 : pc || started ? 2 : 1
       return {
@@ -468,14 +500,15 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
       }
     })
     .filter(({ i, status }) =>
-      bookmarks ? progress.saved.includes(i) : filter === 4 || filter === 0 || status === filter,
+      bookmarks
+        ? progress.saved.includes(chapterKey(i))
+        : !isEssayChapter(i) && (filter === 4 || filter === 0 || status === filter),
     )
   return (
     <>
       {!bookmarks && (
         <>
           <Hero store={store} />
-          <LearningSummary store={store} />
         </>
       )}
       <div className="section-title">
@@ -539,7 +572,7 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
               <a href={pathFor(i)}>
                 <div className="card-image">
                   <div className="art" />
-                  <span className="tag">Chương {twoDigits(i + 1)}</span>
+                  <span className="tag">{chapterLabel(i)}</span>
                 </div>
                 <div className="card-text">
                   <h3>{chapter.title}</h3>
@@ -569,7 +602,15 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
   )
 }
 
-function Empty({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
+function Empty({
+  icon,
+  title,
+  children,
+}: {
+  icon: ReactNode
+  title: string
+  children?: ReactNode
+}) {
   return (
     <div className="panel empty">
       {icon}
@@ -579,7 +620,15 @@ function Empty({ icon, title, children }: { icon: ReactNode; title: string; chil
   )
 }
 
-function LessonList({ members, store, mode }: { members: CourseLesson[]; store: Store; mode: string }) {
+function LessonList({
+  members,
+  store,
+  mode,
+}: {
+  members: CourseLesson[]
+  store: Store
+  mode: string
+}) {
   const { progress } = store
   const { closed } = useSchool()
   return (
@@ -610,10 +659,18 @@ function LessonList({ members, store, mode }: { members: CourseLesson[]; store: 
               <small>
                 {locked
                   ? 'Đang đóng'
-                  : l.chapter.title + ' · ' + meter.done + '/' + meter.total + ' bước'}
+                  : (l.essayGuides ? 'Task 2 · ' : '') +
+                    l.chapter.title +
+                    ' · ' +
+                    meter.done +
+                    '/' +
+                    meter.total +
+                    ' bước'}
               </small>
               <h3>{l.title}</h3>
-              {!locked && <progress value={meter.done} max={meter.total} aria-label={l.numberedTitle} />}
+              {!locked && (
+                <progress value={meter.done} max={meter.total} aria-label={l.numberedTitle} />
+              )}
               {mode === 'ghi-chu' && <p>{progress.notes[l.id]}</p>}
             </div>
             <ChevronRight />
@@ -624,7 +681,15 @@ function LessonList({ members, store, mode }: { members: CourseLesson[]; store: 
   )
 }
 
-function Library({ route, chapterIndex, store }: { route: string; chapterIndex: number; store: Store }) {
+function Library({
+  route,
+  chapterIndex,
+  store,
+}: {
+  route: string
+  chapterIndex: number
+  store: Store
+}) {
   const [selected, setSelected] = useState(-1)
   const { progress } = store
   const chapter = chapters[chapterIndex]
@@ -639,13 +704,21 @@ function Library({ route, chapterIndex, store }: { route: string; chapterIndex: 
   const submitted = Object.values(progress.answers).filter((v) => v.submitted).length
   return (
     <>
-      <a className="text" href="#tong-quan">
-        <ArrowLeft /> Tổng quan
+      <a
+        className="text"
+        href={chapter ? (isEssayChapter(chapterIndex) ? '#task-2' : '#task-1') : '#tong-quan'}
+      >
+        <ArrowLeft />{' '}
+        {chapter
+          ? isEssayChapter(chapterIndex)
+            ? 'Writing Task 2'
+            : 'Writing Task 1'
+          : 'Tổng quan'}
       </a>
       {chapter ? (
         <div style={styleFor(chapterIndex)} className="chapter-heading">
           <div>
-            <strong>Chương {twoDigits(chapterIndex + 1)}</strong>
+            <strong>{chapterLabel(chapterIndex)}</strong>
             <h1>{chapter.title}</h1>
             <p>{chapter.subtitle}</p>
             {available.length > 0 ? (
@@ -713,6 +786,7 @@ function Library({ route, chapterIndex, store }: { route: string; chapterIndex: 
               <option value={-1}>Tất cả chương</option>
               {chapters.map((c, i) => (
                 <option key={i} value={i}>
+                  {isEssayChapter(i) ? 'Task 2 · ' : ''}
                   {c.title}
                 </option>
               ))}
@@ -767,6 +841,7 @@ function SearchBox({ close }: { close: () => void }) {
       ? l.lessonNumber === Number(number[1])
       : normalize(
           [
+            l.essayGuides ? 'writing task 2' : 'writing task 1',
             l.lessonLabel,
             l.chapter.title,
             l.chapter.subtitle,
@@ -807,6 +882,7 @@ function SearchBox({ close }: { close: () => void }) {
         {results.map(({ l, topic, href }) => (
           <a key={l.id} onClick={close} href={href}>
             <small>
+              {l.essayGuides ? 'Task 2 · ' : ''}
               {l.lessonLabel} · {topic ? l.title : l.chapter.title}
             </small>
             {topic?.title ?? l.title}
@@ -819,7 +895,9 @@ function SearchBox({ close }: { close: () => void }) {
 
 function App() {
   const [access, enter] = useState(loadAccess)
-  return <Workspace key={access ? profileId(access.account) : 'guest'} access={access} enter={enter} />
+  return (
+    <Workspace key={access ? profileId(access.account) : 'guest'} access={access} enter={enter} />
+  )
 }
 
 function Workspace({
@@ -831,6 +909,7 @@ function Workspace({
 }) {
   const store = useProgress(access ? profileId(access.account) : undefined)
   const { progress, update } = store
+  useDeadline(store)
   const [path, setPath] = useState(() => canonicalLink(location.hash))
   const enrollment = useEnrollment(access, enter, progress, path)
   const school = useSchool()
@@ -838,7 +917,10 @@ function Workspace({
     () => findReviews(progress.answers).filter((r) => !school.closed.includes(r.lesson.id)),
     [progress.answers, school],
   )
-  const [route = 'tong-quan', id, option, flag, assignmentId] = path.slice(1).split('/').filter(Boolean)
+  const [route = 'tong-quan', id, option, flag, assignmentId] = path
+    .slice(1)
+    .split('/')
+    .filter(Boolean)
   const [modal, setModal] = useState('')
   const [compact, setCompact] = useState(false)
   const [drawer, setDrawer] = useState(false)
@@ -846,7 +928,9 @@ function Workspace({
   const step = lesson ? currentStep(lesson, route, option, progress) : undefined
   const homework =
     flag === 'hw' && lesson
-      ? assigned(school).find((h) => h.id === assignmentId && h.lesson === id && h.tab === step?.tab)
+      ? assigned(school).find(
+          (h) => h.id === assignmentId && h.lesson === id && h.tab === step?.tab,
+        )
       : undefined
   const mode = usePresentation(
     !!lesson && !school.closed.includes(lesson.id) && (flag !== 'hw' || !!homework),
@@ -855,9 +939,12 @@ function Workspace({
   const chapterIndex = unit
     ? unit.chapters[0] - 1
     : route === 'chuong'
-      ? Number(id) - 1
+      ? chapterIndexFor(id)
       : (lesson?.chapterIndex ?? -1)
+  const bank =
+    route === 'ky-nang' ? skillBank.find((s) => s.id === id && s.activities.length) : undefined
   const title =
+    bank?.title ||
     unit?.name ||
     links.find(([key]) => route === key)?.[1] ||
     (route === 'buoi-hoc'
@@ -899,8 +986,12 @@ function Workspace({
   useEffect(() => {
     if (location.hash !== path && canonicalLink(location.hash) === path)
       history.replaceState(null, '', path)
-    document.title = (lesson?.numberedTitle || title) + ' · Writing Task 1 | IELTS with HCT'
+    document.title =
+      (lesson?.numberedTitle || (route === 'thi' ? 'Luyện thi Writing' : title)) +
+      ' | IELTS with HCT'
+    if (route === 'task-2' && id) document.getElementById('module-' + id)?.scrollIntoView()
   }, [path])
+  if (route === 'thi' && progress.exams?.active) return <ExamRoom store={store} desk />
   const close = () => setModal('')
   return (
     <div
@@ -911,7 +1002,9 @@ function Workspace({
         (drawer ? ' drawer-open' : '')
       }
     >
-      {drawer && <button className="scrim" aria-label="Đóng menu" onClick={() => setDrawer(false)} />}
+      {drawer && (
+        <button className="scrim" aria-label="Đóng menu" onClick={() => setDrawer(false)} />
+      )}
       <Sidebar
         reviewCount={reviews.length}
         route={route}
@@ -973,7 +1066,19 @@ function Workspace({
               Bộ nhớ trình duyệt đã đầy hoặc bị khóa. Tiến độ mới chỉ có trong phiên này.
             </p>
           )}
-          {route === 'admin' ? (
+          {bank ? (
+            <Suspense fallback={<p>Đang mở…</p>}>
+              <SkillRoom bank={bank} id={option} store={store} />
+            </Suspense>
+          ) : route === 'task-2' ? (
+            <EssayHome
+              store={store}
+              renderLessons={(members) => <LessonList store={store} members={members} mode="hoc" />}
+              save={(index) => <Save index={index} store={store} />}
+            />
+          ) : route === 'luyen-thi' || route === 'thi' ? (
+            <ExamRoom store={store} key={id} id={id} desk={false} />
+          ) : route === 'admin' ? (
             <Suspense fallback={<p>Đang mở…</p>}>
               <Admin section={id} />
             </Suspense>
@@ -995,7 +1100,9 @@ function Workspace({
               assignment={homework}
               meeting={
                 flag === 'buoi'
-                  ? planOf(school).find((m) => m.id === assignmentId && m.lessons.includes(lesson.id))
+                  ? planOf(school).find(
+                      (m) => m.id === assignmentId && m.lessons.includes(lesson.id),
+                    )
                   : undefined
               }
               mode={mode}
@@ -1004,6 +1111,11 @@ function Workspace({
             <ReviewList items={reviews} store={store} />
           ) : ['ghi-chu', 'luyen-tap', 'tien-do'].includes(route) || chapters[chapterIndex] ? (
             <Library key={path} route={route} chapterIndex={chapterIndex} store={store} />
+          ) : route !== 'da-luu' && route !== 'task-1' ? (
+            <>
+              <Academy store={store} />
+              <LearningSummary store={store} />
+            </>
           ) : (
             <Overview key={path} store={store} bookmarks={route === 'da-luu'} />
           )}
@@ -1025,7 +1137,13 @@ function Workspace({
           >
             <label>
               Tên hiển thị
-              <input name="name" defaultValue={progress.name} maxLength={40} required pattern=".*\S.*" />
+              <input
+                name="name"
+                defaultValue={progress.name}
+                maxLength={40}
+                required
+                pattern=".*\S.*"
+              />
             </label>
             <small>
               {enrollment.account

@@ -10,6 +10,7 @@ export interface Exercise {
   answer: string
   why: string
   concepts: string[]
+  essay?: boolean
   report?: boolean
   paragraph?: boolean
   short?: boolean
@@ -977,7 +978,11 @@ export const lessons = chapters
       numberedTitle: lessonLabel + ' · ' + lesson.title,
     }
   })
-export type CourseLesson = (typeof lessons)[number]
+export type CourseLesson = Omit<(typeof lessons)[number], 'chart' | 'chapter'> & {
+  chart?: Chart
+  chapter: Pick<Chapter, 'title' | 'subtitle'>
+  essayGuides?: [import('./book/guides.ts').Guide, import('./book/guides.ts').Guide]
+}
 export function lessonRange(group: CourseLesson[]) {
   if (!group.length) return ''
   if (group.length === 1) return group[0].lessonLabel

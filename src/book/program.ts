@@ -19,6 +19,12 @@ import {
 } from './blocks.ts'
 import { isBookQuestion, type CourseLesson, type Exercise } from '../course.ts'
 function bookBlocks(l: CourseLesson): Block[] {
+  if (l.essayGuides)
+    return [
+      read(0, l.essayGuides[0].title),
+      drill(0, 'Kiểm tra nhanh', 1, 1),
+      read(0, l.essayGuides[1].title),
+    ]
   if (l.id === '9-2') {
     const [reading, practice] = sections[l.id]
     return [

@@ -15,7 +15,14 @@ import type { Store } from './progress'
 import { paths, tabFor } from './path'
 function label({ lesson, index }: ReviewItem) {
   const block = paths[lesson.id][tabFor(lesson, index)]
-  return lesson.lessonLabel + ' · ' + block.title + ' · Câu ' + (index + 2 - block.range![0])
+  return (
+    (lesson.essayGuides ? 'Task 2 · ' : '') +
+    lesson.lessonLabel +
+    ' · ' +
+    block.title +
+    ' · Câu ' +
+    (index + 2 - block.range![0])
+  )
 }
 
 export default function ReviewList({ store, items }: { store: Store; items: ReviewItem[] }) {
@@ -48,7 +55,10 @@ export default function ReviewList({ store, items }: { store: Store; items: Revi
             onClick={() => {
               const key = lastRemoved.id
               update({
-                answers: { ...progress.answers, [key]: { ...progress.answers[key], reviewed: false } },
+                answers: {
+                  ...progress.answers,
+                  [key]: { ...progress.answers[key], reviewed: false },
+                },
               })
               rememberRemoved(undefined)
               setFilter(0)
@@ -64,8 +74,8 @@ export default function ReviewList({ store, items }: { store: Store; items: Revi
             <div>
               <h2>{items.length} câu cần xem lại</h2>
               <p>
-                Đọc gợi ý rồi sửa và nộp lại. Nếu cách viết khác mẫu vẫn đúng, chọn “Đã hiểu” để bỏ câu
-                khỏi danh sách.
+                Đọc gợi ý rồi sửa và nộp lại. Nếu cách viết khác mẫu vẫn đúng, chọn “Đã hiểu” để bỏ
+                câu khỏi danh sách.
               </p>
             </div>
             <button className="primary" disabled={!current.length} onClick={() => open(current[0])}>
@@ -86,7 +96,9 @@ export default function ReviewList({ store, items }: { store: Store; items: Revi
               return (
                 <div className="panel review-card" key={id}>
                   <button className="review-open" onClick={() => open(item)}>
-                    <span className="number">{task.short ? <TextCursorInput /> : <PencilLine />}</span>
+                    <span className="number">
+                      {task.short ? <TextCursorInput /> : <PencilLine />}
+                    </span>
                     <span className="review-copy">
                       <small>
                         {label(item)}

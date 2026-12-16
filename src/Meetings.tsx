@@ -13,7 +13,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react'
-import { chapters, lessons, twoDigits } from './course'
+import { chapters, lessons, twoDigits } from './catalog'
 import {
   assigned,
   assignmentLink,
@@ -63,7 +63,7 @@ export function SessionPlan({
     <div className="admin-page session-page">
       <div className="session-heading">
         <div>
-          <small>IELTS WITH HCT · WRITING TASK 1</small>
+          <small>IELTS WITH HCT · ACADEMIC WRITING</small>
           <h1>Lớp học của tôi</h1>
         </div>
         <span>

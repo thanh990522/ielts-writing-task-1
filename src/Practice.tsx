@@ -18,6 +18,7 @@ import { countWords } from './wordCount'
 import { recordDay, type Store } from './progress'
 import { review, words, differences, blankValues, inspectBlanks } from './review'
 import { recordResponse, reviewReason } from './attempts'
+import { highlighted } from './book/Parts'
 import { BlankSentence } from './BlankSentence'
 
 function Level({ lesson, index }: { lesson: CourseLesson; index: number }) {
@@ -116,6 +117,15 @@ function Feedback({ task, value }: { task: Exercise; value: string }) {
               </span>
             ))}
           </p>
+        ) : task.essay && task.report ? (
+          <div className="model-paragraphs">
+            {task.answer.split('\n\n').map((paragraph, i) => (
+              <div key={i}>
+                <strong>{['Mở bài', 'Thân bài 1', 'Thân bài 2', 'Kết luận'][i]}</strong>
+                <p lang="en">{highlighted(paragraph, true)}</p>
+              </div>
+            ))}
+          </div>
         ) : (
           <p lang="en">
             {task.report
@@ -134,8 +144,8 @@ function Feedback({ task, value }: { task: Exercise; value: string }) {
   )
 }
 
-function Timer() {
-  const [left, setLeft] = useState(1200)
+function Timer({ seconds }: { seconds: number }) {
+  const [left, setLeft] = useState(seconds)
   const [until, setUntil] = useState(0)
   useEffect(() => {
     if (!until) return
@@ -159,7 +169,7 @@ function Timer() {
         className="icon"
         title="Đặt lại đồng hồ"
         onClick={() => {
-          setLeft(1200)
+          setLeft(seconds)
           setUntil(0)
         }}
       >
@@ -275,7 +285,7 @@ export function Practice({
       )}
       <div>
         <div className="response-box">
-          {task.report && <Timer />}
+          {task.report && <Timer seconds={task.essay ? 2400 : 1200} />}
           {!!blanks.length && (
             <div className="answer-mode">
               <span>Điền vào chỗ trống</span>
@@ -348,7 +358,9 @@ export function Practice({
                       ? 'Nhập các đáp án, ngăn bằng dấu /'
                       : 'Nhập câu trả lời…'
                     : task.report
-                      ? 'Viết bài báo cáo của bạn bằng tiếng Anh…'
+                      ? task.essay
+                        ? 'Viết bài luận của bạn bằng tiếng Anh…'
+                        : 'Viết bài báo cáo của bạn bằng tiếng Anh…'
                       : needsAnalysis(lesson.id, index)
                         ? 'Viết đoạn khái quát bằng tiếng Anh…'
                         : 'Nhập câu trả lời bằng tiếng Anh…'
@@ -375,7 +387,7 @@ export function Practice({
             </button>
             <small>
               {blanks.length ? filled + ' / ' + blanks.length + ' ô đã điền' : length + ' từ'}
-              {task.report && ' / tối thiểu 150 từ'}
+              {task.report && (task.essay ? ' / tối thiểu 250 từ' : ' / tối thiểu 150 từ')}
             </small>
             {submitted ? (
               <button className="text" onClick={() => save('')}>

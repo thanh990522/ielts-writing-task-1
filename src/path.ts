@@ -1,11 +1,5 @@
-import {
-  answerKey,
-  chapters,
-  integratedTopics,
-  readingKey,
-  lessons,
-  type CourseLesson,
-} from './course.ts'
+import { answerKey, chapters, integratedTopics, readingKey, type CourseLesson } from './course.ts'
+import { lessons } from './catalog.ts'
 import { blocksFor } from './book/program.ts'
 import type { Learning } from './progress.ts'
 
@@ -19,10 +13,17 @@ export function tabFor(lesson: CourseLesson, question: number) {
   )
 }
 export function tabLink(id: string, tab: number, question?: number) {
-  return question === undefined ? '#hoc/' + id + '/' + (tab + 1) : '#tap/' + id + '/' + (question + 1)
+  return question === undefined
+    ? '#hoc/' + id + '/' + (tab + 1)
+    : '#tap/' + id + '/' + (question + 1)
 }
 
-export function currentStep(l: CourseLesson, route: string, option: string | undefined, p: Learning) {
+export function currentStep(
+  l: CourseLesson,
+  route: string,
+  option: string | undefined,
+  p: Learning,
+) {
   const tabList = paths[l.id]
   const n = Number(option) - 1
   if (route === 'tap') {
@@ -132,7 +133,7 @@ export function restoreLearning(p: Learning) {
     data.notes = notes
   }
   if (p.saved?.some((n) => n >= chapters.length)) {
-    const saved = new Set(p.saved.filter((n) => n < chapters.length))
+    const saved = new Set(p.saved.filter((n) => n < chapters.length || n >= 20))
     for (const t of integratedTopics.values()) {
       if (p.saved.includes(Number(t.sourceId.split('-')[0]) - 1))
         saved.add(Number(t.lessonId.split('-')[0]) - 1)

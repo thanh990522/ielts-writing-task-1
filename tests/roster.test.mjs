@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fixture } from './sheets-fixture.mjs'
-import { lessons } from '../src/course.ts'
+import { lessons } from '../src/catalog.ts'
 import { validate } from '../src/classroom.ts'
 import { allSteps, defaultPlan, planOf, milestones, tally, meetingStep } from '../src/schedule.ts'
 import {
@@ -19,9 +19,9 @@ const url = 'https://script.google.com/macros/s/' + deployment + '/exec'
 test('Schedules keep original order, count each step once and never serialize the roster', () => {
   assert.deepEqual(
     planOf(blank).flatMap((m) => m.lessons),
-    lessons.filter((l) => l.pages).map((l) => l.id),
+    lessons.map((l) => l.id),
   )
-  assert.equal(defaultPlan.length, 14)
+  assert.equal(defaultPlan.length, 24)
   const date = '2030-04-08'
   const meeting = { ...defaultPlan[0], date }
   const input = {
@@ -73,9 +73,9 @@ test('Schedules keep original order, count each step once and never serialize th
       defaultPlan.flatMap((m) => m.lessons),
       allSteps,
     ).total,
-    652,
+    820,
   )
-  assert.equal(allSteps.size, 652)
+  assert.equal(allSteps.size, 820)
 })
 test('Only accept Apps Script deployments and private invitation fragments', () => {
   for (const s of [
@@ -157,5 +157,8 @@ test('Distinct learners, multi-device merge, private reports, changed links and 
   await assert.rejects(sync(refreshed, []), /Email/)
   const after = await run({ action: 'remove', id: a.id })
   assert.deepEqual(after, [second])
-  await assert.rejects(sync(await credentials({ ...edited, deployment }, edited.email), []), /Email/)
+  await assert.rejects(
+    sync(await credentials({ ...edited, deployment }, edited.email), []),
+    /Email/,
+  )
 })

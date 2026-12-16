@@ -1,8 +1,9 @@
 import { build } from 'vite'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
-const file = process.argv[2] || 'dist/IELTS-Writing-Task-1.html'
+const file = process.argv[2] || 'dist/IELTS-with-HCT.html'
 const bundle = await build({
+  mode: 'offline',
   base: '/',
   logLevel: 'error',
   build: {
@@ -18,7 +19,10 @@ const js = bundle.output
   .code.replace(/<\/script/gi, '<\\/script')
 const css = bundle.output.find((entry) => entry.fileName.endsWith('.css')).source
 let html = (await readFile('index.html', 'utf8'))
-  .replace('</head>', () => '<meta name="hct-offline" content="1"><style>' + css + '</style></head>')
+  .replace(
+    '</head>',
+    () => '<meta name="hct-offline" content="1"><style>' + css + '</style></head>',
+  )
   .replace(
     '<script type="module" src="/src/main.tsx"></script>',
     () => '<script type="module">' + js + '</script>',

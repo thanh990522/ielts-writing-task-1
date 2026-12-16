@@ -177,7 +177,7 @@ function MapDiagram({ lesson, guide, tab }: { lesson: CourseLesson; guide: Guide
   )
 }
 
-function Points({ guide }: { guide: Guide }) {
+function Points({ guide, essay = false }: { guide: Guide; essay?: boolean }) {
   return (
     <ol className="guide-points">
       {guide.points.map(([title, value], i) => (
@@ -185,7 +185,7 @@ function Points({ guide }: { guide: Guide }) {
           <span>{String(i + 1).padStart(2, '0')}</span>
           <div>
             <b>{title}</b>
-            <div>{highlighted(value)}</div>
+            <div>{highlighted(value, essay)}</div>
           </div>
         </li>
       ))}
@@ -256,15 +256,15 @@ export function LessonGuide({ lesson, tab }: { lesson: CourseLesson; tab: number
       ) : diagram === 'map' ? (
         <MapDiagram lesson={lesson} guide={guide} tab={tab} />
       ) : (
-        <Points guide={guide} />
+        <Points guide={guide} essay={!!lesson.essayGuides} />
       )}
       <div className="guide-notes">
-        {(hasChart || visual) && <Points guide={guide} />}
+        {(hasChart || visual) && <Points guide={guide} essay={!!lesson.essayGuides} />}
         <Rule guide={guide} advanced={advancedRule(lesson, tab)} />
         {guide.example && (
           <div className="example-line">
             <Quote />
-            <div>{highlighted(guide.example)}</div>
+            <div>{highlighted(guide.example, !!lesson.essayGuides)}</div>
           </div>
         )}
       </div>
@@ -272,7 +272,15 @@ export function LessonGuide({ lesson, tab }: { lesson: CourseLesson; tab: number
   )
 }
 
-export function Reminder({ lesson, tab }: { lesson: CourseLesson; tab: number }) {
+export function Reminder({
+  lesson,
+  tab,
+  question,
+}: {
+  lesson: CourseLesson
+  tab: number
+  question?: number
+}) {
   const blocks = paths[lesson.id]
   if (blocks[tab].workshop) {
     const w = lesson.workshop
@@ -280,10 +288,14 @@ export function Reminder({ lesson, tab }: { lesson: CourseLesson; tab: number })
       <div className="quick-rule workshop-rule reading">
         <Rule guide={w} advanced={w.advanced} />
         <p>{w.tip}</p>
-        <div className="example-line">
-          <Quote />
-          <div>{highlighted(w.example)}</div>
-        </div>
+        {lesson.essayGuides && question !== undefined && lesson.tasks[question].report ? (
+          <Points guide={lesson.essayGuides[1]} essay />
+        ) : (
+          <div className="example-line">
+            <Quote />
+            <div>{highlighted(w.example, !!lesson.essayGuides)}</div>
+          </div>
+        )}
       </div>
     )
   }

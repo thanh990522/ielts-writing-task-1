@@ -1,4 +1,4 @@
-import { answerKey, readingKey, lessons, type CourseLesson } from './course.ts'
+import { answerKey, readingKey, lessons, type CourseLesson } from './catalog.ts'
 import { indices, paths, tabLink } from './path.ts'
 import type { Learning } from './progress.ts'
 import type { Classroom } from './classroom.ts'
@@ -21,6 +21,16 @@ const groups = [
   ['Cấu trúc so sánh', '7-2'],
   ['So sánh và liên kết ý', '8-1'],
   ['Tỷ lệ và luyện viết tổng hợp', '9-1'],
+  ['Task 2 · Đọc đề và lập dàn ý', '21-1'],
+  ['Task 2 · Diễn đạt lại đề', '22-1'],
+  ['Task 2 · Luận điểm và mở bài', '22-3'],
+  ['Task 2 · Xây dựng đoạn văn', '23-1'],
+  ['Task 2 · Dẫn chứng và phản biện', '23-4'],
+  ['Task 2 · Mạch lạc và liên kết', '24-1'],
+  ['Task 2 · Kết luận và soát bài', '24-4'],
+  ['Task 2 · Quan điểm và thảo luận', '25-1'],
+  ['Task 2 · So sánh và đánh giá', '25-3'],
+  ['Task 2 · Giải pháp và câu hỏi kép', '25-5'],
 ]
 const startOf = (i: number) =>
   i >= groups.length ? lessons.length : lessons.findIndex((l) => l.id === groups[i][1])

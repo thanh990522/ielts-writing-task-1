@@ -1,9 +1,23 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chapters, lessons, answerKey, readingKey, integratedTopics, taskCount } from '../src/course.ts'
+import {
+  chapters,
+  lessons,
+  answerKey,
+  readingKey,
+  integratedTopics,
+  taskCount,
+} from '../src/course.ts'
 import { guideFor } from '../src/book/guides.ts'
 import { optionsFor, questionText, needsAnalysis } from '../src/book/program.ts'
-import { canonicalLink, completed, paths, restoreLearning, tabLink, lessonMeter } from '../src/path.ts'
+import {
+  canonicalLink,
+  completed,
+  paths,
+  restoreLearning,
+  tabLink,
+  lessonMeter,
+} from '../src/path.ts'
 import { statsFor } from '../src/classroom.ts'
 import { stepMap, milestones, meetingStep } from '../src/schedule.ts'
 
@@ -12,7 +26,7 @@ test('All former stand-alone topics are inside the 43 lessons with the correct c
   assert.equal(integratedTopics.size, 27)
   assert.equal(lessons.flatMap((l) => l.topics).length, 27)
   assert.equal(taskCount, 539)
-  assert.equal(Object.values(stepMap).flat().length, 652)
+  assert.equal(lessons.flatMap((l) => stepMap[l.id]).length, 652)
   let count = 0
   for (const topic of integratedTopics.values()) {
     const { sourceId, lessonId, offset, tab, chart } = topic
@@ -67,5 +81,8 @@ test('Existing work is counted once, carries over notes and bookmarks, and does 
   assert.equal(lessonMeter(l, p).done, milestones(p).length)
   assert.deepEqual(restoreLearning(p), p)
   const before = new Set(stepMap[id].slice(0, stepMap[id].indexOf('q14-1-1')))
-  assert.equal(meetingStep({ id: 'a' }, l, before), tabLink(id, t.tab + 1, t.offset + 1) + '/buoi/a')
+  assert.equal(
+    meetingStep({ id: 'a' }, l, before),
+    tabLink(id, t.tab + 1, t.offset + 1) + '/buoi/a',
+  )
 })

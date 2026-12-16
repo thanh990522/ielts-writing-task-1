@@ -1,5 +1,5 @@
 import { validateSchedule, type Meeting } from './schedule.ts'
-import { answerKey, integratedTopics, lessons } from './course.ts'
+import { answerKey, integratedTopics, lessons } from './catalog.ts'
 import { indices, paths } from './path.ts'
 import type { Learning } from './progress.ts'
 

@@ -231,6 +231,43 @@ export function review(task: Exercise, input: string) {
   if (!/[.!?]$/.test(raw)) issues.push('Thêm dấu chấm ở cuối câu.')
   if (same) return { issues, same, missing: [] }
 
+  if (task.essay) {
+    const checks: [RegExp, string][] = [
+      [
+        /\balthough\b[^.!?]*,\s*but\b/i,
+        'Chỉ cần một liên từ. Nếu giữ although ở đầu, hãy bỏ but ở mệnh đề chính.',
+      ],
+      [/\bdespite of\b/i, 'Dùng despite hoặc in spite of trước cụm danh từ.'],
+      [
+        /\b(?:this trend|this change|this policy) (?:have|are)\b/i,
+        'Chủ ngữ số ít cần has hoặc is.',
+      ],
+      [
+        /\b(?:informations|equipments|advices|a research|a recent research)\b/i,
+        'Kiểm tra danh từ không đếm được. Có thể dùng information, equipment, advice hoặc a study.',
+      ],
+      [/\bmany student\b/i, 'Sau many dùng danh từ số nhiều, chẳng hạn many students.'],
+      [/\boutweighs? than\b/i, 'Outweigh đi trực tiếp với tân ngữ. Hãy bỏ than.'],
+      [
+        /\b(?:can’t|can't|don’t|don't|won’t|won't)\b/i,
+        'Trong bài luận học thuật, ưu tiên dạng đầy đủ như cannot hoặc do not.',
+      ],
+      [
+        /,\s*however,\s*(?:they|he|she|we|it|the|buses)\b/i,
+        'Nếu hai vế là câu độc lập, hãy tách câu trước However.',
+      ],
+    ]
+    for (const [pattern, fix] of checks) if (pattern.test(raw)) issues.push(fix)
+    if (words(raw).length < 3) issues.push('Hãy viết một câu tiếng Anh đầy đủ.')
+    if (task.report) {
+      const count = countWords(raw)
+      if (count < 250)
+        issues.push('Bài còn thiếu ' + (250 - count) + ' từ để đạt tối thiểu 250 từ.')
+      if (raw.split(/\n+/).filter((s) => s.trim()).length < 3)
+        issues.push('Tách rõ mở bài, các đoạn lập luận và kết luận.')
+    }
+    return { same, issues, missing }
+  }
   for (const [pattern, fix] of grammar) {
     const hit = raw.match(pattern)
     if (hit) issues.push('“' + hit[0] + '” — ' + fix)
