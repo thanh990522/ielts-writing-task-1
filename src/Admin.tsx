@@ -555,7 +555,7 @@ export default function Admin({ section }: { section?: string }) {
                     <ChevronDown />
                   </summary>
                   <p>
-                    Chọn riêng kho <b>thanh990522/ielts-writing-task-1</b>, cấp quyền{' '}
+                    Chọn riêng kho GitHub của <b>IELTS with HCT</b>, cấp quyền{' '}
                     <b>Contents · Read and write</b> và đặt thời hạn ngắn. Không chia sẻ token.
                   </p>
                   <a

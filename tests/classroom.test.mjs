@@ -135,9 +135,15 @@ test('GitHub adapter sends only class settings and the current revision. Stale w
   const encode = (data) => Buffer.from(JSON.stringify(data)).toString('base64')
   let writeCount = 0
   t.mock.method(globalThis, 'fetch', async (url, options) => {
-    assert.ok(url.startsWith('https://api.github.com/repos/thanh990522/ielts-writing-task-1'))
     assert.equal(options.headers.Authorization, 'Bearer test-only')
     assert.equal(options.redirect, 'error')
+    if (url === 'https://api.github.com/repositories/1496072567')
+      return Response.json({
+        id: 1496072567,
+        full_name: 'thanh990522/ielts-with-hct',
+        permissions: { push: true },
+      })
+    assert.ok(url.startsWith('https://api.github.com/repos/thanh990522/ielts-with-hct/'))
     if (options.method === 'PUT') {
       writeCount++
       assert.ok(url.endsWith('/contents/classroom.json'))
@@ -165,5 +171,13 @@ test('No publishing session without write access', async (t) => {
     Response.json({ permissions: { push: false } }),
   )
   await assert.rejects(connect('test-only'), /quyền ghi/)
+  assert.equal(fake.mock.callCount(), 1)
+})
+
+test('A mismatched repository cannot receive class settings after a rename', async (t) => {
+  const fake = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ id: 123, full_name: 'thanh990522/other', permissions: { push: true } }),
+  )
+  await assert.rejects(connect('test-only'), /xác minh/)
   assert.equal(fake.mock.callCount(), 1)
 })

@@ -1,7 +1,8 @@
 import { validate, type Classroom } from './classroom.ts'
 
-const repo = 'https://api.github.com/repos/thanh990522/ielts-writing-task-1'
-const file = repo + '/contents/classroom.json'
+// Resolve the current repository name by its stable ID. Never follow redirects with a token.
+const repositoryId = 1496072567
+const repo = 'https://api.github.com/repositories/' + repositoryId
 const branch = 'gh-pages'
 
 async function request(url: string, token: string, body?: string) {
@@ -42,6 +43,9 @@ function encode(data: Classroom) {
 export async function connect(token: string) {
   const project = await request(repo, token)
   if (!project.permissions?.push) throw new Error('Tài khoản cần có quyền ghi vào kho khóa học.')
+  if (project.id !== repositoryId || !/^thanh990522\/[a-zA-Z0-9_.-]+$/.test(project.full_name))
+    throw new Error('Không xác minh được kho GitHub của khóa học.')
+  const file = 'https://api.github.com/repos/' + project.full_name + '/contents/classroom.json'
   const current = await request(file + '?ref=' + branch, token)
   const text = new TextDecoder().decode(Uint8Array.from(atob(current.content), (c) => c.charCodeAt(0)))
   const data = validate(JSON.parse(text))
