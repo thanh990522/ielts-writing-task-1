@@ -38,7 +38,7 @@ test('Every printed lesson has its own reading path within the four book units',
     )
     const references = members
       .flatMap(blocksFor)
-      .filter((b) => !b.chart)
+      .filter((b) => !b.chart && !b.workshop)
       .map((b) => b.page)
     assert.deepEqual(
       references,
@@ -55,7 +55,7 @@ test('Reading precedes practice and every question appears exactly once, includi
     const order = []
     for (const b of blocks) {
       assert.ok(b.title.trim())
-      if (b.chart) assert.equal(b.page, 0)
+      if (b.chart || b.workshop) assert.equal(b.page, 0)
       else assert.ok(l.pages.includes(b.page), l.id)
       if (b.range) {
         const [first, last] = b.range

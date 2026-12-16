@@ -89,9 +89,34 @@ export function statsFor(h: Assignment, p: Learning) {
   const done = list.filter((i) => p.answers[answerKey(h.lesson, i)]?.submitted).length
   const left = list.find((i) => !p.answers[answerKey(h.lesson, i)]?.submitted)
   const late = h.due !== '' && Date.now() >= Date.parse(h.due + 'T00:00:00+07:00') + 86400000
-  return { done, total: list.length, late, complete: done === list.length, question: left ?? list[0] }
+  return {
+    done,
+    total: list.length,
+    late,
+    complete: done === list.length,
+    question: left ?? list[0],
+  }
 }
 export const formatDue = (date: string) =>
   date ? date.split('-').reverse().join('/') : 'Không thời hạn'
 export const assignmentLink = (h: Assignment, q: number) =>
   '#tap/' + h.lesson + '/' + (q + 1) + '/hw/' + h.id
+
+// These sets are part of the course, independent of dated assignments published by a teacher.
+export function lessonHomework(school: Pick<Classroom, 'closed'>) {
+  return lessons
+    .filter((l) => !school.closed.includes(l.id))
+    .map((l) => {
+      const tab = paths[l.id].findIndex((b) => b.workshop === 'homework')
+      const h: Assignment = {
+        id: 'lesson-' + l.id,
+        lesson: l.id,
+        tab,
+        title: l.workshop.title,
+        instructions: '',
+        active: true,
+        due: '',
+      }
+      return { l, h }
+    })
+}

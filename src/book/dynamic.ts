@@ -98,9 +98,9 @@ export const dynamic: Flow = {
       sample('The annual income increased steadily.\n(Thu nhập hằng năm tăng một cách ổn định.)'),
       'Khi kết hợp động từ với trạng từ, bạn phải xem trạng từ đó có phù hợp với xu hướng đang đề cập không, ví dụ:',
       list(
-        'Tăng/giảm nhanh, đột ngột: suddenly, rapidly, quickly, sharply…',
-        'Tăng/giảm bình thường: steadily, smoothly, stably…',
-        'Tăng/giảm chậm, từ từ: gradually, slowly, slightly…',
+        'Tốc độ và thời điểm · rapidly, slowly, suddenly',
+        'Nhịp thay đổi · steadily, consistently, gradually',
+        'Mức độ thay đổi · slightly, substantially, dramatically',
       ),
     ),
     drill(
@@ -196,7 +196,7 @@ export const dynamic: Flow = {
       'Từ trạng từ sang tính từ',
       note(
         'Đa số trường hợp, để tạo ra một tính từ, bạn chỉ cần bỏ đi đuôi -ly của trạng từ, ví dụ sharply – sharp. Nhưng có vài trường hợp khác, bạn cần phải thay đổi cách viết của từ đó một chút, ví dụ stably – stable.',
-        'Ghi chú',
+        'Đổi chính tả',
       ),
     ),
     drill(
@@ -374,7 +374,7 @@ export const dynamic: Flow = {
     read(
       78,
       'Hiện tại hoàn thành và tiếp diễn',
-      '**1. Hiện tại hoàn thành** · Ta sử dụng thì này để nói về một hành động xảy ra tại một thời điểm không xác định trước thời điểm hiện tại. Khoảng thời gian chính xác không quan trọng. Trong bài viết Task 1, ta sử dụng thì hiện tại hoàn thành để nói về những thay đổi đã xảy ra trong một khoảng thời gian.',
+      '**1. Hiện tại hoàn thành** · Ta sử dụng thì này để nói về một hành động xảy ra tại một thời điểm không xác định trước thời điểm hiện tại. Khoảng thời gian chính xác không quan trọng. Trong Task 1, dùng hiện tại hoàn thành khi khoảng thời gian kéo dài đến hiện tại hoặc khi nêu kết quả hiện tại của thay đổi đó.',
       sample('The price of oil has fallen by $5 a barrel every week since July.'),
       '**2. Hiện tại hoàn thành tiếp diễn** · Chúng ta sử dụng thì hiện tại hoàn thành tiếp diễn để thể hiện một sự việc bắt đầu trong quá khứ và kéo dài liên tục đến hiện tại.',
       sample('Oil prices have been decreasing since July.'),

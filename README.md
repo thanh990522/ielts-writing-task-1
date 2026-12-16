@@ -2,25 +2,26 @@
 
 [Khóa học Writing Task 1](https://thanh990522.github.io/ielts-writing-task-1/) · [Homework](https://thanh990522.github.io/ielts-writing-task-1/#homework) · [Quản trị](https://thanh990522.github.io/ielts-writing-task-1/#admin)
 
-Khóa IELTS Academic Writing Task 1 bằng tiếng Việt, xây dựng với React, TypeScript và Vite. Bản web dùng phông Be Vietnam Pro, hình minh họa và biểu đồ tại chỗ. Hai PDF tham chiếu trong kho mã nguồn không được đóng gói vào website.
+Khóa IELTS Academic Writing Task 1 bằng tiếng Việt, xây dựng với React, TypeScript và Vite. Bản web dùng phông Be Vietnam Pro, hình minh họa và biểu đồ tại chỗ. Các tệp PDF và DOCX tham chiếu trong kho mã nguồn không được đóng gói vào website.
 
 ## Dành cho học viên
 
-- **Khóa học** có bốn chuyên đề, chín chương, 43 bài, 113 mục lý thuyết và 367 câu trong 89 nhóm bài tập. 27 chủ đề thực hành nằm ngay trong bài tương ứng, mỗi chủ đề gồm phần hướng dẫn và bài tập với cùng biểu đồ.
+- **Khóa học** có bốn chuyên đề, chín chương, 43 bài, 113 mục lý thuyết và 539 câu trong 175 nhóm bài tập. 27 chủ đề thực hành nằm ngay trong bài tương ứng, mỗi chủ đề gồm phần hướng dẫn và bài tập với cùng biểu đồ.
 - Các bài có số cố định theo thứ tự học, từ **Lesson 01** đến **Lesson 43**. Tìm theo số, chẳng hạn `Lesson 05`, để mở nhanh một bài.
 - Chọn **Bắt đầu học** hoặc mở mục lục chuyên đề. Dùng **Ctrl+K** hoặc **Cmd+K** để tìm nội dung. Mỗi mục có đường dẫn riêng, chẳng hạn [giới thiệu Task 1](https://thanh990522.github.io/ielts-writing-task-1/#hoc/1-1/2).
 - Chọn **Đánh dấu đã học** để ghi nhận lý thuyết hoặc dùng nút chuyển mục ở cuối phần đọc. Mỗi mục lý thuyết đã học và mỗi câu đã nộp được tính một bước. Tổng quan và trang quản trị tính cả các phần thực hành tích hợp. Các mã tiến độ cũ được giữ nguyên, kể cả khi nội dung chuyển sang bài khác.
 - Với bài tập, nhập câu trả lời, chọn nhanh hoặc điền vào ô trống. Bấm biểu tượng mắt **Đáp án** để xem trước mà không nộp bài. Chọn **Nộp bài** để xem kết quả đối chiếu. Màu đánh dấu giúp so sánh hai cách viết. Có thể có nhiều đáp án đúng cho cùng một đề.
 - Bấm **Làm lại** để sửa câu trả lời. Mở **Lần nộp trước** để khôi phục. Mục **Câu cần ôn** đưa bạn đến chính xác câu cần sửa. Chọn **Đã hiểu** để đưa câu ra khỏi danh sách ôn.
-- **Homework** hiển thị bài được giao theo hạn nộp. Câu đã nộp trong cùng nhóm của khóa học cũng được tính. Khi hoàn thành, dùng **Tải bài làm** để gửi tệp văn bản cho giáo viên qua kênh riêng. Bạn vẫn có thể làm sau hạn.
+- **Vận dụng** và **Homework** có hai câu riêng cho mỗi phần trong từng Lesson. Bảng [đối chiếu hai tài liệu](docs/doi-chieu-task-1.md) liên kết đến báo cáo từng dạng. Khung vàng nêu công thức, nhãn tím chỉ bài tập nâng cao.
+- **Homework** hiển thị các bài theo Lesson và bài giáo viên giao theo hạn nộp. Có thể lọc theo chương và trạng thái chưa xong. Câu đã nộp trong cùng nhóm của khóa học cũng được tính. Khi hoàn thành, dùng **Tải bài làm** để gửi tệp văn bản cho giáo viên qua kênh riêng. Bạn vẫn có thể làm sau hạn.
 - Trình duyệt lưu tiến độ, tên, bản nháp, bài làm và ghi chú trên thiết bị đang học. Xóa dữ liệu trang sẽ xóa thông tin đã lưu. Khi tham gia lớp, các mã mục đã học và câu đã nộp được đồng bộ với giáo viên. Nội dung bài viết, bản nháp và ghi chú vẫn lưu cục bộ.
 
 ## Trình chiếu khi dạy
 
 - Mở [sơ đồ Writing Task 1](https://thanh990522.github.io/ielts-writing-task-1/#hoc/1-1) hoặc chọn bài bất kỳ và bấm **Trình chiếu**. Nếu trình duyệt không cho phép toàn màn hình, bố cục trình chiếu vẫn ẩn thanh bên và các công cụ cá nhân.
 - Chọn nhánh trên sơ đồ để đi thẳng đến nội dung. Dùng hai danh sách ở đầu màn hình để đổi bài hoặc mục. Dùng **←**, **→**, **Page Up**, **Page Down** hoặc hai nút ở chân màn hình để di chuyển qua từng câu. Khi soạn văn bản, các phím mũi tên chỉ di chuyển con trỏ. Bấm **Thoát** hoặc **Esc** để về giao diện học.
-- Khung vàng hiển thị công thức chính. **Bảng tra cứu**, **Bài mẫu** và **Thêm ví dụ** mở ngay tại mục đang giảng. Với nhiều biểu đồ, chuyển giữa các nút **Hình**. Trên điện thoại, hình và nội dung xếp dọc. Khi có nhiều thông tin, có thể cuộn phần nội dung trong khi thanh điều hướng vẫn ở cuối màn hình.
-- Trong bài tập, bấm **Ghi nhớ** để nhắc lại công thức. Chọn **Viết thử** để minh họa hoặc **Đáp án** để mở lời giải. Bảng viết thử chỉ tồn tại trong câu hiện tại. Trình chiếu không hiện nội dung bài làm cá nhân và không nộp bài thay học viên. Để nhập và lưu bài, quay lại giao diện học thông thường.
+- Khung vàng hiển thị công thức chính. Bảng tra cứu, bốn mức band 6–9, ví dụ và bài mẫu hiển thị trực tiếp ở mục đang giảng. Với nhiều biểu đồ, chuyển giữa các nút **Hình**. Trên điện thoại, hình và nội dung xếp dọc. Khi có nhiều thông tin, có thể cuộn phần nội dung trong khi thanh điều hướng vẫn ở cuối màn hình.
+- Trong bài tập, công thức hiển thị cùng đề. Chọn **Viết thử** để minh họa hoặc **Đáp án** để mở lời giải. Bảng viết thử chỉ tồn tại trong câu hiện tại. Trình chiếu không hiện nội dung bài làm cá nhân và không nộp bài thay học viên. Để nhập và lưu bài, quay lại giao diện học thông thường.
 - Đối chiếu nhanh chạy trên thiết bị, dựa vào từ khóa, số liệu và quy tắc ngôn ngữ. Phần mô tả band trong bài học là tài liệu tham khảo. Website không chấm band tự động.
 
 ## Dành cho giáo viên
@@ -49,7 +50,7 @@ Cấu hình lớp là tệp công khai `classroom.json` trên nhánh `gh-pages`.
 4. Trong bảng tính, chọn **IELTS with HCT → Khởi tạo và xem khóa**. Kiểm tra và cấp quyền cho đoạn mã trong tài khoản của mình. Nếu Google yêu cầu, chọn lại lệnh sau khi cấp quyền. Mã tạo trang HCT_Students và hiển thị khóa riêng. Không chỉnh sửa tên trang, dòng tiêu đề hoặc các cột ẩn. Có thể dùng lại menu để xem hoặc đổi khóa.
 5. Trong Apps Script, chọn **Deploy → New deployment → Web app**. Chọn **Execute as Me** và **Who has access → Anyone** để ứng dụng nhận yêu cầu từ trình duyệt học viên. Dữ liệu bảng tính vẫn giữ riêng. Mọi yêu cầu đọc và ghi qua ứng dụng đều cần thông tin xác thực phù hợp. Nếu Workspace chặn ứng dụng web ẩn danh, cần chủ tài khoản quản lý cho phép trước khi kết nối.
 6. Dán URL kết thúc bằng `/exec` và khóa quản trị vào **Theo dõi học viên**. Chỉ sử dụng URL do chính giáo viên triển khai. Trình duyệt lưu URL để dùng lại. Khóa quản trị chỉ giữ trong bộ nhớ khi quản trị. Chọn **Ngắt Google Sheets** sau khi sử dụng. Không đưa khóa lên GitHub, vào URL hoặc gửi qua tin nhắn.
-7. Khi nâng cấp mã, cập nhật Code.gs rồi chỉnh sửa bản triển khai đang dùng, chọn **New version** để giữ URL và liên kết mời.
+7. **Đối với lớp đã kết nối**, cập nhật [Code.gs](apps-script/Code.gs) để nhận 172 câu mới. Chọn **Deploy → Manage deployments → Edit → New version → Deploy** trên bản đang dùng để giữ URL và liên kết mời. Các mã cũ vẫn được tính. Tỷ lệ hoàn thành được tính lại trên tổng số bước mới.
 
 ### Thêm học viên và nhận tiến độ
 
@@ -86,8 +87,9 @@ Bản tự học độc lập có thể tạo bằng `npm run offline -- /duong/
 
 ## Cấu trúc mã
 
-- `src/schedule.ts` và `src/Meetings.tsx` quản lý lịch. `src/Enrollment.tsx`, `src/tracking.ts`, `src/Roster.tsx` và `apps-script/Code.gs` kết nối bảng tính riêng. `tests/roster.test.mjs` chạy mã Apps Script với mô phỏng dịch vụ Google và kiểm tra danh sách 480 mã bước khớp nội dung khóa học.
+- `src/schedule.ts` và `src/Meetings.tsx` quản lý lịch. `src/Enrollment.tsx`, `src/tracking.ts`, `src/Roster.tsx` và `apps-script/Code.gs` kết nối bảng tính riêng. `tests/roster.test.mjs` chạy mã Apps Script với mô phỏng dịch vụ Google và kiểm tra danh sách 652 mã bước khớp nội dung khóa học.
 
+- `src/book/workshops.ts` chứa 43 bộ kiến thức và bài tập, có bài làm riêng cho phần trên lớp và ở nhà. Xem kiểm thử trong `tests/workshops.test.mjs`.
 - `src/book/guides.ts` chứa sơ đồ, công thức và ví dụ cho từng mục lý thuyết. `src/book/Guide.tsx` và `src/Presentation.tsx` hiển thị nội dung và điều khiển trình chiếu. `tests/guides.test.mjs` kiểm tra liên kết giữa các mục, công thức và hình minh họa.
 
 - `src/book/` chứa nội dung theo bốn bài, ánh xạ trang in và câu hỏi, hình minh họa và bảng tiêu chí trong sách. `tests/flow.test.mjs` kiểm tra thứ tự, phạm vi trang và câu hỏi.

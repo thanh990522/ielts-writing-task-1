@@ -389,7 +389,7 @@ export const openingChapters: Chapter[] = [
           'Có thể mở đầu bằng Overall, It is clear that hoặc It can be seen that. Tránh diễn đạt bằng quan điểm cá nhân.',
         ],
         uk,
-        'Viết hai đến ba câu rõ ý. ' + feature,
+        'Viết một hoặc hai câu rõ ý. ' + feature,
         [
           {
             ...write(

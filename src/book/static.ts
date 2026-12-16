@@ -266,14 +266,14 @@ export const stationary: Flow = {
       'Phần trăm và tỷ lệ',
       'Vì so sánh thường đi kèm số liệu, nên ngôn ngữ tỷ lệ (Percentage language) rất quan trọng.',
       '**Percent** có nghĩa là số phần so với một trăm phần – phần trăm, còn từ **Percentage** được dùng rộng hơn với nghĩa là tỷ lệ.',
-      'Ta có thể nói “the percentage/proportion of women in the workforce has risen”, nhưng không thể nói “the percent of women in the workforce has risen”. Ngược lại, ta buộc phải dùng “percent” khi nói “the population of Japan increased by 2 percent”.',
+      'Viết **the percentage of women** khi gọi tên tỷ lệ và **2 percent** hoặc **2%** khi đi kèm một con số. Phân biệt mức tăng tương đối 2% với mức tăng 2 điểm phần trăm.',
     ),
     read(
       97,
       'Từ vựng thể hiện phần trăm',
       sample('account for / make up / comprise / constitute + số phần trăm', 'Mẫu diễn đạt'),
       sample(
-        'Water accounts for the majority of human body.\nWomen made up/constituted a significant percentage of the workforce.\nFossil fuel emissions accounted for the majority of greenhouse gases.',
+        'Water accounts for most of the weight of the human body.\nWomen made up/constituted a significant percentage of the workforce.\nFossil fuel emissions accounted for the majority of greenhouse gases.',
       ),
       '**Các động từ liên quan khác**',
       table(
@@ -302,13 +302,13 @@ export const stationary: Flow = {
       98,
       'Xác định đúng đối tượng',
       'Bạn đã tìm ra lỗi sai chưa? Chúng ta có nên sử dụng “hamburgers increase”, “chips fall”, “cars increase”, “buses fall” không?',
-      'Lưu ý rằng: hamburgers tự nó không thể tăng hoặc giảm được, tương tự, xe hơi không thể tự giảm hoặc tăng. Chính xác phải là: lượng tiêu thụ (the consumption) hamburgers hoặc fish and chips có thể giảm hoặc tăng, và lượng sử dụng (usage) xe hơi, xe đạp hoặc xe buýt có thể tăng hoặc giảm. Sau đây là một vài gợi ý viết lại:',
+      'Chọn đại lượng có thể đo. Với đồ ăn, biểu đồ đo **số lần tiêu thụ**. Với phương tiện, biểu đồ đo **tỷ lệ sử dụng**.',
       sample(
         'From 1975 to 2000, the consumption of hamburgers increased dramatically from 10 to 100 times per year. At the same time, the number of times that fish and chips were eaten fell significantly to just under 40.',
         'Lượng tiêu thụ',
       ),
       sample(
-        'While bus usage fell from just over 25% to around 16% in 2000, cars as a mode of travel increased dramatically to over 35%. Meanwhile, the use of bikes fell over this time frame.',
+        'While bus usage fell from just over 25% to around 16% in 2000, the share of journeys made by car increased dramatically to over 35%. Meanwhile, the use of bikes fell over this time frame.',
         'Lượng sử dụng',
       ),
       note(

@@ -1,3 +1,4 @@
+import { workshops } from './book/workshops.ts'
 import { sections } from './book/sections.ts'
 import { openingChapters, dynamicStart } from './opening.ts'
 import { bodyChapters, staticChapters } from './textbook.ts'
@@ -12,6 +13,8 @@ export interface Exercise {
   report?: boolean
   paragraph?: boolean
   short?: boolean
+  advanced?: boolean
+  chart?: Chart
   alternatives?: string[]
   unordered?: boolean
   plot?: string
@@ -203,7 +206,8 @@ const supplemental: Chapter[] = [
           'Tách giai đoạn khi thứ hạng thay đổi. Trong đoạn đầu, nêu chênh lệch năm 2016 và sự thu hẹp đến 2018. Đoạn sau tập trung vào vị trí dẫn đầu mới của tàu.',
           'Dùng while hoặc whereas để nối hai mệnh đề trái chiều. Khi hai con số theo đúng thứ tự hai đối tượng, có thể dùng respectively.',
         ],
-        example: 'In 2016, buses and trains carried 60 million and 20 million passengers respectively.',
+        example:
+          'In 2016, buses and trains carried 60 million and 20 million passengers respectively.',
         tip: 'Trước khi dùng respectively, kiểm tra lại thứ tự tên nhóm và thứ tự số liệu.',
         tasks: [
           task(
@@ -920,29 +924,48 @@ export const twoDigits = (n: number) => String(n).padStart(2, '0')
 export const lessons = chapters
   .flatMap((chapter, chapterIndex) =>
     // Keep existing progress IDs while placing the antonyms exercise before exercise 3.
-    (chapterIndex === 6 ? [0, 2, 1, 3] : chapter.lessons.map((_, i) => i)).map((sourceIndex, index) => {
-      const lesson = chapter.lessons[sourceIndex]
-      const id = `${chapterIndex + 1}-${sourceIndex + 1}`
-      const tasks = lesson.tasks.slice()
-      const topics = (placement[id] ?? []).map((key, i) => {
-        const source = sourceTopics.get(key)!
-        const topic = { ...source, lessonId: id, offset: tasks.length, tab: sections[id].length + i * 2 }
-        tasks.push(...source.tasks)
-        return topic
-      })
-      return {
-        ...lesson,
-        title: combinedTitles[id] ?? lesson.title,
-        id,
-        topics,
-        tasks,
-        bookQuestions: lesson.tasks.length,
-        index,
-        chapterIndex,
-        chapter,
-        chart: lesson.chart ?? chapter.chart,
-      }
-    }),
+    (chapterIndex === 6 ? [0, 2, 1, 3] : chapter.lessons.map((_, i) => i)).map(
+      (sourceIndex, index) => {
+        const lesson = chapter.lessons[sourceIndex]
+        const id = `${chapterIndex + 1}-${sourceIndex + 1}`
+        const tasks = lesson.tasks.slice()
+        const topics = (placement[id] ?? []).map((key, i) => {
+          const source = sourceTopics.get(key)!
+          const topic = {
+            ...source,
+            lessonId: id,
+            offset: tasks.length,
+            tab: sections[id].length + i * 2,
+          }
+          tasks.push(...source.tasks)
+          return topic
+        })
+        const workshop = workshops[id]
+        const start = tasks.length
+        const added = [...workshop.practice, ...workshop.homework]
+        tasks.push(...added)
+        return {
+          ...lesson,
+          workshop,
+          start,
+          plots: [
+            ...new Set([
+              ...(lesson.plots ?? []),
+              ...added.flatMap((t) => (t.plot ? [t.plot] : [])),
+            ]),
+          ],
+          title: combinedTitles[id] ?? lesson.title,
+          id,
+          topics,
+          tasks,
+          bookQuestions: lesson.tasks.length,
+          index,
+          chapterIndex,
+          chapter,
+          chart: lesson.chart ?? chapter.chart,
+        }
+      },
+    ),
   )
   .map((lesson, order) => {
     // Number the full teaching sequence once. Filtering and class plans must not renumber lessons.
@@ -976,4 +999,9 @@ export function answerKey(id: string, index: number) {
 export function readingKey(id: string, tab: number) {
   const t = lessonTopics.get(id)?.find((t) => t.tab === tab)
   return t ? t.sourceId + '-0' : id + '-' + tab
+}
+
+const bookLimits = new Map(lessons.map((l) => [l.id, l.bookQuestions]))
+export function isBookQuestion(id: string, index: number) {
+  return index < (bookLimits.get(id) ?? 0)
 }

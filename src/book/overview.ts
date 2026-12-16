@@ -24,7 +24,7 @@ export const overview: Flow = {
       list(
         '**Vai trò** Hiểu yêu cầu của đoạn khái quát.',
         '**Chọn ý chính** Tìm xu hướng ở biểu đồ động và điểm khác biệt ở biểu đồ tĩnh.',
-        '**Kỹ thuật viết** Đúc kết thông tin trong hai đến ba câu.',
+        '**Kỹ thuật viết** Tóm tắt hai ý nổi bật trong một hoặc hai câu.',
       ),
       recurring,
     ),
@@ -32,7 +32,7 @@ export const overview: Flow = {
       37,
       'Đoạn khái quát – Overview là gì?',
       'Đoạn khái quát đơn giản chỉ là một đoạn tóm lược những đặc điểm (features)/khuynh hướng (trends) chính và quan trọng nhất trong biểu đồ, quy trình hay bản đồ.',
-      'Đoạn khái quát thường là **đoạn thứ hai** trong bài và có độ dài từ **hai đến ba câu**. Nó sẽ ảnh hưởng trực tiếp đến những gì bạn viết ở phần còn lại của bài Writing Task 1.',
+      'Có thể đặt Overview ngay sau mở bài. **Một hoặc hai câu** thường đủ để nêu xu hướng và ngoại lệ. Khi hình phức tạp, có thể tách thêm câu để giữ mạch ý rõ ràng.',
     ),
     read(
       37,
@@ -52,10 +52,10 @@ export const overview: Flow = {
     read(
       38,
       'Cách lựa chọn những đặc điểm chính xác',
-      'Để tìm được đặc điểm và xu hướng chính xác của biểu đồ, ta phải hiểu và nắm rõ từng dạng biểu đồ, đồ thị khác nhau có thể gặp trong đề thi. Có hai dạng biểu đồ chính:',
+      'Trước tiên, kiểm tra xem mỗi nhóm có số liệu ở nhiều thời điểm hay chỉ có một giá trị tổng hợp.',
       '**1. Biểu đồ động (Dynamic Chart)** thể hiện số liệu thay đổi theo thời gian.',
       figure('elderly'),
-      '**2. Biểu đồ tĩnh (Static Chart)** thể hiện số liệu tại một mốc thời gian cố định.',
+      '**2. Biểu đồ tĩnh (Static Chart)** so sánh các nhóm tại một mốc hoặc bằng số liệu tổng hợp của cả kỳ.',
       sample(goods),
       figure('goods'),
     ),
@@ -123,8 +123,8 @@ export const overview: Flow = {
       'Ba kỹ thuật viết đoạn khái quát',
       'Để viết một đoạn khái quát tốt, bạn nên làm theo những kỹ thuật sau:',
       list(
-        'Một đoạn khái quát cần hai đến ba câu, để bạn mô tả hai đến ba đặc điểm chung của biểu đồ hoặc đồ thị.',
-        'Không đưa số liệu vào đoạn khái quát, vì thông tin của đoạn văn này phải là thông tin chung (general) và bạn cần “để dành” số liệu cho phần thân bài (Body).',
+        'Chọn một đến hai đặc điểm có sức khái quát. Có thể gộp vào một câu so sánh hoặc chia làm hai câu ngắn.',
+        'Để số liệu chi tiết ở thân bài. Khi mô tả quy trình, có thể nêu số công đoạn trong Overview.',
         'Đoạn khái quát cần được diễn đạt một cách đơn giản để người đọc hiểu rõ đây là đoạn tóm tắt.',
       ),
     ),
@@ -137,9 +137,9 @@ export const overview: Flow = {
       ),
       list(
         'Tránh sử dụng các đại từ nhân xưng (Personal Pronouns). Thay vì dùng “We can see from the graph…”, hãy sử dụng các cấu trúc bị động hoặc vô nhân xưng như ở trên.',
-        'Tránh sử dụng cách diễn đạt “According to the graph”. Bởi vì cụm từ “according to” có nghĩa chung là thông tin đến từ một người khác hay một nguồn khác mà không phải từ vốn hiểu biết của bản thân. Trong trường hợp đề bài đưa ra một biểu đồ hay bảng biểu, các thông tin đều hiện ra ngay trước mắt người viết lẫn người đọc, vì vậy bạn đều “biết” nó. Điều đó có nghĩa là thông tin đó không đến từ một nguồn khác.',
+        '“According to the data” có thể dùng để dẫn số liệu chi tiết. Khi chuyển sang Overview, “Overall” giúp người đọc nhận ra ngay mục đích của câu.',
         'Lưu ý rằng lối diễn đạt “As can be seen from the graph” hoặc “As is shown / illustrated by the table” không chứa chủ ngữ giả “it”.',
-        'Tránh dùng từ “presents”, vì nó yêu cầu một danh từ tóm tắt phức tạp theo sau. Ví dụ: “The graph presents an overview of the population growth of America in the last 20 years.”',
+        'Sau “presents”, dùng cụm danh từ phù hợp như “The chart presents data on household income.”',
       ),
     ),
   ],
@@ -147,17 +147,17 @@ export const overview: Flow = {
     read(
       44,
       '1. Biểu đồ đường',
-      'Biểu đồ đường thể hiện số liệu thay đổi theo thời gian. Dạng biểu đồ này được dùng khi các số liệu liên kết với nhau, và để thể hiện xu hướng, vì vậy, biểu đồ đường là loại biểu đồ động.',
+      'Nếu trục ngang là thời gian, hãy theo dõi từng đường từ đầu tới cuối. Nếu trục ngang là các nhóm tuổi hay địa điểm, so sánh giữa các nhóm.',
       sample(car),
       figure('cars'),
       '**Phân tích**',
       list(
-        'Số hộ dân sở hữu xe hơi nhìn chung tăng từ năm 1971 đến 2007.',
-        'Đường biểu đồ thể hiện số hộ dân sở hữu hai xe hơi có sự tăng trưởng lớn.',
-        'Số hộ dân không có xe hơi giảm.',
+        'Tỷ lệ hộ gia đình có ô tô nhìn chung tăng từ năm 1971 đến năm 2007.',
+        'Tỷ lệ hộ sử dụng hai xe tăng rõ rệt.',
+        'Tỷ lệ hộ không có xe giảm.',
       ),
       sample(
-        'Overall, car ownership in Britain increased between 1971 and 2007. In particular, the number of households with two cars rose, while the number of households without a car fell.',
+        'Overall, the proportion of British households with a car increased between 1971 and 2007. The share with two cars rose, while the share without a car fell.',
         'Đoạn khái quát',
       ),
     ),
@@ -179,8 +179,8 @@ export const overview: Flow = {
     read(
       45,
       '2. Biểu đồ cột',
-      'Biểu đồ cột có thể là biểu đồ động hoặc biểu đồ tĩnh. Nếu biểu đồ thể hiện khoảng thời gian, đó là biểu đồ động, nghĩa là bạn xác định sự thay đổi nói chung từ lúc bắt đầu đến khi kết thúc khoảng thời gian đó.',
-      'Ngược lại, nếu không có khoảng thời gian, thì biểu đồ đó là biểu đồ tĩnh, nghĩa là bạn không thể tìm ra xu hướng chung. Thay vào đó, bạn nên tìm điểm khác biệt và tương đồng giữa những số liệu đề bài đưa ra.',
+      'Với **biểu đồ cột động**, so sánh cùng một nhóm ở nhiều mốc. Kiểm tra xem nhóm dẫn đầu có thay đổi hay không.',
+      'Với **biểu đồ cột tĩnh**, xếp hạng và tìm chênh lệch. Một cột tổng hợp cả giai đoạn chỉ cho biết tổng của nhóm đó.',
     ),
     read(
       46,
@@ -253,7 +253,7 @@ export const overview: Flow = {
       50,
       'So sánh các mốc thời gian',
       note(
-        'Luôn làm nổi bật giá trị phần trăm cao nhất và thấp nhất. Nếu có hai biểu đồ tròn tại hai mốc thời gian khác nhau, bạn phải làm nổi bật những thay đổi chính.',
+        'Bắt đầu với lát lớn nhất và nhỏ nhất. Khi có hai năm, hãy so sánh cùng hạng mục qua hai hình và tìm phần thay đổi nhiều nhất.',
         'Mẹo cho biểu đồ tròn',
       ),
     ),
@@ -322,9 +322,9 @@ export const overview: Flow = {
     read(
       53,
       '6. Bản đồ',
-      'Nếu đề bài yêu cầu mô tả một bản đồ, bạn nên trình bày sự thay đổi và tóm lược những gì đã thay đổi. Ví dụ: Có ba sự thay đổi: parking, bus stops, roundabouts.',
+      'Với hai bản đồ, tìm khu vực thay đổi công năng và điểm mốc còn nguyên. Với một mặt bằng, mô tả vị trí tương đối và các lối đi.',
       note(
-        'Với bản đồ Chorleywood bên dưới, hãy đọc các mốc xây dựng và vùng phát triển theo chú giải trên hình.',
+        'Khi đọc bản đồ Chorleywood, hãy ghép các mốc xây dựng và vùng phát triển theo chú giải.',
         'Đọc hình',
       ),
     ),
@@ -332,7 +332,7 @@ export const overview: Flow = {
     read(
       54,
       '7. Hai biểu đồ khác nhau',
-      'Nếu có hai biểu đồ khác nhau, hãy viết một câu khái quát cho mỗi biểu đồ.',
+      'Chọn một ý lớn cho mỗi hình. Có thể dùng hai câu ngắn hoặc nối hai mệnh đề bằng while.',
       sample(
         'The charts below show reasons for travel and the main issues for the travelling public in the US in 2009.',
       ),

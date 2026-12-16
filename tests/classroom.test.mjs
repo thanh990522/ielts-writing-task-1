@@ -63,14 +63,14 @@ test('Every step and question opens directly with its stable answer key', () => 
     )
     assert.equal(currentStep(lesson, 'tap', '999', empty).q, 0)
   }
-  assert.equal(tabs, 202)
+  assert.equal(tabs, 288)
   assert.equal(questions, taskCount)
 })
 
 test('Theory steps and submitted questions count once. Drafts, retries and older progress are preserved', () => {
   const l = lessons[0]
   const p = { ...empty, read: ['1-1-0', '1-1-0'], answers: { '1-1-0': { draft: 'table' } } }
-  assert.deepEqual(lessonMeter(l, p), { done: 1, total: 9, percent: 11 })
+  assert.deepEqual(lessonMeter(l, p), { done: 1, total: 13, percent: 7 })
   assert.ok(progressOf(lessons, p) > 0)
   const answers = Object.fromEntries(
     l.tasks.map((t, q) => ['1-1-' + q, { draft: t.answer, submitted: t.answer }]),
@@ -83,7 +83,7 @@ test('Theory steps and submitted questions count once. Drafts, retries and older
   assert.equal(nextLessonIn(lessons, done), lessons[1])
   const retry = reconcile({ ...done, answers: { ...answers, '1-1-0': { draft: 'retry' } } })
   assert.deepEqual(retry.done, [])
-  assert.equal(lessonMeter(l, retry).done, 8)
+  assert.equal(lessonMeter(l, retry).done, 12)
   assert.ok(completed(l, 0, retry))
   assert.ok(!completed(l, 2, retry))
   assert.equal(nextLessonIn(lessons, { ...retry, last: '2-2' }).id, '2-2')

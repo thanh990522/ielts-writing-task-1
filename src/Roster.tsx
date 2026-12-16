@@ -22,7 +22,7 @@ import code from '../apps-script/Code.gs?raw'
 import { answerKey, twoDigits } from './course'
 import { assigned, formatDue, type Classroom } from './classroom'
 import { indices, paths } from './path'
-import { members, planOf, stepMap, tally } from './schedule'
+import { members, planOf, stepMap, tally, homeworkTally } from './schedule'
 import {
   teacher,
   importReport,
@@ -139,7 +139,12 @@ function Setup({ connect }: { connect: (c: Connection) => void }) {
         )}
       </form>
       <div className="sheet-guide">
-        <h3>Thiết lập lần đầu</h3>
+        <h3>Kết nối và cập nhật</h3>
+        <p>
+          Đã có lớp? Thay mã Code.gs, lưu rồi vào{' '}
+          <b>Triển khai → Quản lý bản triển khai → Chỉnh sửa → Phiên bản mới</b> để đồng bộ câu mới
+          và giữ liên kết hiện tại.
+        </p>
         <ol>
           <li>
             Mở{' '}
@@ -168,17 +173,18 @@ function Setup({ connect }: { connect: (c: Connection) => void }) {
             )}
           </li>
           <li>
-            Trong bảng tính, chọn <b>IELTS with HCT → Khởi tạo và xem khóa</b>. Cấp quyền cho mã của bạn
-            và sao chép khóa quản trị.
+            Trong bảng tính, chọn <b>IELTS with HCT → Khởi tạo và xem khóa</b>. Cấp quyền cho mã của
+            bạn và sao chép khóa quản trị.
           </li>
           <li>
-            Trong Apps Script, chọn <b>Triển khai → Tùy chọn triển khai mới → Ứng dụng web</b>. Thực thi
-            dưới tên <b>Tôi</b>, quyền truy cập <b>Bất kỳ ai</b>. Dán URL /exec và khóa vào biểu mẫu.
+            Trong Apps Script, chọn <b>Triển khai → Tùy chọn triển khai mới → Ứng dụng web</b>. Thực
+            thi dưới tên <b>Tôi</b>, quyền truy cập <b>Bất kỳ ai</b>. Dán URL /exec và khóa vào biểu
+            mẫu.
           </li>
         </ol>
         <small>
-          Ứng dụng web kiểm tra quyền ở mỗi yêu cầu. Bảng tính vẫn riêng tư. Không gửi khóa quản trị cho
-          học viên.
+          Ứng dụng web kiểm tra quyền ở mỗi yêu cầu. Bảng tính vẫn riêng tư. Không gửi khóa quản trị
+          cho học viên.
         </small>
       </div>
     </div>
@@ -211,7 +217,8 @@ function demoConnection(data: Classroom): Connection {
         if (list.some((s) => s.email === cmd.email && s.id !== cmd.id))
           throw new Error('Email này đã có trong lớp.')
         const record = { name: cmd.name, email: cmd.email }
-        if (cmd.action === 'edit') list = list.map((s) => (s.id === cmd.id ? { ...s, ...record } : s))
+        if (cmd.action === 'edit')
+          list = list.map((s) => (s.id === cmd.id ? { ...s, ...record } : s))
         else list = [...list, { ...sample('', 0, 0), ...record, id: crypto.randomUUID() }]
       }
       return list
@@ -634,6 +641,7 @@ function Dashboard({
                       </summary>
                       {members(m).map((l) => {
                         const item = tally([l.id], done)
+                        const homework = homeworkTally(l, done)
                         return (
                           <div key={l.id}>
                             <span>
@@ -641,6 +649,7 @@ function Dashboard({
                             </span>
                             <small>
                               {item.read}/{item.theory} mục · {item.submitted}/{item.questions} câu
+                              · Homework {homework.submitted}/{homework.total}
                             </small>
                           </div>
                         )
@@ -653,8 +662,8 @@ function Dashboard({
                             <div key={h.id}>
                               <b>Homework · {h.title}</b>
                               <small>
-                                {items.filter((q) => done.has('q' + answerKey(h.lesson, q))).length}/
-                                {items.length} câu
+                                {items.filter((q) => done.has('q' + answerKey(h.lesson, q))).length}
+                                /{items.length} câu
                               </small>
                             </div>
                           )
@@ -713,8 +722,8 @@ function Dashboard({
           </div>
           <div className="track-foot">
             <small>
-              Chọn một học viên để xem từng bài. Mỗi mục đã học và mỗi câu từng nộp được tính một lần
-              trong lịch. Giờ Việt Nam.
+              Chọn một học viên để xem từng bài. Mỗi mục đã học và mỗi câu từng nộp được tính một
+              lần trong lịch. Giờ Việt Nam.
             </small>
             {!demo && (
               <label className="secondary">

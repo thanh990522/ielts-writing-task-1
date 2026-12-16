@@ -57,12 +57,39 @@ const trendPlots = Object.fromEntries(
 const months = ['April', 'May', 'June', 'July']
 export const plots: Record<string, Panel[]> = {
   ...trendPlots,
+  airports: [
+    table(
+      'Annual airport passengers (millions)',
+      ['Airport', 2000, 2005, 2010, 2015],
+      ['Hong Kong', 28.6, 32.4, 42, 55.4],
+      ['Tokyo', 56.4, 63.3, 64.2, 75.3],
+      ['Detroit', 35.5, 36.4, 32.4, 33.4],
+      ['Toronto', 28.9, 29.9, 31.9, 41],
+    ),
+  ],
+  canadaEducation: [
+    pie(
+      'Highest level of education completed in Canada',
+      ['Middle school', 'High school', 'Bachelor’s degree', 'Master’s degree'],
+      { 1960: [42, 36, 11, 11], 2010: [11, 28, 39, 22] },
+    ),
+  ],
+  // These bars have no printed values. Use estimates from the axis, not the discrepant answer key.
+  rice: [
+    bar('Annual rice consumption per person (kg, approximate)', years(1995, 2015, 5), {
+      India: [56, 61, 61, 52, 55],
+      China: [64, 77, 89, 74, 68],
+      Indonesia: [92, 108, 130, 124, 120],
+    }),
+  ],
   buyers: [
     line(
       'Designer & potential buyers',
       ['F1', 'F2', 'F3', 'F4', 'A1', 'A2', 'A3', 'A4', 'S1', 'S2', 'S3', 'E1', 'E2'],
       {
-        Designer: [0.055, 0.03, 0.145, 0.26, 0.017, 0.075, 0.145, 0.03, 0.065, 0.01, 0.03, 0.025, 0.12],
+        Designer: [
+          0.055, 0.03, 0.145, 0.26, 0.017, 0.075, 0.145, 0.03, 0.065, 0.01, 0.03, 0.025, 0.12,
+        ],
         'Potential buyers': [
           0.035, 0.04, 0.18, 0.1, 0.04, 0.03, 0.1, 0.03, 0.1, 0.045, 0.05, 0.025, 0.1,
         ],
@@ -123,7 +150,8 @@ export const plots: Record<string, Panel[]> = {
         0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.8, 0.8, 0.85, 0.9, 0.95, 1, 0.8, 0.7,
       ],
       Domestic: [
-        0.6, 0.6, 0.5, 0.5, 0.45, 0.4, 0.4, 0.4, 0.38, 0.35, 0.3, 0.3, 0.3, 0.25, 0.24, 0.24, 0.21, 0.2,
+        0.6, 0.6, 0.5, 0.5, 0.45, 0.4, 0.4, 0.4, 0.38, 0.35, 0.3, 0.3, 0.3, 0.25, 0.24, 0.24, 0.21,
+        0.2,
       ],
     }),
   ],

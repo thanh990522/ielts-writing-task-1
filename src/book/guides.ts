@@ -27,7 +27,7 @@ const guides: Record<string, Guide> = {
     rule: 'Ít nhất 150 từ · Khoảng 20 phút',
     example: 'Đọc tên hình, trục và chú giải trước khi chọn cách mô tả.',
     points: [
-      ['Có thời gian', 'Tìm xu hướng'],
+      ['Có các mốc riêng', 'Tìm xu hướng qua từng mốc'],
       ['Cùng thời điểm', 'So sánh các nhóm'],
       ['Có thay đổi về vị trí', 'Mô tả bản đồ'],
     ],
@@ -60,7 +60,7 @@ const guides: Record<string, Guide> = {
     title: 'Đọc mô tả band theo tiêu chí',
     rule: 'Đối chiếu từng tiêu chí ở hai band liền kề',
     example: '',
-    points: [['Band 6–9', 'Chọn band để xem']],
+    points: [['Band 6–9', 'Đối chiếu bốn tiêu chí']],
     diagram: 'bands',
   },
   '1-3/0': {
@@ -78,7 +78,8 @@ const guides: Record<string, Guide> = {
   '1-3/1': {
     title: 'Ba phần của câu mở bài',
     rule: 'The chart + shows / illustrates + cụm danh từ',
-    example: 'The bar charts show the proportion of people who owned a computer between 2002 and 2010.',
+    example:
+      'The bar charts show the proportion of people who owned a computer between 2002 and 2010.',
     points: [
       ['Chủ ngữ', 'The graph / The charts'],
       ['Động từ', 'shows / show · illustrates / illustrate'],
@@ -197,7 +198,8 @@ const guides: Record<string, Guide> = {
   '3-1/0': {
     title: 'Chọn hướng viết Overview',
     rule: 'Overall, + đặc điểm chính 1 + đặc điểm chính 2',
-    example: 'Ưu tiên điều người đọc nhận ra khi nhìn toàn bộ hình. Để số liệu chi tiết cho thân bài.',
+    example:
+      'Ưu tiên điều người đọc nhận ra khi nhìn toàn bộ hình. Để số liệu chi tiết cho thân bài.',
     points: [
       ['Có nhiều mốc', 'Đọc chiều và mức thay đổi', '3-3/0'],
       ['Một thời điểm', 'So sánh nhóm lớn và nhỏ', '3-2/2'],
@@ -233,7 +235,8 @@ const guides: Record<string, Guide> = {
   '3-1/3': {
     title: 'Động hay tĩnh?',
     rule: 'Nhiều mốc → xu hướng · Một mốc → so sánh',
-    example: 'Xem trục và chú giải. Cùng một dạng biểu đồ cột có thể cho thấy xu hướng hoặc thứ hạng.',
+    example:
+      'Xem trục và chú giải. Cùng một dạng biểu đồ cột có thể cho thấy xu hướng hoặc thứ hạng.',
     points: [
       ['Nhìn thời gian', 'Các mốc có nối tiếp nhau không?'],
       ['Biểu đồ động', 'Dân số già qua từng thập kỷ'],
@@ -255,7 +258,8 @@ const guides: Record<string, Guide> = {
   '3-2/2': {
     title: 'Ba câu hỏi cho biểu đồ tĩnh',
     rule: 'Cực trị + điểm chung / ngoại lệ',
-    example: 'Cars ranked first in both countries, whereas spending on cameras differed considerably.',
+    example:
+      'Cars ranked first in both countries, whereas spending on cameras differed considerably.',
     points: [
       ['Cực trị', 'Cao nhất và thấp nhất ở đâu?'],
       ['Khoảng cách', 'Hai nhóm chênh lệch nhiều nhất ở đâu?'],
@@ -309,9 +313,9 @@ const guides: Record<string, Guide> = {
   },
   '3-3/3': {
     title: 'Tìm thời điểm đảo chiều',
-    rule: 'A + overtook + B + by + mốc thời gian',
+    rule: 'By + mốc quá khứ, A + had overtaken + B',
     example:
-      'Finland overtook Sweden by the end of the period, despite starting with a lower divorce rate.',
+      'By the end of the period, Finland had overtaken Sweden despite starting with a lower divorce rate.',
     points: [
       ['Đầu kỳ', 'Thụy Điển cao hơn Phần Lan'],
       ['Cuối kỳ', 'Phần Lan đứng trên Thụy Điển'],
@@ -368,7 +372,8 @@ const guides: Record<string, Guide> = {
   '3-6/0': {
     title: 'Sơ đồ quy trình',
     rule: 'The process begins with + N + and ends with + N',
-    example: 'The process begins with data collection and ends with the broadcast of weather forecasts.',
+    example:
+      'The process begins with data collection and ends with the broadcast of weather forecasts.',
     points: [
       ['Điểm đầu', 'Thu dữ liệu từ ba nguồn'],
       ['Ở giữa', 'Phân tích và lập dự báo'],
@@ -402,7 +407,8 @@ const guides: Record<string, Guide> = {
   '3-6/6': {
     title: 'Tổng hợp từ ba hình',
     rule: 'Điểm chung của các hình + ngoại lệ nổi bật',
-    example: 'Industrialised countries recorded higher figures on all three measures in both years.',
+    example:
+      'Industrialised countries recorded higher figures on all three measures in both years.',
     points: [
       ['Chung đối tượng', 'Hai nhóm quốc gia'],
       ['Khác đơn vị', 'Số năm, nhân lực và kinh phí'],
@@ -413,7 +419,8 @@ const guides: Record<string, Guide> = {
   '3-7/0': {
     title: 'Tự kiểm tra đoạn khái quát',
     rule: 'Overall, + xu hướng chính + khác biệt nổi bật',
-    example: 'Both immigration and emigration rose overall, but immigration remained higher throughout.',
+    example:
+      'Both immigration and emigration rose overall, but immigration remained higher throughout.',
     points: [
       ['Chọn đúng cách đọc', 'Xu hướng, thứ hạng, giai đoạn hay vị trí?'],
       ['Chọn hai ý', 'Mỗi ý phải đúng với toàn bộ hình'],
@@ -517,7 +524,8 @@ const guides: Record<string, Guide> = {
   '4-3/0': {
     title: 'Viết câu từ biểu đồ',
     rule: 'The proportion of + nhóm + rose / fell + trạng từ',
-    example: 'The proportion of people aged 65 and over in Japan fell slightly between 1940 and 1960.',
+    example:
+      'The proportion of people aged 65 and over in Japan fell slightly between 1940 and 1960.',
     points: [
       ['Nhóm', 'Dân số Nhật Bản từ 65 tuổi'],
       ['Hướng', '5% → 3%'],
@@ -708,7 +716,8 @@ const guides: Record<string, Guide> = {
   '6-2/0': {
     title: 'Nhóm đường theo hướng thay đổi',
     rule: 'Mốc đầu + thay đổi đáng kể + mốc cuối',
-    example: 'Emissions from electricity, gas and water supply fell from 3.3 to 0.5 million tonnes.',
+    example:
+      'Emissions from electricity, gas and water supply fell from 3.3 to 0.5 million tonnes.',
     points: [
       ['Nhóm giảm', 'Điện, khí, nước và các ngành khác'],
       ['Ngoại lệ', 'Giao thông tăng rồi trở về mức đầu'],
@@ -938,7 +947,8 @@ const guides: Record<string, Guide> = {
   '9-4/0': {
     title: 'Một chiến lược cho ba dạng đề',
     rule: 'Nhóm nổi bật + so sánh trực tiếp + số liệu chọn lọc',
-    example: 'Single parents had the highest poverty rate, at 21%, compared with 4% for older couples.',
+    example:
+      'Single parents had the highest poverty rate, at 21%, compared with 4% for older couples.',
     points: [
       ['Bảng', 'So sánh tỷ lệ giữa các loại hộ'],
       ['Biểu đồ cột', 'So mức chi cùng mặt hàng'],
@@ -1171,3 +1181,23 @@ export function guideFor(lesson: CourseLesson, tab: number): Guide | undefined {
   if (topic) return { title: topic.title, example: topic.example, ...extra[topic.sourceId] }
   return guides[lesson.id + '/' + tab]
 }
+
+// These tabs introduce reduced clauses, more complex comparisons or perfect forms.
+const advancedTabs = new Set([
+  '2-2/0',
+  '3-1/5',
+  '3-3/3',
+  '3-5/5',
+  '4-2/3',
+  '5-3/1',
+  '5-3/2',
+  '6-2/3',
+  '7-2/3',
+  '8-3/5',
+  '8-4/4',
+  '8-4/6',
+  '9-1/3',
+  '9-4/2',
+])
+export const advancedRule = (lesson: CourseLesson, tab: number) =>
+  advancedTabs.has(lesson.id + '/' + tab)

@@ -30,7 +30,7 @@ test('Every theory tab has a short guide and every practice tab has a related gu
     }
   }
   assert.equal(theory, 113)
-  assert.equal(practice, 89)
+  assert.equal(practice, 175)
 })
 
 test('Topic links lead to existing theory steps. Reference figures are present in the lesson viewer', () => {

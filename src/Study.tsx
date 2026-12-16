@@ -29,7 +29,7 @@ import {
   Gallery,
   Sheet,
   Reminder,
-  Extras,
+  Reference,
   ReadingPassage,
 } from './book/Guide'
 import { guideFor } from './book/guides'
@@ -37,7 +37,7 @@ import { PresentButton, useSlideKeys, type Presentation } from './Presentation'
 import { paths, currentStep, completed, indices, lessonMeter, tabLink, resumeLink } from './path'
 import { members, meetingLink, planOf, type Meeting } from './schedule'
 import { useSchool } from './school'
-import { assignmentLink, formatDue, statsFor, type Assignment } from './classroom'
+import { assignmentLink, formatDue, lessonHomework, statsFor, type Assignment } from './classroom'
 import { DownloadAnswers } from './Homework'
 import { reviewReason } from './attempts'
 
@@ -180,7 +180,12 @@ export default function Study({
   const activeQ = range && q !== undefined ? q : undefined
   const numbers = range ? indices(range) : []
   const inHomework = assignment?.tab === tab ? assignment : undefined
-  const work = inHomework && statsFor(inHomework, progress)
+  const personalSet =
+    block.workshop === 'homework' && !inHomework && !presenting
+      ? lessonHomework(school).find(({ l }) => l.id === id)?.h
+      : undefined
+  const download = inHomework ?? personalSet
+  const work = download && statsFor(download, progress)
   const linkQ = (n: number) =>
     inHomework ? assignmentLink(inHomework, n) : tabLink(id, tab, n) + suffix
   const hrefFor = (i: number) => {
@@ -191,11 +196,20 @@ export default function Study({
   const picture = activeQ !== undefined ? questionFigure(lesson, block, activeQ) : {}
   const chartName = picture.reference || picture.figure
   const directions = block.parts.filter((p) => typeof p === 'string' || p.kind !== 'figure')
-  const illustrated = !!chartName || !!block.chart
+  const activeChart = activeQ === undefined ? undefined : (tasks[activeQ].chart ?? block.chart)
+  const illustrated = !!chartName || !!activeChart
+  const labelFor = (b: typeof block) =>
+    b.workshop === 'homework'
+      ? 'Homework'
+      : b.workshop
+        ? 'Vận dụng'
+        : b.range
+          ? 'Luyện tập'
+          : 'Lý thuyết'
   const intro = directions.filter((p) => typeof p === 'string')
   const aids = directions.filter((p) => typeof p !== 'string')
-  const split = illustrated || aids.length > 0
-  const notes = !block.chart && id === '2-3' ? intro : directions
+  const split = !!block.workshop || illustrated || aids.length > 0
+  const notes = directions
   const before =
     activeQ !== undefined && activeQ > numbers[0]
       ? linkQ(activeQ - 1)
@@ -249,7 +263,10 @@ export default function Study({
               : 'Hoàn thành bài'
   const markRead = () => {
     if (!range && !completed(lesson, tab, progress))
-      update({ read: [...(progress.read || []), readingKey(id, tab)], dates: recordDay(progress.dates) })
+      update({
+        read: [...(progress.read || []), readingKey(id, tab)],
+        dates: recordDay(progress.dates),
+      })
   }
   const jump = () => {
     markRead()
@@ -274,8 +291,9 @@ export default function Study({
   const previousQuestion = useRef(q)
   useEffect(() => {
     if (previousQuestion.current !== q) {
-      const panel = document.querySelector<HTMLElement>('.drill-right')
-      if (panel) panel.scrollTop = 0
+      document.querySelectorAll('.drill-left, .drill-right').forEach((panel) => {
+        panel.scrollTop = 0
+      })
       if (!presenting) document.querySelector('.workbook')?.scrollIntoView({ block: 'start' })
       previousQuestion.current = q
     }
@@ -360,8 +378,12 @@ export default function Study({
           </button>
           <button className="text" onClick={() => setShowNote(!showNote)} aria-expanded={showNote}>
             <NotebookPen />
-            Ghi chú
+            Ghi chú của tôi
           </button>
+          <a className="text jump-homework" href={hrefFor(blocks.length - 1)}>
+            <ClipboardList />
+            Homework
+          </a>
           {!presenting && <PresentButton mode={mode} />}
         </div>
       </div>
@@ -442,7 +464,7 @@ export default function Study({
                 const name = nameOf(i)
                   .replace(/^\d+(?:\.\d+)*\.\s*/, '')
                   .replace(/^Bài tập (\d+) · /, '$1. ')
-                  .replace(/^(?:Thực hành|Viết bài) · /, '')
+                  .replace(/^(?:Thực hành|Viết bài|Vận dụng|Homework) · /, '')
                 return (
                   <a
                     key={i}
@@ -458,8 +480,16 @@ export default function Study({
                     }
                   >
                     <span>
-                      {complete ? <Check /> : b.range ? <PencilLine /> : <BookOpen />}
-                      {b.range ? 'Luyện tập' : 'Lý thuyết'} {twoDigits(i + 1)}
+                      {complete ? (
+                        <Check />
+                      ) : b.workshop === 'homework' ? (
+                        <ClipboardList />
+                      ) : b.range ? (
+                        <PencilLine />
+                      ) : (
+                        <BookOpen />
+                      )}
+                      {labelFor(b)} {twoDigits(i + 1)}
                     </span>
                     <strong>{name}</strong>
                   </a>
@@ -467,7 +497,11 @@ export default function Study({
               })}
             </nav>
             {arrows.right && (
-              <button className="slide-tabs right" aria-label="Xem các mục sau" onClick={() => slide(1)}>
+              <button
+                className="slide-tabs right"
+                aria-label="Xem các mục sau"
+                onClick={() => slide(1)}
+              >
                 <ChevronRight />
               </button>
             )}
@@ -492,7 +526,7 @@ export default function Study({
             <div className="between-row block-top">
               <span>
                 {range ? <PencilLine /> : <BookOpen />}
-                {range ? 'Luyện tập' : 'Lý thuyết'} · {twoDigits(tab + 1)}
+                {labelFor(block)} · {twoDigits(tab + 1)}
               </span>
               {completed(lesson, tab, progress) ? (
                 <small className="step-done">
@@ -514,28 +548,29 @@ export default function Study({
               <>
                 <GuideHeading lesson={lesson} tab={tab} />
                 <LessonGuide lesson={lesson} tab={tab} />
+                <Reference lesson={lesson} tab={tab} />
               </>
             ) : (
               <>
                 <div className="guide-heading">
                   <h2>{block.title}</h2>
-                  {!block.chart && id === '2-3' && <Extras lesson={lesson} block={block} />}
-                  <Reminder lesson={lesson} tab={tab} />
                 </div>
+                {!block.workshop && <Reminder lesson={lesson} tab={tab} />}
                 <div className={'drill-grid' + (split ? ' split' : '')}>
                   {split && (
                     <div className="drill-left">
-                      {!block.chart && id === '9-2' ? (
+                      {!block.chart && !block.workshop && id === '9-2' ? (
                         <ReadingPassage text={lesson.example} />
                       ) : illustrated ? (
                         <Gallery
-                          key={chartName ?? lesson.id}
+                          key={chartName ?? activeChart ?? lesson.id}
                           names={chartName ? [chartName] : undefined}
-                          chart={block.chart}
+                          chart={activeChart}
                         />
                       ) : (
-                        <Parts items={aids} />
+                        aids.length > 0 && <Parts items={aids} />
                       )}
+                      {block.workshop && <Reminder lesson={lesson} tab={tab} />}
                     </div>
                   )}
                   <div className="drill-right" key={activeQ}>
@@ -600,14 +635,19 @@ export default function Study({
               </>
             )}
           </article>
-          {work?.complete && inHomework && (
+          {!presenting && work?.complete && download && (
             <div className="lesson-celebration" role="status">
               <Trophy />
               <span>
                 <strong>Đã hoàn thành Homework</strong>
                 <small>Tải bài làm để gửi cho giáo viên.</small>
               </span>
-              <DownloadAnswers assignment={inHomework} store={store} />
+              {personalSet && (
+                <a className="text" href="#homework">
+                  Về Homework
+                </a>
+              )}
+              <DownloadAnswers assignment={download} store={store} />
             </div>
           )}
           {done && !inHomework && lastTab && !moreQuestions && (
@@ -634,7 +674,7 @@ export default function Study({
                 <span>Trước</span>
               </a>
               <div>
-                <span>{range ? 'Luyện tập' : 'Lý thuyết'}</span> ·{' '}
+                <span>{labelFor(block)}</span> ·{' '}
                 {range
                   ? 'Câu ' + (numbers.indexOf(activeQ!) + 1) + '/' + numbers.length
                   : 'Mục ' + (tab + 1) + '/' + blocks.length}

@@ -14,8 +14,24 @@ import {
   Trash2,
 } from 'lucide-react'
 import { chapters, lessons, twoDigits } from './course'
-import { assigned, assignmentLink, formatDue, statsFor, validate, type Classroom } from './classroom'
-import { meetingStep, members, planOf, tally, meetingLink, lessonById, type Meeting } from './schedule'
+import {
+  assigned,
+  assignmentLink,
+  formatDue,
+  statsFor,
+  validate,
+  type Classroom,
+} from './classroom'
+import {
+  meetingStep,
+  members,
+  planOf,
+  tally,
+  homeworkTally,
+  meetingLink,
+  lessonById,
+  type Meeting,
+} from './schedule'
 import { ClassAccess, type Enrollment } from './Enrollment'
 import type { Store } from './progress'
 import { useSchool } from './school'
@@ -55,7 +71,9 @@ export function SessionPlan({
           {complete}/{plan.length} buổi đã hoàn thành
         </span>
       </div>
-      {!document.querySelector('meta[name="hct-offline"]') && <ClassAccess enrollment={enrollment} />}
+      {!document.querySelector('meta[name="hct-offline"]') && (
+        <ClassAccess enrollment={enrollment} />
+      )}
       {!active ? (
         <div className="panel hw-empty">Giáo viên chưa xếp lịch học.</div>
       ) : (
@@ -100,7 +118,8 @@ export function SessionPlan({
                 </small>
                 <h2>{active.title}</h2>
                 <div>
-                  {active.read}/{active.theory} mục lý thuyết · {active.submitted}/{active.questions} câu
+                  {active.read}/{active.theory} mục lý thuyết · {active.submitted}/
+                  {active.questions} câu
                 </div>
               </div>
               <strong>{active.percent}%</strong>
@@ -117,6 +136,7 @@ export function SessionPlan({
               </div>
               {detail.map((l) => {
                 const stat = tally([l.id], enrollment.steps),
+                  homework = homeworkTally(l, enrollment.steps),
                   locked = !open(l.id)
                 return (
                   <a
@@ -141,7 +161,10 @@ export function SessionPlan({
                             stat.submitted +
                             '/' +
                             stat.questions +
-                            ' câu đã nộp'}
+                            ' câu đã nộp · Homework ' +
+                            homework.submitted +
+                            '/' +
+                            homework.total}
                       </small>
                     </div>
                     {locked ? (
@@ -268,7 +291,11 @@ export function Planner({
         </label>
         <label>
           Ngày học (tùy chọn)
-          <input type="date" value={m.date} onChange={(e) => edit({ ...m, date: e.target.value })} />
+          <input
+            type="date"
+            value={m.date}
+            onChange={(e) => edit({ ...m, date: e.target.value })}
+          />
         </label>
         <h3>Thứ tự bài học · {m.lessons.length}</h3>
         <div>
@@ -301,7 +328,9 @@ export function Planner({
           >
             <option value="">Chọn bài chưa xếp lịch…</option>
             {chapters.map((c, i) => {
-              const choices = selectable.filter((l) => l.chapterIndex === i && !m.lessons.includes(l.id))
+              const choices = selectable.filter(
+                (l) => l.chapterIndex === i && !m.lessons.includes(l.id),
+              )
               return (
                 choices.length > 0 && (
                   <optgroup key={i} label={twoDigits(i + 1) + ' · ' + c.title}>
@@ -317,8 +346,8 @@ export function Planner({
           </select>
         </label>
         <small>
-          Để chuyển bài, bỏ bài khỏi buổi cũ và áp dụng trước khi thêm vào buổi mới. Thay đổi lịch không
-          xóa tiến độ.
+          Để chuyển bài, bỏ bài khỏi buổi cũ và áp dụng trước khi thêm vào buổi mới. Thay đổi lịch
+          không xóa tiến độ.
         </small>
         {message && <p role="alert">{message}</p>}
         <button className="primary" disabled={!m.lessons.length}>
@@ -334,8 +363,8 @@ export function Planner({
         <div>
           <h3>Lịch dạy · {plan.length} buổi</h3>
           <small>
-            {plan.flatMap((m) => m.lessons).length}/{lessons.length} bài đã xếp lịch · Tên và ngày học sẽ
-            công khai
+            {plan.flatMap((m) => m.lessons).length}/{lessons.length} bài đã xếp lịch · Tên và ngày
+            học sẽ công khai
           </small>
         </div>
         <button

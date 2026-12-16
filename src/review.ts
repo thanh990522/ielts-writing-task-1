@@ -75,7 +75,7 @@ const grammar: [RegExp, string][] = [
     'Danh từ số nhiều cần động từ số nhiều, ví dụ “the bottles are” hoặc “the charts show”.',
   ],
   [
-    /\b(?:the )?(?:number|percentage|proportion|share|figure|plastic)\s+(?:were|are|have)\b/i,
+    /\b(?:the )?(?:number|percentage|proportion|share|figure|(?<!of )plastic)\s+(?:were|are|have)\b/i,
     'Kiểm tra hòa hợp chủ ngữ và động từ. “The number” và “the proportion” dùng động từ số ít.',
   ],
   [
@@ -117,7 +117,9 @@ const upward = /\b(rose|grew|climbed|increased|went up)\b/
 const downward = /\b(fell|dropped|declined|decreased|went down)\b/
 
 function contains(text: string, alternatives: string) {
-  return alternatives.split('|').some((word) => (' ' + text + ' ').includes(' ' + normal(word) + ' '))
+  return alternatives
+    .split('|')
+    .some((word) => (' ' + text + ' ').includes(' ' + normal(word) + ' '))
 }
 
 // Keep empty positions so that skipping the second blank cannot shift the third answer.
@@ -136,9 +138,10 @@ export function inspectBlanks(task: Exercise, value: string) {
   const expected = task.answer.split(' / ')
   const compare = (s: string) => normal(s).replace(/\d+\.\d+/g, (x) => String(Number(x)))
   return given.map((entry, i) => {
-    const allowed = [expected[i], ...(task.alternatives ?? []).map((s) => s.split(' / ')[i])].filter(
-      Boolean,
-    )
+    const allowed = [
+      expected[i],
+      ...(task.alternatives ?? []).map((s) => s.split(' / ')[i]),
+    ].filter(Boolean)
     const correct = allowed.some((s) => compare(s) === compare(entry))
     return { entry: entry.trim(), answer: expected[i], correct }
   })
@@ -173,7 +176,10 @@ export function review(task: Exercise, input: string) {
         .filter(Boolean)
     const expected = split(task.answer),
       provided = split(raw)
-    if (same || (task.unordered && [...expected].sort().join('|') === [...provided].sort().join('|')))
+    if (
+      same ||
+      (task.unordered && [...expected].sort().join('|') === [...provided].sort().join('|'))
+    )
       return { same: true, issues, missing: [] }
     if (task.answer.length > 65 && /[ươăđ]|ế/.test(task.answer)) {
       const missing = (
@@ -184,7 +190,8 @@ export function review(task: Exercise, input: string) {
     if (task.unordered) {
       const extra = provided.filter((w) => !expected.includes(w))
       if (extra.length) issues.push('Xem lại nhóm từ “' + extra.join(', ') + '”.')
-      if (provided.length !== expected.length) issues.push('Nhóm này có ' + expected.length + ' từ.')
+      if (provided.length !== expected.length)
+        issues.push('Nhóm này có ' + expected.length + ' từ.')
       return { same: false, issues, missing: expected.filter((w) => !provided.includes(w)) }
     }
     if (expected.length > 1 && expected.join('|') === provided.join('|'))
@@ -263,7 +270,9 @@ export function review(task: Exercise, input: string) {
     if (/\byears?\b/.test(text)) alignPeriod(expected, provided)
     const absent = expected.filter((n) => !provided.includes(n))
     if (absent.length)
-      issues.push('Kiểm tra lại số liệu và đơn vị so với mẫu. Cần đối chiếu ' + absent.join(', ') + '.')
+      issues.push(
+        'Kiểm tra lại số liệu và đơn vị so với mẫu. Cần đối chiếu ' + absent.join(', ') + '.',
+      )
     if (expected.length && !absent.length && provided.some((n) => !expected.includes(n))) {
       issues.push(
         'Có số liệu ngoài câu mẫu. Kiểm tra các giá trị ' +
@@ -278,7 +287,9 @@ export function review(task: Exercise, input: string) {
       expected.join() !== provided.join()
     ) {
       issues.push(
-        'Đối chiếu thứ tự các mốc và nhóm đối tượng. Thứ tự trong mẫu là ' + expected.join(' → ') + '.',
+        'Đối chiếu thứ tự các mốc và nhóm đối tượng. Thứ tự trong mẫu là ' +
+          expected.join(' → ') +
+          '.',
       )
     }
     if (
@@ -290,7 +301,7 @@ export function review(task: Exercise, input: string) {
     if (
       /\b(rose|fell|grew|was|were|recorded|attracted|had)\b/.test(sample) &&
       /\b(rise|fall|grow|climb|decrease|increase|is|are|have|attract|record)\b/.test(text) &&
-      !/\b(a rise|a fall|an increase|a decrease)\b/.test(text)
+      !/\b(?:a|an|the) (?:[a-z]+ ){0,2}(?:rise|fall|increase|decrease|decline)\b/.test(text)
     ) {
       issues.push(
         'Số liệu thuộc quá khứ. Kiểm tra thì của động từ mô tả, ví dụ “rose” thay cho “rise”.',
@@ -321,7 +332,11 @@ export function review(task: Exercise, input: string) {
         'Hai địa điểm đang bị đảo vị trí. Viết “địa điểm cũ + was replaced by + địa điểm mới” hoặc “địa điểm mới + replaced + địa điểm cũ”.',
       )
     }
-    if (sample.includes('percentage points') && /%/.test(text))
+    if (
+      sample.includes('percentage points') &&
+      /%/.test(text) &&
+      !text.includes('percentage points')
+    )
       issues.push('Mức chênh giữa hai tỷ lệ được tính bằng điểm phần trăm (percentage points).')
     if (sample.includes('accounted for') && text.includes('accounted of'))
       issues.push('Sau accounted dùng for.')

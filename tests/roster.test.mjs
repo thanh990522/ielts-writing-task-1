@@ -61,21 +61,21 @@ test('Schedules keep original order, count each step once and never serialize th
   assert.deepEqual(steps, ['r1-1-0', 'q1-1-1', 'q1-1-2'])
   assert.deepEqual(tally(meeting.lessons, new Set(steps)), {
     count: 3,
-    total: 15,
+    total: 23,
     theory: 5,
     read: 1,
-    questions: 10,
+    questions: 18,
     submitted: 2,
-    percent: 20,
+    percent: 13,
   })
   assert.equal(
     tally(
       defaultPlan.flatMap((m) => m.lessons),
       allSteps,
     ).total,
-    480,
+    652,
   )
-  assert.equal(allSteps.size, 480)
+  assert.equal(allSteps.size, 652)
 })
 test('Only accept Apps Script deployments and private invitation fragments', () => {
   for (const s of [

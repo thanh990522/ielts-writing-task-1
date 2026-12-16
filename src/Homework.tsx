@@ -1,13 +1,33 @@
 import { useState } from 'react'
-import { ArrowRight, ClipboardCheck, CalendarDays, Download, Clock, ChevronRight } from 'lucide-react'
-import { answerKey, lessons } from './course'
+import {
+  ArrowRight,
+  ClipboardCheck,
+  CalendarDays,
+  Download,
+  Clock,
+  ChevronRight,
+} from 'lucide-react'
+import { answerKey, lessons, chapters } from './course'
 import { paths, indices, tabLink } from './path'
 import type { Store } from './progress'
-import { assigned, assignmentLink, formatDue, statsFor, type Assignment } from './classroom'
+import {
+  lessonHomework,
+  assigned,
+  assignmentLink,
+  formatDue,
+  statsFor,
+  type Assignment,
+} from './classroom'
 import { useSchool } from './school'
 import { questionText } from './book/program'
 
-export function DownloadAnswers({ assignment: h, store }: { assignment: Assignment; store: Store }) {
+export function DownloadAnswers({
+  assignment: h,
+  store,
+}: {
+  assignment: Assignment
+  store: Store
+}) {
   const l = lessons.find((l) => l.id === h.lesson)!
   const block = paths[l.id][h.tab]
   function save() {
@@ -27,7 +47,9 @@ export function DownloadAnswers({ assignment: h, store }: { assignment: Assignme
           .join('\n')
       }),
     ].join('\n\n')
-    const url = URL.createObjectURL(new Blob(['\uFEFF', data], { type: 'text/plain;charset=utf-8' }))
+    const url = URL.createObjectURL(
+      new Blob(['\uFEFF', data], { type: 'text/plain;charset=utf-8' }),
+    )
     const a = document.createElement('a')
     a.href = url
     a.download = 'HCT-' + h.lesson + '-' + (h.tab + 1) + '.txt'
@@ -47,6 +69,13 @@ export function Homework({ store }: { store: Store }) {
     .map((h) => ({ h, ...statsFor(h, store.progress) }))
     .sort((a, b) => (a.h.due || 'z').localeCompare(b.h.due || 'z'))
   const [filter, set] = useState('Tất cả')
+  const [chapter, setChapter] = useState(-1)
+  const [pendingOnly, toggle] = useState(false)
+  const sets = lessonHomework(school).map(({ l, h }) => ({ l, h, ...statsFor(h, store.progress) }))
+  const shown = sets.filter(
+    ({ l, complete }) =>
+      (chapter === -1 || chapter === l.chapterIndex) && (!pendingOnly || !complete),
+  )
   const filtered = work.filter((w) => filter === 'Tất cả' || w.complete === (filter === 'Đã làm'))
   const practice = lessons
     .filter((l) => !school.closed.includes(l.id))
@@ -62,11 +91,18 @@ export function Homework({ store }: { store: Store }) {
           <small>IELTS WITH HCT</small>
           <h1>Homework</h1>
           <span>
-            {work.filter((t) => t.complete).length} / {work.length} bài đã làm
+            {sets.filter((t) => t.complete).length} / {sets.length} Lesson đã làm xong Homework
+            {work.length > 0 && (
+              <>
+                {' '}
+                · {work.filter((t) => t.complete).length} / {work.length} bài giáo viên giao đã xong
+              </>
+            )}
           </span>
         </div>
         <ClipboardCheck />
       </div>
+      {work.length > 0 && <h2>Giáo viên giao</h2>}
       {work.length > 0 && (
         <div className="group-picker">
           {['Tất cả', 'Cần làm', 'Đã làm'].map((s) => (
@@ -75,11 +111,6 @@ export function Homework({ store }: { store: Store }) {
             </button>
           ))}
         </div>
-      )}
-      {!work.length && (
-        <p className="panel hw-empty">
-          Chưa có bài giáo viên giao.{practice.length > 0 && ' Bạn có thể chọn một chủ đề để tự luyện.'}
-        </p>
       )}
       {work.length > 0 && !filtered.length && (
         <p className="panel hw-empty">
@@ -118,9 +149,65 @@ export function Homework({ store }: { store: Store }) {
           </div>
         </section>
       ))}
+      <div className="hw-directory">
+        <h2>Homework theo Lesson</h2>
+        <div>
+          <select
+            value={chapter}
+            aria-label="Lọc Homework theo chương"
+            onChange={(e) => setChapter(Number(e.target.value))}
+          >
+            <option value={-1}>Tất cả chương</option>
+            {chapters.map((ch, i) => (
+              <option key={i} value={i}>
+                {i + 1}. {ch.title}
+              </option>
+            ))}
+          </select>
+          <button
+            className="secondary"
+            aria-pressed={pendingOnly}
+            onClick={() => toggle(!pendingOnly)}
+          >
+            Chưa xong
+          </button>
+        </div>
+      </div>
+      {!shown.length && (
+        <p className="panel hw-empty">
+          {!sets.length
+            ? 'Chưa có Lesson nào đang mở.'
+            : pendingOnly
+              ? 'Không có Homework chưa xong trong lựa chọn này.'
+              : 'Các Lesson trong chương này đang đóng.'}
+        </p>
+      )}
+      <div className="lesson-sets">
+        {shown.map(({ l, h, done, total, question, complete }) => (
+          <section className="lesson-set" key={l.id}>
+            <a href={tabLink(l.id, h.tab, question)}>
+              <span className={'set-number' + (complete ? ' is-complete' : '')}>
+                {complete ? <ClipboardCheck /> : l.lessonLabel.slice(-2)}
+              </span>
+              <span className="set-summary">
+                <small>
+                  {l.lessonLabel} · {l.title}
+                </small>
+                <strong>{h.title}</strong>
+                <span className="set-state">
+                  <progress value={done} max={total} aria-label={'Homework ' + l.lessonLabel} />{' '}
+                  {done}/{total} câu · {complete ? 'Xem lại' : done ? 'Tiếp tục' : 'Làm bài'}
+                </span>
+              </span>
+              <ChevronRight />
+            </a>
+            {complete && <DownloadAnswers assignment={h} store={store} />}
+          </section>
+        ))}
+      </div>
       {practice.length > 0 && (
         <>
-          <h2>Tự luyện</h2>
+          <h2>Đề luyện theo chuyên đề</h2>
           <div className="hw-extras">
             {practice.map(({ l, b, i }) => (
               <a key={l.id + '-' + i} href={tabLink(l.id, i)}>

@@ -44,6 +44,7 @@ export type Part =
   | string
   | ReturnType<typeof sample | typeof note | typeof list | typeof table | typeof figure | typeof visual>
 export type Block = {
+  workshop?: 'practice' | 'homework'
   chart?: Chart
   page: number
   title: string

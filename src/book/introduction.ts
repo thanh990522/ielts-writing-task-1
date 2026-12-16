@@ -104,7 +104,7 @@ export const introduction: Flow = {
         'Mở bài',
       ),
       note(
-        'Phải bỏ từ “below” trong câu hỏi khi viết mở bài. Thay vào đó nên sử dụng từ “given” hoặc “provided”. Ví dụ: The bar charts given show data about… Trong trường hợp này, đại từ quan hệ đã được lược bỏ. The bar charts given = The bar charts which were given.',
+        'Có thể bỏ “below” và viết thẳng “The bar charts show…”. Nếu dùng “the charts given”, đây là dạng rút gọn của “the charts which were given”.',
       ),
     ),
     drill(
@@ -211,7 +211,7 @@ export const introduction: Flow = {
     read(
       29,
       'Hai cách diễn đạt cùng một chủ đề',
-      table('Chủ đề', 'Unemployment rates, India and Brazil (1995–2000)'),
+      table('Chủ đề', 'Numbers of unemployed people, India and Brazil (1995–2000)'),
       sample(
         'The graph shows information about how many people were unemployed in…',
         'How much / how many',
@@ -236,7 +236,7 @@ export const introduction: Flow = {
         'Cụm gốc|Cách viết khác',
         'number of|how many + danh từ đếm được số nhiều',
         'spending|expenditure',
-        'rate|percentage',
+        'rate|percentage khi đại lượng được tính theo phần trăm',
         'ratio|tỷ số giữa hai lượng, ví dụ 2:1',
         'information|data',
         'change|đôi lúc có thể được thay thế bằng increase, decrease hoặc variation',

@@ -26,8 +26,8 @@ import { plots } from '../plots'
 import { paths, tabLink } from '../path'
 import { useSchool } from '../school'
 import { Parts, Figure, Visual, highlighted } from './Parts'
-import type { Block, Part } from './blocks'
-import { guideFor, type Guide } from './guides'
+import type { Part } from './blocks'
+import { guideFor, type Guide, advancedRule } from './guides'
 const ChartPanel = lazy(() => import('../Charts'))
 
 export function Sheet({
@@ -68,7 +68,13 @@ export function Sheet({
   )
 }
 
-export const Gallery = memo(function Gallery({ names, chart }: { names?: string[]; chart?: Chart }) {
+export const Gallery = memo(function Gallery({
+  names,
+  chart,
+}: {
+  names?: string[]
+  chart?: Chart
+}) {
   const [page, set] = useState(0)
   if (chart)
     return (
@@ -119,7 +125,15 @@ function MapDiagram({ lesson, guide, tab }: { lesson: CourseLesson; guide: Guide
   const { closed } = useSchool()
   const icons =
     branchIcons[
-      lesson.id === '1-1' ? (tab === 0 ? 0 : 1) : lesson.id === '3-1' ? 2 : lesson.id === '4-1' ? 3 : 4
+      lesson.id === '1-1'
+        ? tab === 0
+          ? 0
+          : 1
+        : lesson.id === '3-1'
+          ? 2
+          : lesson.id === '4-1'
+            ? 3
+            : 4
     ]
   const center =
     lesson.id === '1-1'
@@ -178,51 +192,38 @@ function Points({ guide }: { guide: Guide }) {
     </ol>
   )
 }
-export function Rule({ guide }: { guide: Guide }) {
+function Rule({ guide, advanced = false }: { guide: Pick<Guide, 'rule'>; advanced?: boolean }) {
   return (
     <div className="rule-card">
       <div>
         <SquareFunction />
-        Ghi nhớ
+        {advanced ? 'Cấu trúc nâng cao' : 'Ghi nhớ'}
       </div>
       <strong>
-        {guide.rule.split(/( \+ | ↔ | → )/).map((part, i) => (i % 2 ? <i key={i}>{part}</i> : part))}
+        {guide.rule
+          .split(/( \+ | ↔ | → )/)
+          .map((part, i) => (i % 2 ? <i key={i}>{part}</i> : part))}
       </strong>
     </div>
   )
 }
 
-function Extras({ lesson, block }: { lesson: CourseLesson; block: Block }) {
-  const [open, set] = useState(false)
-  const articles: Part[] = block.parts.filter(
+export function Reference({ lesson, tab }: { lesson: CourseLesson; tab: number }) {
+  const block = paths[lesson.id][tab]
+  const guide = guideFor(lesson, tab)
+  // The main guide already draws the figures and some diagrams.
+  const items: Part[] = block.parts.filter(
     (p) =>
-      typeof p !== 'string' &&
-      (p.kind === 'table' || p.kind === 'sample' || (p.kind === 'visual' && p.name === 'fraction')),
+      typeof p === 'string' ||
+      (p.kind !== 'figure' && (p.kind !== 'visual' || p.name !== guide?.diagram)),
   )
   if (!block.chart && lesson.id === '6-1')
-    articles.push({ kind: 'sample', text: lesson.tasks[0].answer, label: 'Bài viết hoàn chỉnh' })
-  if (!articles.length) return null
-  const label = block.chart
-    ? 'Cách làm'
-    : block.range
-      ? 'Đề đầy đủ'
-      : lesson.id === '6-1' || lesson.id === '9-2'
-        ? 'Bài mẫu'
-        : articles.some((p) => typeof p !== 'string' && p.kind === 'table')
-          ? 'Bảng tra cứu'
-          : 'Thêm ví dụ'
+    items.push({ kind: 'sample', text: lesson.tasks[0].answer, label: 'Bài viết hoàn chỉnh' })
+  if (!items.length) return null
   return (
-    <>
-      <button className="guide-ref" onClick={() => set(true)}>
-        <BookOpenText />
-        {label}
-      </button>
-      {open && (
-        <Sheet close={() => set(false)} title={label}>
-          <Parts items={articles} />
-        </Sheet>
-      )}
-    </>
+    <section className="guide-detail">
+      <Parts items={items} />
+    </section>
   )
 }
 
@@ -231,7 +232,6 @@ export function GuideHeading({ lesson, tab }: { lesson: CourseLesson; tab: numbe
   return (
     <div className="guide-heading">
       <h2>{guide.title}</h2>
-      <Extras lesson={lesson} block={paths[lesson.id][tab]} />
     </div>
   )
 }
@@ -259,8 +259,8 @@ export function LessonGuide({ lesson, tab }: { lesson: CourseLesson; tab: number
         <Points guide={guide} />
       )}
       <div className="guide-notes">
-        {(hasChart || diagram === 'types') && <Points guide={guide} />}
-        <Rule guide={guide} />
+        {(hasChart || visual) && <Points guide={guide} />}
+        <Rule guide={guide} advanced={advancedRule(lesson, tab)} />
         {guide.example && (
           <div className="example-line">
             <Quote />
@@ -272,30 +272,33 @@ export function LessonGuide({ lesson, tab }: { lesson: CourseLesson; tab: number
   )
 }
 
-export { Extras }
 export function Reminder({ lesson, tab }: { lesson: CourseLesson; tab: number }) {
-  const [open, set] = useState(false)
-  const index = paths[lesson.id]
+  const blocks = paths[lesson.id]
+  if (blocks[tab].workshop) {
+    const w = lesson.workshop
+    return (
+      <div className="quick-rule workshop-rule reading">
+        <Rule guide={w} advanced={w.advanced} />
+        <p>{w.tip}</p>
+        <div className="example-line">
+          <Quote />
+          <div>{highlighted(w.example)}</div>
+        </div>
+      </div>
+    )
+  }
+  const index = blocks
     .slice(0, tab)
     .map((b) => !b.range)
     .lastIndexOf(true)
   const guide = guideFor(lesson, index)
   if (!guide) return null
   return (
-    <>
-      <button className="guide-ref" onClick={() => set(true)}>
-        <SquareFunction />
-        Ghi nhớ
-      </button>
-      {open && (
-        <Sheet title={guide.title} close={() => set(false)}>
-          <div className="reading quick-rule">
-            <Rule guide={guide} />
-            <Points guide={guide} />
-          </div>
-        </Sheet>
-      )}
-    </>
+    <div className="rule-line">
+      <SquareFunction />
+      <b>{advancedRule(lesson, index) ? 'Cấu trúc nâng cao' : 'Ghi nhớ'}</b>
+      <span>{guide.rule}</span>
+    </div>
   )
 }
 

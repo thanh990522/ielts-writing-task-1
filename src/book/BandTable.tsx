@@ -1,5 +1,3 @@
-import { useState } from 'react'
-
 const criteria = [
   'Task Achievement',
   'Coherence and cohesion',
@@ -8,7 +6,10 @@ const criteria = [
 ]
 const descriptors = {
   9: [
-    ['fully satisfies all the requirements of the task', 'clearly presents a fully developed response'],
+    [
+      'fully satisfies all the requirements of the task',
+      'clearly presents a fully developed response',
+    ],
     ['uses cohesion in such a way that it attracts no attention', 'skilfully manages paragraphing'],
     [
       'uses a wide range of vocabulary with very natural and sophisticated control of lexical features; rare minor errors occur only as ‘slips’',
@@ -85,28 +86,24 @@ const descriptors = {
 }
 
 export function BandTable() {
-  const [band, setBand] = useState<keyof typeof descriptors>(9)
   return (
     <div className="band-table">
-      <div className="choices" role="group" aria-label="Chọn band">
-        {([9, 8, 7, 6] as const).map((b) => (
-          <button key={b} aria-pressed={band === b} onClick={() => setBand(b)}>
-            Band {b}
-          </button>
-        ))}
-      </div>
-      <div lang="en" aria-live="polite">
-        {descriptors[band].map((items, i) => (
-          <div key={i}>
-            <b>{criteria[i]}</b>
-            <ul>
-              {items.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      {([6, 7, 8, 9] as const).map((band) => (
+        <div key={band} lang="en">
+          <h3>Band {band}</h3>
+
+          {descriptors[band].map((items, i) => (
+            <div key={i}>
+              <b>{criteria[i]}</b>
+              <ul>
+                {items.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   )
 }

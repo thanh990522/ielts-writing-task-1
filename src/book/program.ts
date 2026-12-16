@@ -17,7 +17,7 @@ import {
   goods,
   medals,
 } from './blocks.ts'
-import { topicForQuestion, type CourseLesson, type Exercise } from '../course.ts'
+import { isBookQuestion, type CourseLesson, type Exercise } from '../course.ts'
 function bookBlocks(l: CourseLesson): Block[] {
   if (l.id === '9-2') {
     const [reading, practice] = sections[l.id]
@@ -47,6 +47,15 @@ export function blocksFor(l: CourseLesson): Block[] {
     )
     blocks.push({ ...explanation, chart }, { ...practice, chart })
   }
+  const { start, workshop } = l
+  const split = start + workshop.practice.length
+  blocks.push(
+    { ...drill(0, 'Vận dụng · ' + workshop.title, start + 1, split), workshop: 'practice' },
+    {
+      ...drill(0, 'Homework · ' + workshop.title, split + 1, l.tasks.length),
+      workshop: 'homework',
+    },
+  )
   return blocks
 }
 export function searchText(lesson: CourseLesson) {
@@ -55,6 +64,9 @@ export function searchText(lesson: CourseLesson) {
       const guide = guideFor(lesson, index)
       return [
         b.title,
+        ...(b.workshop === 'practice'
+          ? [lesson.workshop.rule, lesson.workshop.tip, lesson.workshop.example]
+          : []),
         guide?.title,
         guide?.rule,
         guide?.example,
@@ -108,7 +120,7 @@ export const sources: Record<string, string[]> = {
   ],
 }
 export function questionText(id: string, i: number, t: Exercise) {
-  if (topicForQuestion(id, i) || t.prompt.includes('___')) return t.prompt
+  if (!isBookQuestion(id, i) || t.prompt.includes('___')) return t.prompt
   const original = sources[id]?.[i]
   if (original) return id === '3-4' ? t.prompt.split('\n').slice(1).join('\n') : original
   if (id === '4-1') return 'Động từ · ' + t.prompt.split('“')[1].split('”')[0]
@@ -133,12 +145,13 @@ export function questionText(id: string, i: number, t: Exercise) {
   return t.prompt.replace(/^Bài (?:tập )?\d+[AB]? · /, '').replace(/^\d+\. /, '')
 }
 export function needsAnalysis(id: string, i: number) {
-  if (topicForQuestion(id, i)) return false
+  if (!isBookQuestion(id, i)) return false
   return (id === '3-2' && i < 2) || id === '3-3' || id === '3-5'
 }
 export function optionsFor(id: string, i: number) {
-  if (topicForQuestion(id, i)) return []
-  if (id === '1-1') return ['Pie chart', 'Bar chart', 'Diagram', 'Table', 'Line graph', 'Column graph']
+  if (!isBookQuestion(id, i)) return []
+  if (id === '1-1')
+    return ['Pie chart', 'Bar chart', 'Diagram', 'Table', 'Line graph', 'Column graph']
   if (id === '1-4') return i < 8 ? ['A', 'B'] : i < 12 ? ['True', 'False'] : []
   if (id === '3-1') return ['Động', 'Tĩnh']
   if (id === '3-4' && i < 2) return ['A', 'B', 'A / B']
@@ -166,9 +179,11 @@ export const analysisNotes: Record<string, string[]> = {
 // Print exercises sometimes share a single chart across a whole set of questions.
 // Render it once, then let learners bring it back without losing their place.
 export function questionFigure(lesson: CourseLesson, block: Block, index: number) {
+  if (block.workshop) return { figure: lesson.tasks[index].plot }
   if (block.chart) return {}
   const shared = block.parts.find((p) => typeof p !== 'string' && p.kind === 'figure')
-  if (shared && typeof shared !== 'string' && shared.kind === 'figure') return { reference: shared.name }
+  if (shared && typeof shared !== 'string' && shared.kind === 'figure')
+    return { reference: shared.name }
   const plot = lesson.tasks[index].plot
   if (plot) {
     if (

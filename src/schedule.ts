@@ -47,7 +47,8 @@ export function meetingStep(m: Meeting, l: CourseLesson, steps: ReadonlySet<stri
 export function validateSchedule(input: unknown, dateOK: (s: string) => boolean) {
   const seen = new Set<string>(),
     used = new Set<string>()
-  if (!Array.isArray(input) || input.length > lessons.length) throw new Error('Lịch học không hợp lệ.')
+  if (!Array.isArray(input) || input.length > lessons.length)
+    throw new Error('Lịch học không hợp lệ.')
   return input.map((m: Meeting) => {
     if (
       !m ||
@@ -119,5 +120,15 @@ export function tally(ids: string[], done: ReadonlySet<string>) {
     total,
     count,
     percent: total ? Math.floor((count * 100) / total) : 0,
+  }
+}
+
+// Homework is a subset of submitted questions, never an extra completion step.
+export function homeworkTally(l: CourseLesson, done: ReadonlySet<string>) {
+  const block = paths[l.id].find((b) => b.workshop === 'homework')!
+  const questions = indices(block.range!)
+  return {
+    submitted: questions.filter((q) => done.has('q' + answerKey(l.id, q))).length,
+    total: questions.length,
   }
 }

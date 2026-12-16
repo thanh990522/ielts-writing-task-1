@@ -20,6 +20,20 @@ import { review, words, differences, blankValues, inspectBlanks } from './review
 import { recordResponse, reviewReason } from './attempts'
 import { BlankSentence } from './BlankSentence'
 
+function Level({ lesson, index }: { lesson: CourseLesson; index: number }) {
+  const task = lesson.tasks[index]
+  const advanced =
+    task.advanced ||
+    task.report ||
+    task.paragraph ||
+    (index < lesson.start &&
+      ((lesson.id === '5-3' && index >= 4) ||
+        (lesson.id === '8-3' && index >= 7) ||
+        (lesson.id === '8-4' && index >= 14) ||
+        lesson.id === '9-4' ||
+        (lesson.id === '3-6' && [2, 3].includes(index))))
+  return advanced ? <span className="advanced-task">Bài tập nâng cao</span> : null
+}
 function CompareText({ value, matches }: { value: string; matches: Set<number> }) {
   let index = 0
   return (
@@ -73,7 +87,11 @@ function Feedback({ task, value }: { task: Exercise; value: string }) {
           )}
           {!same && !slots.length && (
             <label className="diff-switch">
-              <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} />{' '}
+              <input
+                type="checkbox"
+                checked={compare}
+                onChange={(e) => setCompare(e.target.checked)}
+              />{' '}
               Tô màu khác biệt
             </label>
           )}
@@ -101,7 +119,10 @@ function Feedback({ task, value }: { task: Exercise; value: string }) {
         ) : (
           <p lang="en">
             {task.report
-              ? task.answer.replace(/ (?=It is clear that|In 1940,|Looking into the future,)/g, '\n\n')
+              ? task.answer.replace(
+                  / (?=It is clear that|In 1940,|Looking into the future,)/g,
+                  '\n\n',
+                )
               : task.answer}
           </p>
         )}
@@ -228,7 +249,10 @@ export function Practice({
     requestAnimationFrame(() => {
       const heading = document.getElementById(feedbackId)
       if (heading && heading.getBoundingClientRect().top > window.innerHeight - 160)
-        window.scrollBy(0, heading.getBoundingClientRect().top - Math.max(165, window.innerHeight * 0.5))
+        window.scrollBy(
+          0,
+          heading.getBoundingClientRect().top - Math.max(165, window.innerHeight * 0.5),
+        )
     })
   }
   return (
@@ -242,6 +266,7 @@ export function Practice({
         <h3>
           Câu {twoDigits(number)} {submitted && <CircleCheck size={17} aria-label="Đã nộp" />}
         </h3>
+        <Level lesson={lesson} index={index} />
       </div>
       {!inline && (
         <p className="question-prompt" id={promptId}>
@@ -457,6 +482,7 @@ export function TeachingPrompt({
   const id = 'prompt-' + answerKey(lesson.id, index)
   return (
     <section className="practice projected-task" aria-label={'Câu ' + number}>
+      <Level lesson={lesson} index={index} />
       <p id={id} className="question-prompt">
         {prompt}
       </p>
