@@ -1,5 +1,5 @@
 import { validateSchedule, type Meeting } from './schedule.ts'
-import { lessons } from './course.ts'
+import { answerKey, integratedTopics, lessons } from './course.ts'
 import { indices, paths } from './path.ts'
 import type { Learning } from './progress.ts'
 
@@ -39,7 +39,12 @@ export function validate(input: unknown): Classroom {
     value.homework.length > 250
   )
     throw new Error('Cấu hình lớp không hợp lệ.')
-  const homework = value.homework.map((h) => {
+  const homework = value.homework.map((original) => {
+    const topic = integratedTopics.get(original?.lesson)
+    const h =
+      topic && original.tab === 1
+        ? { ...original, lesson: topic.lessonId, tab: topic.tab + 1 }
+        : original
     if (
       !h ||
       typeof h.id !== 'string' ||
@@ -81,8 +86,8 @@ export function assigned(c: Classroom) {
 }
 export function statsFor(h: Assignment, p: Learning) {
   const list = indices(paths[h.lesson][h.tab].range!)
-  const done = list.filter((i) => p.answers[h.lesson + '-' + i]?.submitted).length
-  const left = list.find((i) => !p.answers[h.lesson + '-' + i]?.submitted)
+  const done = list.filter((i) => p.answers[answerKey(h.lesson, i)]?.submitted).length
+  const left = list.find((i) => !p.answers[answerKey(h.lesson, i)]?.submitted)
   const late = h.due !== '' && Date.now() >= Date.parse(h.due + 'T00:00:00+07:00') + 86400000
   return { done, total: list.length, late, complete: done === list.length, question: left ?? list[0] }
 }

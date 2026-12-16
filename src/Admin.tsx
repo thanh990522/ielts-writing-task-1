@@ -19,7 +19,7 @@ import {
   Unlock,
   X,
 } from 'lucide-react'
-import { chapters, lessons, bookLength, twoDigits } from './course'
+import { chapters, lessons, twoDigits } from './course'
 import { bookUnit, units } from './book/blocks'
 import { paths } from './path'
 import { setOpen, validate, formatDue, type Assignment, type Classroom } from './classroom'
@@ -29,13 +29,10 @@ import { Planner } from './Meetings'
 import { StudentManager } from './Roster'
 import type { Meeting } from './schedule'
 
-const groups = [
-  ...units.map((u, i) => ({
-    title: 'Chuyên đề ' + twoDigits(i + 1) + ' · ' + u.name,
-    members: lessons.filter((l) => bookUnit(l.chapterIndex) === i),
-  })),
-  { title: 'Luyện tập bổ trợ', members: lessons.filter((l) => l.chapterIndex >= bookLength) },
-]
+const groups = units.map((u, i) => ({
+  title: 'Chuyên đề ' + twoDigits(i + 1) + ' · ' + u.name,
+  members: lessons.filter((l) => bookUnit(l.chapterIndex) === i),
+}))
 const errorText = (err: unknown) =>
   err instanceof Error && !(err instanceof TypeError)
     ? err.message
@@ -51,7 +48,7 @@ function LessonManager({ data, change }: { data: Classroom; change: (next: Class
       <div className="group-picker">
         {groups.map((g, i) => (
           <button key={g.title} aria-pressed={i === index} onClick={() => set(i)}>
-            {i < 4 ? 'Chuyên đề ' + twoDigits(i + 1) : 'Bổ trợ'}
+            Chuyên đề {twoDigits(i + 1)}
           </button>
         ))}
       </div>
@@ -85,7 +82,7 @@ function LessonManager({ data, change }: { data: Classroom; change: (next: Class
               const open = !data.closed.includes(l.id)
               return (
                 <div key={l.id}>
-                  <span>{twoDigits(l.index + 1)}</span>
+                  <span>{l.lessonLabel}</span>
                   <div>
                     <b>{l.title}</b>
                     <small>
@@ -95,7 +92,7 @@ function LessonManager({ data, change }: { data: Classroom; change: (next: Class
                   <button
                     className="availability"
                     role="switch"
-                    aria-label={l.title}
+                    aria-label={l.numberedTitle}
                     aria-checked={open}
                     onClick={() => change(setOpen(data, [l.id], !open))}
                   >
@@ -168,7 +165,7 @@ function Editor({
             <optgroup key={g.title} label={g.title}>
               {g.members.map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.chapter.title} · {l.title}
+                  {l.numberedTitle}
                 </option>
               ))}
             </optgroup>
@@ -267,7 +264,7 @@ function Assignments({
           <div>
             <b>{a.title}</b>
             <small>
-              {lessons.find((l) => l.id === a.lesson)?.title} · {paths[a.lesson][a.tab].title}
+              {lessons.find((l) => l.id === a.lesson)?.numberedTitle} · {paths[a.lesson][a.tab].title}
             </small>
             <small>
               {formatDue(a.due)} {data.closed.includes(a.lesson) && '· Bài học đang đóng'}

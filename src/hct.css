@@ -83,6 +83,30 @@
   cursor: not-allowed;
   background: #f7f9f9;
 }
+.lesson-list .number,
+.session-page .session-item > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  width: auto;
+  height: auto;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+  border-radius: 9px;
+}
+.lesson-list .number svg,
+.session-page .session-item > span svg {
+  width: 15px;
+  height: 15px;
+}
+.lesson-list a[aria-disabled='true'] .number {
+  background: #e9eeee;
+  color: #536963;
+}
 .lesson-list progress {
   display: block;
   width: min(100%, 160px);
@@ -274,7 +298,8 @@
   align-items: flex-start;
 }
 .syllabus-hct a > span {
-  min-width: 22px;
+  white-space: nowrap;
+  padding-inline: 7px;
   font-size: 11px;
   text-align: center;
   line-height: 22px;
@@ -996,6 +1021,7 @@
   line-height: 1.5;
 }
 .manage-list > div > span {
+  white-space: nowrap;
   border-radius: 10px;
   background: #eef6f4;
   color: var(--dark);
@@ -1239,7 +1265,6 @@
     padding: 12px 0;
     font-size: 13px;
   }
-  .manage-list > div > span,
   .availability svg {
     display: none;
   }

@@ -73,7 +73,7 @@ test('Schedules keep original order, count each step once and never serialize th
       defaultPlan.flatMap((m) => m.lessons),
       allSteps,
     ).total,
-    402,
+    480,
   )
   assert.equal(allSteps.size, 480)
 })
@@ -96,7 +96,7 @@ test('Only accept Apps Script deployments and private invitation fragments', () 
 })
 test('Apps Script initializes once, rejects unauthenticated reads, email duplicates and spreadsheet formulas', () => {
   const { post, props, ctx, steps, rows } = fixture()
-  assert.deepEqual([...steps], [...allSteps])
+  assert.deepEqual([...steps].sort(), [...allSteps].sort())
   const key = props.get('HCT_ADMIN')
   ctx.setupHCT()
   assert.equal(props.get('HCT_ADMIN'), key)

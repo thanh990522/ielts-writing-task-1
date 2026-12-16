@@ -12,7 +12,7 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react'
-import { twoDigits, type CourseLesson, type Exercise } from './course'
+import { answerKey, twoDigits, type CourseLesson, type Exercise } from './course'
 import { questionText, analysisNotes, needsAnalysis, optionsFor } from './book/program'
 import { countWords } from './wordCount'
 import { recordDay, type Store } from './progress'
@@ -195,7 +195,7 @@ export function Practice({
 }) {
   const task = lesson.tasks[index]
   const { progress, update } = store
-  const id = lesson.id + '-' + index
+  const id = answerKey(lesson.id, index)
   const response = progress.answers[id]
   const { draft = '', submitted, previous } = response || {}
   const blanks = blankValues(task, draft)
@@ -206,7 +206,7 @@ export function Practice({
 
   const [shown, show] = useState(!!submitted)
   const options = optionsFor(lesson.id, index)
-  const paired = lesson.id === '7-1' || lesson.id === '4-1'
+  const paired = index < lesson.bookQuestions && (lesson.id === '7-1' || lesson.id === '4-1')
   const promptId = 'prompt-' + id
   const feedbackId = 'answer-' + id
   const label = shown ? 'Ẩn đáp án' : 'Đáp án'
@@ -228,10 +228,7 @@ export function Practice({
     requestAnimationFrame(() => {
       const heading = document.getElementById(feedbackId)
       if (heading && heading.getBoundingClientRect().top > window.innerHeight - 160)
-        window.scrollBy(
-          0,
-          heading.getBoundingClientRect().top - Math.max(165, window.innerHeight * 0.5),
-        )
+        window.scrollBy(0, heading.getBoundingClientRect().top - Math.max(165, window.innerHeight * 0.5))
     })
   }
   return (
@@ -457,7 +454,7 @@ export function TeachingPrompt({
   const options = optionsFor(lesson.id, index)
   const prompt = questionText(lesson.id, index, task)
   const analysis = analysisNotes[lesson.id]?.[index]
-  const id = 'prompt-' + lesson.id + '-' + index
+  const id = 'prompt-' + answerKey(lesson.id, index)
   return (
     <section className="practice projected-task" aria-label={'Câu ' + number}>
       <p id={id} className="question-prompt">

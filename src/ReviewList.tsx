@@ -15,7 +15,7 @@ import type { Store } from './progress'
 import { paths, tabFor } from './path'
 function label({ lesson, index }: ReviewItem) {
   const block = paths[lesson.id][tabFor(lesson, index)]
-  return block.title + ' · Câu ' + (index + 2 - block.range![0])
+  return lesson.lessonLabel + ' · ' + block.title + ' · Câu ' + (index + 2 - block.range![0])
 }
 
 export default function ReviewList({ store, items }: { store: Store; items: ReviewItem[] }) {

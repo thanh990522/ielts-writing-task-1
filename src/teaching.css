@@ -77,6 +77,17 @@
   margin: 0;
   padding: 0;
 }
+.studio .book-caption strong {
+  display: inline-block;
+  background: #ffe09a;
+  color: #123e37;
+  font-size: 12px;
+  border-radius: 6px;
+  letter-spacing: 0.2px;
+  line-height: 1.6;
+  padding-inline: 8px;
+  text-transform: none;
+}
 .studio .book-caption {
   font-size: 11px;
   line-height: 1.5;
@@ -658,6 +669,7 @@
   --edge: clamp(18px, 3.5vw, 74px);
   height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   background: #f3f8f7;
   overflow: hidden;
@@ -669,6 +681,8 @@
 }
 .presenting .reading-path {
   flex: 1;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
@@ -697,6 +711,11 @@
   font-weight: 600;
   color: #92e2d3;
   line-height: 1.6;
+}
+.show-title label > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .show-title label {
   width: fit-content;
@@ -1176,6 +1195,12 @@
   }
   .show-title label {
     font-size: 14px;
+  }
+  .show-title label > span {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
   .show-section {
     font-size: 12px;

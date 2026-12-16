@@ -1,14 +1,10 @@
 import { guideFor } from './guides.ts'
-import { introduction } from './introduction.ts'
-import { overview } from './overview.ts'
-import { dynamic } from './dynamic.ts'
-import { stationary } from './static.ts'
+import { sections } from './sections.ts'
+export { sections } from './sections.ts'
 import {
   read,
   drill,
   sample,
-  note,
-  type Flow,
   type Block,
   acid,
   diet,
@@ -21,9 +17,8 @@ import {
   goods,
   medals,
 } from './blocks.ts'
-import type { CourseLesson, Exercise } from '../course.ts'
-export const sections: Flow = { ...introduction, ...overview, ...dynamic, ...stationary }
-export function blocksFor(l: CourseLesson): Block[] {
+import { topicForQuestion, type CourseLesson, type Exercise } from '../course.ts'
+function bookBlocks(l: CourseLesson): Block[] {
   if (l.id === '9-2') {
     const [reading, practice] = sections[l.id]
     return [
@@ -31,18 +26,28 @@ export function blocksFor(l: CourseLesson): Block[] {
       { ...practice, parts: [...practice.parts, sample(l.example, 'Bài đọc')] },
     ]
   }
-  return (
-    sections[l.id] ?? [
-      read(
-        0,
-        l.tasks[0].report ? 'Chiến lược làm bài' : 'Kiến thức trọng tâm',
-        ...l.steps,
-        sample(l.example, l.tasks[0].report ? 'Đề bài' : 'Ví dụ'),
-        note(l.tip, 'Ghi nhớ'),
-      ),
-      drill(0, 'Luyện tập', 1, l.tasks.length),
-    ]
-  )
+  return sections[l.id]
+}
+
+export function blocksFor(l: CourseLesson): Block[] {
+  const blocks = bookBlocks(l).slice()
+  for (const topic of l.topics) {
+    const { title, chart, offset, tasks } = topic
+    const explanation = read(
+      0,
+      title,
+      sample(topic.steps.join('\n\n'), 'Cách làm'),
+      sample(topic.tip, 'Lưu ý'),
+    )
+    const practice = drill(
+      0,
+      (tasks[0].report ? 'Viết bài · ' : 'Thực hành · ') + title,
+      offset + 1,
+      offset + tasks.length,
+    )
+    blocks.push({ ...explanation, chart }, { ...practice, chart })
+  }
+  return blocks
 }
 export function searchText(lesson: CourseLesson) {
   return blocksFor(lesson)
@@ -103,7 +108,7 @@ export const sources: Record<string, string[]> = {
   ],
 }
 export function questionText(id: string, i: number, t: Exercise) {
-  if (t.prompt.includes('___')) return t.prompt
+  if (topicForQuestion(id, i) || t.prompt.includes('___')) return t.prompt
   const original = sources[id]?.[i]
   if (original) return id === '3-4' ? t.prompt.split('\n').slice(1).join('\n') : original
   if (id === '4-1') return 'Động từ · ' + t.prompt.split('“')[1].split('”')[0]
@@ -128,9 +133,11 @@ export function questionText(id: string, i: number, t: Exercise) {
   return t.prompt.replace(/^Bài (?:tập )?\d+[AB]? · /, '').replace(/^\d+\. /, '')
 }
 export function needsAnalysis(id: string, i: number) {
+  if (topicForQuestion(id, i)) return false
   return (id === '3-2' && i < 2) || id === '3-3' || id === '3-5'
 }
 export function optionsFor(id: string, i: number) {
+  if (topicForQuestion(id, i)) return []
   if (id === '1-1') return ['Pie chart', 'Bar chart', 'Diagram', 'Table', 'Line graph', 'Column graph']
   if (id === '1-4') return i < 8 ? ['A', 'B'] : i < 12 ? ['True', 'False'] : []
   if (id === '3-1') return ['Động', 'Tĩnh']
@@ -159,9 +166,9 @@ export const analysisNotes: Record<string, string[]> = {
 // Print exercises sometimes share a single chart across a whole set of questions.
 // Render it once, then let learners bring it back without losing their place.
 export function questionFigure(lesson: CourseLesson, block: Block, index: number) {
+  if (block.chart) return {}
   const shared = block.parts.find((p) => typeof p !== 'string' && p.kind === 'figure')
-  if (shared && typeof shared !== 'string' && shared.kind === 'figure')
-    return { reference: shared.name }
+  if (shared && typeof shared !== 'string' && shared.kind === 'figure') return { reference: shared.name }
   const plot = lesson.tasks[index].plot
   if (plot) {
     if (

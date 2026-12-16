@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { lessons } from '../src/course.ts'
+import { integratedTopics, lessons } from '../src/course.ts'
 import { blankValues, inspectBlanks, review } from '../src/review.ts'
 import { findReviews, recordResponse } from '../src/attempts.ts'
 
@@ -47,7 +47,7 @@ test('Review follows the latest attempt, keeps the previous answer during a retr
   assert.equal(findReviews(answers).length, 0)
 })
 test('A valid change in wording is not automatically treated as a mistake', () => {
-  const t = lessons.find((l) => l.id === '10-1').tasks[0]
+  const t = integratedTopics.get('10-1').tasks[0]
   const ans = 'In fact, ' + t.answer
   assert.equal(review(t, ans).same, false)
   assert.equal(findReviews({ '10-1-0': { draft: ans, submitted: ans } }).length, 0)

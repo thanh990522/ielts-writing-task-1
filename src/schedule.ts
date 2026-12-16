@@ -1,4 +1,4 @@
-import { lessons, type CourseLesson } from './course.ts'
+import { answerKey, readingKey, lessons, type CourseLesson } from './course.ts'
 import { indices, paths, tabLink } from './path.ts'
 import type { Learning } from './progress.ts'
 import type { Classroom } from './classroom.ts'
@@ -22,7 +22,8 @@ const groups = [
   ['So sánh và liên kết ý', '8-1'],
   ['Tỷ lệ và luyện viết tổng hợp', '9-1'],
 ]
-const startOf = (i: number) => lessons.findIndex((l) => l.id === (groups[i]?.[1] ?? '10-1'))
+const startOf = (i: number) =>
+  i >= groups.length ? lessons.length : lessons.findIndex((l) => l.id === groups[i][1])
 export const defaultPlan: Meeting[] = groups.map(([title, id], i) => ({
   id: 'b' + id,
   title,
@@ -37,9 +38,9 @@ export function meetingStep(m: Meeting, l: CourseLesson, steps: ReadonlySet<stri
   const blocks = paths[l.id]
   for (const [i, block] of blocks.entries()) {
     if (block.range) {
-      const q = indices(block.range).find((k) => !steps.has('q' + l.id + '-' + k))
+      const q = indices(block.range).find((k) => !steps.has('q' + answerKey(l.id, k)))
       if (q !== undefined) return tabLink(l.id, i, q) + '/buoi/' + m.id
-    } else if (!steps.has('r' + l.id + '-' + i)) return tabLink(l.id, i) + '/buoi/' + m.id
+    } else if (!steps.has('r' + readingKey(l.id, i))) return tabLink(l.id, i) + '/buoi/' + m.id
   }
   return tabLink(l.id, 0) + '/buoi/' + m.id
 }
@@ -79,7 +80,7 @@ export const stepMap = Object.fromEntries(
   lessons.map((l) => [
     l.id,
     paths[l.id].flatMap(({ range }, i) =>
-      range ? indices(range).map((q) => 'q' + l.id + '-' + q) : ['r' + l.id + '-' + i],
+      range ? indices(range).map((q) => 'q' + answerKey(l.id, q)) : ['r' + readingKey(l.id, i)],
     ),
   ]),
 )

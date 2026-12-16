@@ -1,4 +1,11 @@
-import { lessons, type CourseLesson } from './course.ts'
+import {
+  answerKey,
+  chapters,
+  integratedTopics,
+  readingKey,
+  lessons,
+  type CourseLesson,
+} from './course.ts'
 import { blocksFor } from './book/program.ts'
 import type { Learning } from './progress.ts'
 
@@ -30,8 +37,9 @@ export function currentStep(l: CourseLesson, route: string, option: string | und
 
 export function completed(l: CourseLesson, index: number, p: Learning) {
   const { range } = paths[l.id][index]
-  if (range) return indices(range).every((i) => !!p.answers[l.id + '-' + i]?.submitted)
-  return p.read?.includes(l.id + '-' + index) || p.done.includes(l.id)
+  if (range) return indices(range).every((i) => !!p.answers[answerKey(l.id, i)]?.submitted)
+  const key = readingKey(l.id, index)
+  return !!p.read?.includes(key) || p.done.includes(key.slice(0, key.lastIndexOf('-')))
 }
 export function lessonMeter(l: CourseLesson, p: Learning) {
   let total = 0,
@@ -40,7 +48,7 @@ export function lessonMeter(l: CourseLesson, p: Learning) {
     if (range) {
       for (const i of indices(range)) {
         total++
-        if (p.answers[l.id + '-' + i]?.submitted) done++
+        if (p.answers[answerKey(l.id, i)]?.submitted) done++
       }
     } else {
       total++
@@ -73,15 +81,65 @@ export function resumeLink(l: CourseLesson, p: Learning) {
     return last
   return '#hoc/' + l.id
 }
+// Keep links from the previous edition usable, including already assigned homework.
+export function canonicalLink(hash: string) {
+  const [route, id, option, ...suffix] = hash.split('/')
+  const t = integratedTopics.get(id)
+  if (route === '#chuong' && +id > chapters.length) {
+    const first = integratedTopics.get(id + '-1')
+    if (first) return tabLink(first.lessonId, first.tab)
+  }
+  if (!t || (route !== '#hoc' && route !== '#tap')) return hash
+  if (option === 'ghi-chu') return '#hoc/' + t.lessonId + '/ghi-chu'
+  const number = Number(option)
+  const target =
+    route === '#tap'
+      ? t.offset + (Number.isInteger(number) && number > 0 && number <= t.tasks.length ? number : 1)
+      : t.tab + (number === 2 ? 2 : 1)
+  return [route, t.lessonId, target, ...suffix].join('/')
+}
+
 export function restoreLearning(p: Learning) {
-  // Earlier versions stored completed lessons without individual theory steps.
+  // Rebuild read markers only for the theory that belonged to the completed lesson at the time.
   const read = new Set(p.read)
   for (const id of p.done) {
-    paths[id]?.forEach((b, i) => {
-      if (!b.range) read.add(id + '-' + i)
-    })
+    if (integratedTopics.has(id)) read.add(id + '-0')
+    else
+      paths[id]?.forEach((b, i) => {
+        if (!b.range && !b.chart) read.add(id + '-' + i)
+      })
   }
-  return reconcile({ ...p, read: [...read] })
+  const data = { ...p, read: [...read], done: [] as string[] }
+  const last = p.last && integratedTopics.get(p.last)
+  if (last) {
+    data.last = last.lessonId
+    const q = p.question?.[last.sourceId]
+    if (q !== undefined) data.question = { ...p.question, [last.lessonId]: last.offset + q }
+    data.cursor = {
+      ...p.cursor,
+      [last.lessonId]: canonicalLink(p.cursor?.[last.sourceId] ?? '#hoc/' + last.sourceId),
+    }
+  }
+  if (p.notes) {
+    const notes = { ...p.notes }
+    for (const t of integratedTopics.values()) {
+      if (!notes[t.sourceId]) continue
+      notes[t.lessonId] = [notes[t.lessonId], t.title + '\n' + notes[t.sourceId]]
+        .filter(Boolean)
+        .join('\n\n')
+      delete notes[t.sourceId]
+    }
+    data.notes = notes
+  }
+  if (p.saved?.some((n) => n >= chapters.length)) {
+    const saved = new Set(p.saved.filter((n) => n < chapters.length))
+    for (const t of integratedTopics.values()) {
+      if (p.saved.includes(Number(t.sourceId.split('-')[0]) - 1))
+        saved.add(Number(t.lessonId.split('-')[0]) - 1)
+    }
+    data.saved = [...saved]
+  }
+  return reconcile(data)
 }
 export function reconcile(p: Learning) {
   const done = lessons

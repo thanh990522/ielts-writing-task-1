@@ -21,7 +21,7 @@ const byId = (id) => lessons.find((l) => l.id === id)
 test('Every printed lesson has its own reading path within the four book units', () => {
   assert.equal(core.length, 43)
   assert.equal(
-    core.reduce((total, l) => total + l.tasks.length, 0),
+    core.reduce((total, l) => total + l.bookQuestions, 0),
     316,
   )
   assert.deepEqual(new Set(Object.keys(sections)), new Set(core.map((l) => l.id)))
@@ -36,7 +36,10 @@ test('Every printed lesson has its own reading path within the four book units',
       [...new Set(members.flatMap((l) => l.pages))],
       Array.from({ length: last - first + 1 }, (_, n) => first + n),
     )
-    const references = members.flatMap(blocksFor).map((b) => b.page)
+    const references = members
+      .flatMap(blocksFor)
+      .filter((b) => !b.chart)
+      .map((b) => b.page)
     assert.deepEqual(
       references,
       references.toSorted((a, b) => a - b),
@@ -52,7 +55,8 @@ test('Reading precedes practice and every question appears exactly once, includi
     const order = []
     for (const b of blocks) {
       assert.ok(b.title.trim())
-      if (l.pages) assert.ok(l.pages.includes(b.page), l.id)
+      if (b.chart) assert.equal(b.page, 0)
+      else assert.ok(l.pages.includes(b.page), l.id)
       if (b.range) {
         const [first, last] = b.range
         assert.ok(first <= last)

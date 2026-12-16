@@ -6,9 +6,10 @@ Khóa IELTS Academic Writing Task 1 bằng tiếng Việt, xây dựng với Rea
 
 ## Dành cho học viên
 
-- **Khóa chính** có bốn chuyên đề, chín chương, 43 bài và 316 câu. Phần **Bổ trợ** có 27 bài và 51 câu. Toàn khóa có 113 mục lý thuyết và 89 nhóm câu hỏi.
+- **Khóa học** có bốn chuyên đề, chín chương, 43 bài, 113 mục lý thuyết và 367 câu trong 89 nhóm bài tập. 27 chủ đề thực hành nằm ngay trong bài tương ứng, mỗi chủ đề gồm phần hướng dẫn và bài tập với cùng biểu đồ.
+- Các bài có số cố định theo thứ tự học, từ **Lesson 01** đến **Lesson 43**. Tìm theo số, chẳng hạn `Lesson 05`, để mở nhanh một bài.
 - Chọn **Bắt đầu học** hoặc mở mục lục chuyên đề. Dùng **Ctrl+K** hoặc **Cmd+K** để tìm nội dung. Mỗi mục có đường dẫn riêng, chẳng hạn [giới thiệu Task 1](https://thanh990522.github.io/ielts-writing-task-1/#hoc/1-1/2).
-- Chọn **Đánh dấu đã học** để ghi nhận lý thuyết hoặc dùng nút chuyển mục ở cuối phần đọc. Mỗi mục lý thuyết đã học và mỗi câu đã nộp được tính một bước. Tiến độ toàn khóa bao gồm cả bài bổ trợ. Tổng quan hiển thị tiến độ riêng của khóa chính sau khi bắt đầu.
+- Chọn **Đánh dấu đã học** để ghi nhận lý thuyết hoặc dùng nút chuyển mục ở cuối phần đọc. Mỗi mục lý thuyết đã học và mỗi câu đã nộp được tính một bước. Tổng quan và trang quản trị tính cả các phần thực hành tích hợp. Các mã tiến độ cũ được giữ nguyên, kể cả khi nội dung chuyển sang bài khác.
 - Với bài tập, nhập câu trả lời, chọn nhanh hoặc điền vào ô trống. Bấm biểu tượng mắt **Đáp án** để xem trước mà không nộp bài. Chọn **Nộp bài** để xem kết quả đối chiếu. Màu đánh dấu giúp so sánh hai cách viết. Có thể có nhiều đáp án đúng cho cùng một đề.
 - Bấm **Làm lại** để sửa câu trả lời. Mở **Lần nộp trước** để khôi phục. Mục **Câu cần ôn** đưa bạn đến chính xác câu cần sửa. Chọn **Đã hiểu** để đưa câu ra khỏi danh sách ôn.
 - **Homework** hiển thị bài được giao theo hạn nộp. Câu đã nộp trong cùng nhóm của khóa học cũng được tính. Khi hoàn thành, dùng **Tải bài làm** để gửi tệp văn bản cho giáo viên qua kênh riêng. Bạn vẫn có thể làm sau hạn.
@@ -35,9 +36,9 @@ Cấu hình lớp là tệp công khai `classroom.json` trên nhánh `gh-pages`.
 
 ### Xếp lịch và theo dõi từng buổi
 
-- Tab **Buổi học** trong [Quản trị](https://thanh990522.github.io/ielts-writing-task-1/#admin) có sẵn 14 buổi cho 43 bài chính. Sửa tên, ngày, thứ tự buổi và thứ tự bài. Có thể thêm 27 bài bổ trợ. Mỗi bài chỉ thuộc một buổi. Để chuyển bài, bỏ khỏi buổi cũ, bấm **Áp dụng**, rồi thêm vào buổi mới. Nếu chỉ có một bài trong buổi cũ, có thể xóa buổi đó. Bấm **Xuất bản** sau khi sắp xếp xong.
+- Tab **Buổi học** trong [Quản trị](https://thanh990522.github.io/ielts-writing-task-1/#admin) có sẵn 14 buổi cho 43 bài. Sửa tên, ngày, thứ tự buổi và thứ tự bài. Mỗi bài chỉ thuộc một buổi. Để chuyển bài, bỏ khỏi buổi cũ, bấm **Áp dụng**, rồi thêm vào buổi mới. Nếu chỉ có một bài trong buổi cũ, có thể xóa buổi đó. Bấm **Xuất bản** sau khi sắp xếp xong.
 - Ngày học giúp ghi nhớ lịch. Thứ tự do giáo viên sắp xếp. Việc khóa bài do tab **Bài học** điều khiển. Bài đang khóa vẫn tính vào tổng số mục của lịch. Chuyển hoặc bỏ bài khỏi lịch không xóa kết quả. Cả lớp dùng chung một lịch công khai.
-- Học viên mở [Lịch học](https://thanh990522.github.io/ielts-writing-task-1/#buoi-hoc), chọn buổi và bấm **Bắt đầu** hoặc **Học tiếp**. Khi vào từ lịch, các nút chuyển bài đi theo thứ tự buổi. Các bài Homework đang giao xuất hiện cạnh nội dung buổi tương ứng.
+- Học viên mở hồ sơ, chọn **Kết nối lớp** hoặc [Lớp học của tôi](https://thanh990522.github.io/ielts-writing-task-1/#buoi-hoc), chọn buổi và bấm **Bắt đầu** hoặc **Học tiếp**. Khi vào từ lịch, các nút chuyển bài đi theo thứ tự buổi. Các bài Homework đang giao xuất hiện cạnh nội dung buổi tương ứng.
 - Có thể thử với dữ liệu minh họa trong **Quản trị → Xem thử giao diện → Học viên**. Bản xem thử không ghi vào Google Sheets hoặc GitHub.
 
 ### Kết nối Google Sheets riêng một lần
@@ -54,7 +55,7 @@ Cấu hình lớp là tệp công khai `classroom.json` trên nhánh `gh-pages`.
 
 - Chọn **Thêm học viên**, nhập email và tên tùy chọn, lưu rồi chọn **Sao chép liên kết mời**. Gửi riêng cho đúng người. Website không tự gửi email. Học viên cần cả liên kết và địa chỉ email đã đăng ký. Đây là xác thực bằng liên kết riêng, không kiểm tra quyền sở hữu hộp thư.
 - Khi mở liên kết, học viên nhập email và chọn **Tham gia lớp**. Chỉ chọn nhập bài tự học cũ nếu đúng là bài của mình. Mỗi hồ sơ trên máy có vùng lưu bài riêng. Chỉ chọn ghi nhớ kết nối trên máy cá nhân. Trên máy dùng chung, nên dùng cửa sổ riêng tư và đóng sau khi đã đồng bộ.
-- **Lịch học** gộp các mục đã học và câu từng nộp trên các thiết bị. Từng bước được tính một lần kể cả khi làm lại. Các bài tự học ngoài lịch không tính vào tỷ lệ lớp. Kết quả này thể hiện hoạt động do thiết bị báo về, không phải điểm số hay căn cứ chống gian lận. Học viên vẫn xem bài viết, nội dung phản hồi và bản nháp trên máy đã làm bài.
+- **Lớp học của tôi** gộp các mục đã học và câu từng nộp trên các thiết bị. Từng bước được tính một lần kể cả khi làm lại. Các bài tự học ngoài lịch không tính vào tỷ lệ lớp. Kết quả này thể hiện hoạt động do thiết bị báo về, không phải điểm số hay căn cứ chống gian lận. Học viên vẫn xem bài viết, nội dung phản hồi và bản nháp trên máy đã làm bài.
 - Giáo viên có thể lọc theo buổi, tìm email hoặc tên, lọc trạng thái rồi chọn một học viên để xem lý thuyết, câu đã nộp và Homework. Bảng làm mới mỗi phút khi trang mở. Dùng **Làm mới** để kiểm tra ngay. **Đổi liên kết** hoặc sửa email sẽ thu hồi liên kết cũ, giữ tiến độ và cần gửi liên kết mới. **Xóa** xóa dòng dữ liệu và thu hồi quyền của người đó. Lịch sử phiên bản của Google Sheets có thể giữ bản cũ.
 - Khi mất mạng, giữ trang mở hoặc vào lại lớp bằng cùng liên kết trên thiết bị có bài làm. Có thể chọn **Đồng bộ** hoặc **Tải báo cáo** rồi gửi riêng tệp JSON cho giáo viên. Giáo viên dùng **Nhập báo cáo** sau khi kết nối Google Sheets. Tệp chỉ gồm mã học viên, mã bước và chữ ký. Báo cáo từ liên kết đã đổi sẽ bị từ chối.
 - Bảng lưu email, tên, mã và mã mời, thời gian tạo, tham gia, lần cuối thêm tiến độ cùng danh sách mã bước. Ứng dụng có giới hạn theo hạn mức Google Apps Script của tài khoản triển khai. Chỉ thu thập dữ liệu khi được phép và xóa khi hết nhu cầu.
@@ -90,7 +91,7 @@ Bản tự học độc lập có thể tạo bằng `npm run offline -- /duong/
 - `src/book/guides.ts` chứa sơ đồ, công thức và ví dụ cho từng mục lý thuyết. `src/book/Guide.tsx` và `src/Presentation.tsx` hiển thị nội dung và điều khiển trình chiếu. `tests/guides.test.mjs` kiểm tra liên kết giữa các mục, công thức và hình minh họa.
 
 - `src/book/` chứa nội dung theo bốn bài, ánh xạ trang in và câu hỏi, hình minh họa và bảng tiêu chí trong sách. `tests/flow.test.mjs` kiểm tra thứ tự, phạm vi trang và câu hỏi.
-- `src/opening.ts`, `src/textbook.ts`, `src/keys.ts` và `src/samples.ts` chứa lộ trình theo sách, câu hỏi và bài mẫu. `src/course.ts` ghép lộ trình và các bài bổ trợ.
+- `src/opening.ts`, `src/textbook.ts`, `src/keys.ts` và `src/samples.ts` chứa lộ trình theo sách, câu hỏi và bài mẫu. `src/course.ts` phân bổ 27 chủ đề thực hành vào các bài và giữ mã lưu câu trả lời.
 - `src/plots.ts`, `src/Plot.tsx` và `src/Charts.tsx` chứa số liệu và giao diện tương tác.
 - `src/path.ts` quản lý đường dẫn, bước học và tiến độ. `src/classroom.ts`, `src/school.tsx`, `src/adminApi.ts`, `src/Admin.tsx` và `src/Homework.tsx` xử lý cấu hình và quản trị lớp. `tests/classroom.test.mjs` kiểm tra điều hướng, đóng mở bài, hạn nộp, tiến độ và giao tiếp qua API GitHub mô phỏng.
 - `src/Study.tsx`, `src/Practice.tsx`, `src/review.ts` và `src/progress.ts` xử lý bài nộp, phản hồi và tiến độ.

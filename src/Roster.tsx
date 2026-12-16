@@ -19,7 +19,7 @@ import {
   X,
 } from 'lucide-react'
 import code from '../apps-script/Code.gs?raw'
-import { twoDigits } from './course'
+import { answerKey, twoDigits } from './course'
 import { assigned, formatDue, type Classroom } from './classroom'
 import { indices, paths } from './path'
 import { members, planOf, stepMap, tally } from './schedule'
@@ -637,7 +637,7 @@ function Dashboard({
                         return (
                           <div key={l.id}>
                             <span>
-                              {l.title} {data.closed.includes(l.id) && '· Đã đóng'}
+                              {l.numberedTitle} {data.closed.includes(l.id) && '· Đã đóng'}
                             </span>
                             <small>
                               {item.read}/{item.theory} mục · {item.submitted}/{item.questions} câu
@@ -653,7 +653,7 @@ function Dashboard({
                             <div key={h.id}>
                               <b>Homework · {h.title}</b>
                               <small>
-                                {items.filter((q) => done.has('q' + h.lesson + '-' + q)).length}/
+                                {items.filter((q) => done.has('q' + answerKey(h.lesson, q))).length}/
                                 {items.length} câu
                               </small>
                             </div>

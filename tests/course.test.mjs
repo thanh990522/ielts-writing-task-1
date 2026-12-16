@@ -1,19 +1,20 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { lessons, taskCount } from '../src/course.ts'
+import { answerKey, integratedTopics, lessons, taskCount } from '../src/course.ts'
 import { differences, review, words } from '../src/review.ts'
 
-const exercise = (lesson, index) => lessons.find((l) => l.id === lesson).tasks[index]
+const exercise = (id, index) =>
+  (integratedTopics.get(id) ?? lessons.find((l) => l.id === id)).tasks[index]
 
 test('Every prompt has a usable answer and a unique progress key', () => {
   const keys = new Set()
   for (const lesson of lessons) {
     lesson.tasks.forEach((task, index) => {
-      keys.add(lesson.id + '-' + index)
+      keys.add(answerKey(lesson.id, index))
       assert.ok(task.why && task.prompt && task.answer)
       if (task.report) assert.ok(words(task.answer).length >= 150)
       assert.deepEqual(review(task, task.answer), { same: true, issues: [], missing: [] })
-      if (lesson.pages) return
+      if (index < lesson.bookQuestions) return
       const variant = review(task, 'Indeed, ' + task.answer)
       assert.deepEqual(variant.issues, [], lesson.id)
       assert.deepEqual(variant.missing, [], lesson.id)
@@ -105,4 +106,16 @@ test('Report dates can be paraphrased and decimal percentages stay distinct', ()
   const data = { answer: 'The rate rose to 3.5%.', concepts: [] }
   assert.match(review(data, 'The rate rose to 35%.').issues[0], /3\.5%/)
   assert.match(review(data, 'The rate is predicted to rose to 3.5%.').issues[0], /nguyên thể/)
+})
+
+test('Lesson labels follow the course order across chapters and keep saved IDs intact', () => {
+  assert.equal(lessons.length, 43)
+  for (const [i, lesson] of lessons.entries()) {
+    assert.equal(lesson.lessonLabel, 'Lesson ' + String(i + 1).padStart(2, '0'))
+    assert.equal(lesson.numberedTitle, lesson.lessonLabel + ' · ' + lesson.title)
+  }
+  assert.equal(lessons.find((l) => l.id === '7-3').lessonLabel, 'Lesson 33')
+  assert.equal(lessons.find((l) => l.id === '7-2').lessonLabel, 'Lesson 34')
+  assert.equal(lessons.at(-1).lessonLabel, 'Lesson 43')
+  assert.ok(!lessons.some((l) => integratedTopics.has(l.id)))
 })

@@ -48,7 +48,7 @@ export function SessionPlan({
       <div className="session-heading">
         <div>
           <small>IELTS WITH HCT · WRITING TASK 1</small>
-          <h1>Lịch học theo buổi</h1>
+          <h1>Lớp học của tôi</h1>
         </div>
         <span>
           <CircleCheck />
@@ -115,7 +115,7 @@ export function SessionPlan({
                   </a>
                 )}
               </div>
-              {detail.map((l, i) => {
+              {detail.map((l) => {
                 const stat = tally([l.id], enrollment.steps),
                   locked = !open(l.id)
                 return (
@@ -125,7 +125,10 @@ export function SessionPlan({
                     href={locked ? undefined : meetingStep(active, l, enrollment.steps)}
                     aria-disabled={locked}
                   >
-                    <span>{stat.percent === 100 ? <CircleCheck /> : twoDigits(i + 1)}</span>
+                    <span>
+                      {stat.percent === 100 ? <CircleCheck /> : null}
+                      {l.lessonLabel}
+                    </span>
                     <div>
                       <b>{l.title}</b>
                       <small>
@@ -271,9 +274,7 @@ export function Planner({
         <div>
           {m.lessons.map((key, i) => (
             <div key={key} className="plan-row">
-              <div>
-                {i + 1}. {lessonById.get(key)?.title}
-              </div>
+              <div>{lessonById.get(key)?.numberedTitle}</div>
               <Order
                 index={i}
                 size={m.lessons.length}
@@ -306,7 +307,7 @@ export function Planner({
                   <optgroup key={i} label={twoDigits(i + 1) + ' · ' + c.title}>
                     {choices.map((l) => (
                       <option key={l.id} value={l.id}>
-                        {l.title}
+                        {l.numberedTitle}
                       </option>
                     ))}
                   </optgroup>
@@ -357,7 +358,7 @@ export function Planner({
             <details>
               <summary>Xem các bài</summary>
               {members(m).map((l) => (
-                <small key={l.id}>{l.title}</small>
+                <small key={l.id}>{l.numberedTitle}</small>
               ))}
             </details>
           </div>

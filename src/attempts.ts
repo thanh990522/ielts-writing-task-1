@@ -1,4 +1,4 @@
-import { lessons, type Exercise } from './course.ts'
+import { answerKey, lessons, type Exercise } from './course.ts'
 import { review } from './review.ts'
 
 export type Response = {
@@ -31,7 +31,7 @@ export function reviewReason(task: Exercise, answer?: Response) {
 export function findReviews(answers: Record<string, Response>) {
   return lessons.flatMap((lesson) =>
     lesson.tasks.flatMap((task, index) => {
-      const id = lesson.id + '-' + index
+      const id = answerKey(lesson.id, index)
       const response = answers[id]
       const reason = reviewReason(task, response)
       return reason ? [{ lesson, index, id, task, reason, editing: !response.submitted }] : []

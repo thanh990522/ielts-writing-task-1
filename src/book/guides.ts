@@ -368,8 +368,7 @@ const guides: Record<string, Guide> = {
   '3-6/0': {
     title: 'Sơ đồ quy trình',
     rule: 'The process begins with + N + and ends with + N',
-    example:
-      'The process begins with data collection and ends with the broadcast of weather forecasts.',
+    example: 'The process begins with data collection and ends with the broadcast of weather forecasts.',
     points: [
       ['Điểm đầu', 'Thu dữ liệu từ ba nguồn'],
       ['Ở giữa', 'Phân tích và lập dự báo'],
@@ -414,8 +413,7 @@ const guides: Record<string, Guide> = {
   '3-7/0': {
     title: 'Tự kiểm tra đoạn khái quát',
     rule: 'Overall, + xu hướng chính + khác biệt nổi bật',
-    example:
-      'Both immigration and emigration rose overall, but immigration remained higher throughout.',
+    example: 'Both immigration and emigration rose overall, but immigration remained higher throughout.',
     points: [
       ['Chọn đúng cách đọc', 'Xu hướng, thứ hạng, giai đoạn hay vị trí?'],
       ['Chọn hai ý', 'Mỗi ý phải đúng với toàn bộ hình'],
@@ -1169,7 +1167,7 @@ const extra: Record<string, Pick<Guide, 'rule' | 'points'>> = {
 }
 
 export function guideFor(lesson: CourseLesson, tab: number): Guide | undefined {
-  const supplement = extra[lesson.id]
-  if (supplement && tab === 0) return { title: lesson.title, example: lesson.example, ...supplement }
+  const topic = lesson.topics.find((t) => t.tab === tab)
+  if (topic) return { title: topic.title, example: topic.example, ...extra[topic.sourceId] }
   return guides[lesson.id + '/' + tab]
 }

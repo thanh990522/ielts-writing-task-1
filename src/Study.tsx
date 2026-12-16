@@ -17,7 +17,7 @@ import {
   ChevronLeft,
   Trophy,
 } from 'lucide-react'
-import { lessons, chapters, twoDigits, type CourseLesson } from './course'
+import { answerKey, readingKey, lessons, chapters, twoDigits, type CourseLesson } from './course'
 import { recordDay, type Store } from './progress'
 import { bookUnit, units } from './book/blocks'
 import { Parts } from './book/Parts'
@@ -87,13 +87,8 @@ function Syllabus({ lesson, store }: { lesson: CourseLesson; store: Store }) {
                   href={locked ? undefined : resumeLink(l, store.progress)}
                   aria-disabled={locked}
                 >
-                  {locked ? (
-                    <LockKeyhole />
-                  ) : meter.done === meter.total ? (
-                    <CircleCheck />
-                  ) : (
-                    <span>{twoDigits(l.index + 1)}</span>
-                  )}
+                  <span>{l.lessonLabel}</span>
+                  {locked ? <LockKeyhole /> : meter.done === meter.total ? <CircleCheck /> : null}
                   <div>
                     {l.title}
                     {meter.done > 0 && meter.done < meter.total && (
@@ -131,7 +126,7 @@ export default function Study({
   const order = meeting ? members(meeting) : lessons
   const suffix = meeting ? '/buoi/' + meeting.id : ''
   const first = (key: string) => '#hoc/' + key + (meeting ? '/1' + suffix : '')
-  const homeLabel = meeting ? 'Về lịch học' : 'Về tổng quan'
+  const homeLabel = meeting ? 'Về lớp học' : 'Về tổng quan'
   const { progress, update } = store
   const { id, chapterIndex, tasks } = lesson
   const unitIndex = bookUnit(chapterIndex)
@@ -190,17 +185,17 @@ export default function Study({
     inHomework ? assignmentLink(inHomework, n) : tabLink(id, tab, n) + suffix
   const hrefFor = (i: number) => {
     const r = blocks[i].range
-    const n = r ? indices(r).find((k) => !progress.answers[id + '-' + k]?.submitted) : undefined
+    const n = r ? indices(r).find((k) => !progress.answers[answerKey(id, k)]?.submitted) : undefined
     return tabLink(id, i, n) + suffix
   }
   const picture = activeQ !== undefined ? questionFigure(lesson, block, activeQ) : {}
   const chartName = picture.reference || picture.figure
   const directions = block.parts.filter((p) => typeof p === 'string' || p.kind !== 'figure')
-  const illustrated = !!chartName || !lesson.pages
+  const illustrated = !!chartName || !!block.chart
   const intro = directions.filter((p) => typeof p === 'string')
   const aids = directions.filter((p) => typeof p !== 'string')
   const split = illustrated || aids.length > 0
-  const notes = id === '2-3' ? intro : directions
+  const notes = !block.chart && id === '2-3' ? intro : directions
   const before =
     activeQ !== undefined && activeQ > numbers[0]
       ? linkQ(activeQ - 1)
@@ -236,7 +231,7 @@ export default function Study({
     !moreQuestions &&
     !inHomework &&
     firstMissing === tab &&
-    numbers.find((k) => !progress.answers[id + '-' + k]?.submitted) === q
+    numbers.find((k) => !progress.answers[answerKey(id, k)]?.submitted) === q
   const action = focusAnswer
     ? 'Nhập đáp án'
     : moreQuestions
@@ -254,7 +249,7 @@ export default function Study({
               : 'Hoàn thành bài'
   const markRead = () => {
     if (!range && !completed(lesson, tab, progress))
-      update({ read: [...(progress.read || []), id + '-' + tab], dates: recordDay(progress.dates) })
+      update({ read: [...(progress.read || []), readingKey(id, tab)], dates: recordDay(progress.dates) })
   }
   const jump = () => {
     markRead()
@@ -302,7 +297,7 @@ export default function Study({
           <div className="show-title">
             <small>{unit?.name ?? lesson.chapter.title}</small>
             <label>
-              {lesson.title}
+              <span>{lesson.numberedTitle}</span>
               <ChevronDown />
               <select
                 aria-label="Chọn bài trình chiếu"
@@ -319,7 +314,7 @@ export default function Study({
                       .filter((l) => l.chapterIndex === i)
                       .map((l) => (
                         <option key={l.id} disabled={closed.includes(l.id)} value={l.id}>
-                          {l.title}
+                          {l.numberedTitle}
                         </option>
                       ))}
                   </optgroup>
@@ -353,9 +348,7 @@ export default function Study({
             <ArrowLeft />
             {meeting
               ? 'Buổi ' + twoDigits(planOf(school).indexOf(meeting) + 1)
-              : unit
-                ? 'Chuyên đề ' + twoDigits(unitIndex + 1)
-                : 'Bổ trợ'}
+              : 'Chuyên đề ' + twoDigits(unitIndex + 1)}
           </a>
           <ChevronRight />
           <a href={'#chuong/' + (chapterIndex + 1)}>{lesson.chapter.title}</a>
@@ -374,7 +367,7 @@ export default function Study({
       </div>
       <div className="lesson-banner">
         <div className="book-caption">
-          {unit?.en ?? lesson.chapter.title} · Bài {twoDigits(lesson.index + 1)}
+          <strong>{lesson.lessonLabel}</strong> · {unit?.en ?? lesson.chapter.title}
         </div>
         <h1>{lesson.title}</h1>
         <div className="path-label">
@@ -449,6 +442,7 @@ export default function Study({
                 const name = nameOf(i)
                   .replace(/^\d+(?:\.\d+)*\.\s*/, '')
                   .replace(/^Bài tập (\d+) · /, '$1. ')
+                  .replace(/^(?:Thực hành|Viết bài) · /, '')
                 return (
                   <a
                     key={i}
@@ -525,19 +519,19 @@ export default function Study({
               <>
                 <div className="guide-heading">
                   <h2>{block.title}</h2>
-                  {id === '2-3' && <Extras lesson={lesson} block={block} />}
+                  {!block.chart && id === '2-3' && <Extras lesson={lesson} block={block} />}
                   <Reminder lesson={lesson} tab={tab} />
                 </div>
                 <div className={'drill-grid' + (split ? ' split' : '')}>
                   {split && (
                     <div className="drill-left">
-                      {id === '9-2' ? (
+                      {!block.chart && id === '9-2' ? (
                         <ReadingPassage text={lesson.example} />
                       ) : illustrated ? (
                         <Gallery
                           key={chartName ?? lesson.id}
                           names={chartName ? [chartName] : undefined}
-                          lesson={lesson}
+                          chart={block.chart}
                         />
                       ) : (
                         <Parts items={aids} />
@@ -550,7 +544,7 @@ export default function Study({
                     {numbers.length > 1 && (
                       <nav className="question-selector" aria-label="Chọn câu">
                         {numbers.map((n, j) => {
-                          const response = progress.answers[id + '-' + n],
+                          const response = progress.answers[answerKey(id, n)],
                             warn = !presenting && reviewReason(tasks[n], response)
                           return (
                             <a
@@ -627,7 +621,7 @@ export default function Study({
               </span>
               {nextLesson && (
                 <a className="text" href={finishLink}>
-                  Tiếp theo · {nextLesson.title}
+                  Tiếp theo · {nextLesson.numberedTitle}
                   <ChevronRight />
                 </a>
               )}
@@ -656,7 +650,7 @@ export default function Study({
                         : nextLesson
                           ? 'Bài tiếp'
                           : meeting
-                            ? 'Lịch học'
+                            ? 'Lớp học'
                             : 'Tổng quan'}
                 </span>
                 <ArrowRight />
@@ -677,7 +671,7 @@ export default function Study({
           )}
           {!presenting && lastTab && !moreQuestions && !inHomework && remaining && (
             <a className="skip-lesson text" href={finishLink}>
-              Học sau · {nextLesson?.title || homeLabel} <ArrowUpRight />
+              Học sau · {nextLesson?.numberedTitle || homeLabel} <ArrowUpRight />
             </a>
           )}
         </div>

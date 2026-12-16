@@ -1,3 +1,4 @@
+import { sections } from './book/sections.ts'
 import { openingChapters, dynamicStart } from './opening.ts'
 import { bodyChapters, staticChapters } from './textbook.ts'
 
@@ -864,29 +865,115 @@ function report(
   }
 }
 
-const core = [
+export const chapters = [
   ...openingChapters,
   ...bodyChapters.map((chapter, i) =>
     i === 0 ? { ...chapter, lessons: [...dynamicStart, ...chapter.lessons] } : chapter,
   ),
   ...staticChapters,
 ]
-export const bookLength = core.length
-export const chapters = [...core, ...supplemental]
-export const lessons = chapters.flatMap((chapter, chapterIndex) =>
-  // Keep existing progress IDs while placing the antonyms exercise before exercise 3.
-  (chapterIndex === 6 ? [0, 2, 1, 3] : chapter.lessons.map((_, i) => i)).map((sourceIndex, index) => {
-    const lesson = chapter.lessons[sourceIndex]
+
+// Each former topic contributes a theory/practice pair inside the relevant book lesson.
+// Keep the previous IDs only for stored answers, shared links and Google Sheets.
+const combinedTitles: Record<string, string> = {
+  '2-5': 'Luyện viết mở bài cho một và hai biểu đồ',
+  '6-3': 'Luyện viết tổng hợp · Biểu đồ động',
+  '7-4': 'So sánh giá cà phê và các nhóm cột',
+  '8-4': 'Liên kết số liệu trong bảng và biểu đồ kết hợp',
+  '9-1': 'Tỷ lệ, phân số và đối tượng so sánh',
+  '9-4': 'Luyện viết tổng hợp · Bảng, biểu đồ và bản đồ',
+}
+const placement: Record<string, string[]> = {
+  '2-2': ['16-2'], // Transform sentences into the passive
+  '2-3': ['10-1'], // Identify the four pieces of data in the prompt
+  '2-5': ['15-1'], // Introduce graphs with two units
+  '3-1': ['10-2'],
+  '3-3': ['12-1'],
+  '3-4': ['13-1'],
+  '3-5': ['14-1', '14-2'],
+  '3-6': ['16-1', '17-1'],
+  '3-7': ['15-2'],
+  '4-1': ['11-1'],
+  '4-2': ['11-2'],
+  '5-3': ['17-2'], // Changes on a map and the correct tense
+  '6-1': ['10-3'],
+  '6-2': ['11-3'],
+  '6-3': ['18-1'], // Full line graph report
+  '7-2': ['12-2'],
+  '7-4': ['12-3'],
+  '8-3': ['16-3'], // Sequencing process stages
+  '8-4': ['14-3', '15-3'],
+  '9-1': ['13-2'],
+  '9-3': ['13-3', '18-2'], // Pie charts and household budgets
+  '9-4': ['17-3', '18-3'], // Grouping features and a full map report
+}
+const sourceTopics = new Map(
+  supplemental.flatMap((ch, i) =>
+    ch.lessons.map((item, j) => {
+      const sourceId = i + 10 + '-' + (j + 1)
+      return [sourceId, { ...item, chart: item.chart ?? ch.chart, sourceId }] as const
+    }),
+  ),
+)
+
+export const twoDigits = (n: number) => String(n).padStart(2, '0')
+export const lessons = chapters
+  .flatMap((chapter, chapterIndex) =>
+    // Keep existing progress IDs while placing the antonyms exercise before exercise 3.
+    (chapterIndex === 6 ? [0, 2, 1, 3] : chapter.lessons.map((_, i) => i)).map((sourceIndex, index) => {
+      const lesson = chapter.lessons[sourceIndex]
+      const id = `${chapterIndex + 1}-${sourceIndex + 1}`
+      const tasks = lesson.tasks.slice()
+      const topics = (placement[id] ?? []).map((key, i) => {
+        const source = sourceTopics.get(key)!
+        const topic = { ...source, lessonId: id, offset: tasks.length, tab: sections[id].length + i * 2 }
+        tasks.push(...source.tasks)
+        return topic
+      })
+      return {
+        ...lesson,
+        title: combinedTitles[id] ?? lesson.title,
+        id,
+        topics,
+        tasks,
+        bookQuestions: lesson.tasks.length,
+        index,
+        chapterIndex,
+        chapter,
+        chart: lesson.chart ?? chapter.chart,
+      }
+    }),
+  )
+  .map((lesson, order) => {
+    // Number the full teaching sequence once. Filtering and class plans must not renumber lessons.
+    const lessonLabel = 'Lesson ' + twoDigits(order + 1)
     return {
       ...lesson,
-      id: `${chapterIndex + 1}-${sourceIndex + 1}`,
-      index,
-      chapterIndex,
-      chapter,
-      chart: lesson.chart ?? chapter.chart,
+      lessonNumber: order + 1,
+      lessonLabel,
+      numberedTitle: lessonLabel + ' · ' + lesson.title,
     }
-  }),
-)
+  })
 export type CourseLesson = (typeof lessons)[number]
+export function lessonRange(group: CourseLesson[]) {
+  if (!group.length) return ''
+  if (group.length === 1) return group[0].lessonLabel
+  return group[0].lessonLabel + '–' + twoDigits(group.at(-1)!.lessonNumber)
+}
 export const taskCount = lessons.reduce((sum, lesson) => sum + lesson.tasks.length, 0)
-export const twoDigits = (n: number) => String(n).padStart(2, '0')
+
+export const integratedTopics = new Map(
+  lessons.flatMap((l) => l.topics.map((t) => [t.sourceId, t] as const)),
+)
+const lessonTopics = new Map(lessons.map((l) => [l.id, l.topics]))
+export function topicForQuestion(id: string, i: number) {
+  return lessonTopics.get(id)?.find((t) => i >= t.offset && i < t.offset + t.tasks.length)
+}
+export function answerKey(id: string, index: number) {
+  const t = topicForQuestion(id, index)
+  return t ? t.sourceId + '-' + (index - t.offset) : id + '-' + index
+}
+export function readingKey(id: string, tab: number) {
+  const t = lessonTopics.get(id)?.find((t) => t.tab === tab)
+  return t ? t.sourceId + '-0' : id + '-' + tab
+}

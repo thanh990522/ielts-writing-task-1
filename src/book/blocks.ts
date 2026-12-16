@@ -1,3 +1,4 @@
+import type { Chart } from '../course.ts'
 export const units = [
   {
     name: 'Cách viết đoạn mở bài',
@@ -42,7 +43,13 @@ export const visual = (
 export type Part =
   | string
   | ReturnType<typeof sample | typeof note | typeof list | typeof table | typeof figure | typeof visual>
-export type Block = { page: number; title: string; parts: Part[]; range?: [number, number] }
+export type Block = {
+  chart?: Chart
+  page: number
+  title: string
+  parts: Part[]
+  range?: [number, number]
+}
 export type Flow = Record<string, Block[]>
 export const read = (page: number, title: string, ...parts: Part[]): Block => ({ page, title, parts })
 // Ranges use the one-based question numbers in each lesson. Progress keys stay stable across revisions.

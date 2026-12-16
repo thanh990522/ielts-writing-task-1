@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, ClipboardCheck, CalendarDays, Download, Clock, ChevronRight } from 'lucide-react'
-import { lessons } from './course'
+import { answerKey, lessons } from './course'
 import { paths, indices, tabLink } from './path'
 import type { Store } from './progress'
 import { assigned, assignmentLink, formatDue, statsFor, type Assignment } from './classroom'
@@ -14,10 +14,10 @@ export function DownloadAnswers({ assignment: h, store }: { assignment: Assignme
     const data = [
       h.title,
       store.progress.name,
-      l.title,
+      l.numberedTitle,
       block.title,
       ...indices(block.range!).map((i, n) => {
-        const answer = store.progress.answers[l.id + '-' + i]
+        const answer = store.progress.answers[answerKey(l.id, i)]
         return [
           'Câu ' + (n + 1) + ' · ' + questionText(l.id, i, l.tasks[i]),
           answer?.analysis,
@@ -101,6 +101,7 @@ export function Homework({ store }: { store: Store }) {
             </span>
           </div>
           <h3>{h.title}</h3>
+          <small>{lessons.find((l) => l.id === h.lesson)?.numberedTitle}</small>
           <p>{h.instructions}</p>
           <div className="hw-meter">
             <progress aria-label="Số câu đã nộp" value={done} max={total} />
@@ -125,7 +126,7 @@ export function Homework({ store }: { store: Store }) {
               <a key={l.id + '-' + i} href={tabLink(l.id, i)}>
                 <span>
                   <small>
-                    {l.chapter.title} · {indices(b.range!).length} câu
+                    {l.lessonLabel} · {l.chapter.title} · {indices(b.range!).length} câu
                   </small>
                   {l.title}
                 </span>

@@ -21,7 +21,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react'
-import type { CourseLesson } from '../course'
+import type { Chart, CourseLesson } from '../course'
 import { plots } from '../plots'
 import { paths, tabLink } from '../path'
 import { useSchool } from '../school'
@@ -68,19 +68,13 @@ export function Sheet({
   )
 }
 
-export const Gallery = memo(function Gallery({
-  names,
-  lesson,
-}: {
-  names?: string[]
-  lesson: CourseLesson
-}) {
+export const Gallery = memo(function Gallery({ names, chart }: { names?: string[]; chart?: Chart }) {
   const [page, set] = useState(0)
-  if (!lesson.pages)
+  if (chart)
     return (
       <div className="gallery lesson-figure">
         <Suspense fallback={<p>Đang mở hình…</p>}>
-          <ChartPanel kind={lesson.chart} />
+          <ChartPanel kind={chart} />
         </Suspense>
       </div>
     )
@@ -205,16 +199,18 @@ function Extras({ lesson, block }: { lesson: CourseLesson; block: Block }) {
       typeof p !== 'string' &&
       (p.kind === 'table' || p.kind === 'sample' || (p.kind === 'visual' && p.name === 'fraction')),
   )
-  if (lesson.id === '6-1')
+  if (!block.chart && lesson.id === '6-1')
     articles.push({ kind: 'sample', text: lesson.tasks[0].answer, label: 'Bài viết hoàn chỉnh' })
-  if (!articles.length || !lesson.pages) return null
-  const label = block.range
-    ? 'Đề đầy đủ'
-    : lesson.id === '6-1' || lesson.id === '9-2'
-      ? 'Bài mẫu'
-      : articles.some((p) => typeof p !== 'string' && p.kind === 'table')
-        ? 'Bảng tra cứu'
-        : 'Thêm ví dụ'
+  if (!articles.length) return null
+  const label = block.chart
+    ? 'Cách làm'
+    : block.range
+      ? 'Đề đầy đủ'
+      : lesson.id === '6-1' || lesson.id === '9-2'
+        ? 'Bài mẫu'
+        : articles.some((p) => typeof p !== 'string' && p.kind === 'table')
+          ? 'Bảng tra cứu'
+          : 'Thêm ví dụ'
   return (
     <>
       <button className="guide-ref" onClick={() => set(true)}>
@@ -243,7 +239,8 @@ export function GuideHeading({ lesson, tab }: { lesson: CourseLesson; tab: numbe
 export function LessonGuide({ lesson, tab }: { lesson: CourseLesson; tab: number }) {
   const guide = guideFor(lesson, tab)!
   const { diagram, charts } = guide
-  const hasChart = !!charts || !lesson.pages
+  const chart = paths[lesson.id][tab].chart
+  const hasChart = !!charts || !!chart
   const visual = diagram === 'types' || diagram === 'trends' || diagram === 'bands'
   return (
     <div
@@ -253,7 +250,7 @@ export function LessonGuide({ lesson, tab }: { lesson: CourseLesson; tab: number
       }
     >
       {hasChart ? (
-        <Gallery names={charts} lesson={lesson} />
+        <Gallery names={charts} chart={chart} />
       ) : visual ? (
         <Visual name={diagram} />
       ) : diagram === 'map' ? (

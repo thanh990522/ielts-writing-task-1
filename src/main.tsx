@@ -11,7 +11,7 @@ import {
 import { createRoot } from 'react-dom/client'
 import {
   LayoutDashboard,
-  CalendarDays,
+  Users,
   CloudOff,
   ListRestart,
   BookOpen,
@@ -28,13 +28,7 @@ import {
   ChevronRight,
   ArrowRight,
   ArrowLeft,
-  ChartNoAxesColumn,
-  ChartPie,
-  ChartLine,
-  Table2,
   Layers3,
-  Workflow,
-  Map,
   GraduationCap,
   BookOpenText,
   LayoutGrid,
@@ -48,14 +42,30 @@ import {
   Target,
   SlidersHorizontal,
 } from 'lucide-react'
-import { bookLength, chapters, lessons, taskCount, twoDigits, type CourseLesson } from './course'
+import {
+  answerKey,
+  chapters,
+  lessons,
+  taskCount,
+  twoDigits,
+  lessonRange,
+  type CourseLesson,
+} from './course'
 import { useProgress, streak, type Store } from './progress'
 import Study, { ClosedLesson } from './Study'
 import ReviewList from './ReviewList'
 import { findReviews } from './attempts'
 import { School, useSchool } from './school'
 import { assigned, statsFor, formatDue, assignmentLink } from './classroom'
-import { nextLessonIn, resumeLink, progressOf, lessonMeter, currentStep } from './path'
+import {
+  canonicalLink,
+  tabLink,
+  nextLessonIn,
+  resumeLink,
+  progressOf,
+  lessonMeter,
+  currentStep,
+} from './path'
 import { useEnrollment, loadAccess, profileId } from './Enrollment'
 import { SessionPlan } from './Meetings'
 import { planOf } from './schedule'
@@ -74,22 +84,18 @@ import { usePresentation } from './Presentation'
 import { units, bookUnit } from './book/blocks'
 import { searchText } from './book/program'
 
-const bookLessons = lessons.filter((l) => l.pages)
-const bookQuestions = bookLessons.reduce((sum, l) => sum + l.tasks.length, 0)
 const titles = ['Mở bài', 'Đoạn khái quát', 'Biểu đồ động', 'Biểu đồ tĩnh']
 const unitStyle = (index: number) => styleFor([0, 2, 3, 4][index])
 
 const Admin = lazy(() => import('./Admin'))
 const links = [
   ['tong-quan', 'Tổng quan', LayoutDashboard],
-  ['buoi-hoc', 'Lịch học', CalendarDays],
   ['luyen-tap', 'Luyện tập', PencilLine],
   ['homework', 'Homework', ClipboardList],
   ['on-lai', 'Câu cần ôn', ListRestart],
   ['da-luu', 'Đã lưu', Bookmark],
   ['ghi-chu', 'Ghi chú', NotebookPen],
 ] as const
-const kinds = [ChartLine, ChartNoAxesColumn, ChartPie, Table2, Layers3, Workflow, Map]
 const theme = [
   ['#007c70', '#d6f6ed'],
   ['#2368bc', '#dfedff'],
@@ -101,7 +107,7 @@ const theme = [
   ['#c55042', '#ffe5df'],
   ['#98721a', '#fff2c8'],
 ]
-const filters = ['Tất cả chương', 'Chưa học', 'Đang học', 'Đã hoàn thành', 'Khóa chính', 'Bổ trợ']
+const filters = ['Tất cả chương', 'Chưa học', 'Đang học', 'Đã hoàn thành', 'Theo chuyên đề']
 const styleFor = (index: number) =>
   ({
     '--accent': theme[index % 9][0],
@@ -173,23 +179,6 @@ function Sidebar({
             </a>
           ))}
         </div>
-        <details className="formats-more" open={current >= bookLength}>
-          <summary>
-            DẠNG BÀI BỔ TRỢ <ChevronDown size={15} />
-          </summary>
-          <div className="side-links formats">
-            {kinds.map((Icon, i) => (
-              <a
-                href={pathFor(i + 1 + bookLength)}
-                key={i}
-                className={current === i + 1 + bookLength ? 'active' : ''}
-              >
-                <Icon color={theme[i + 1][0]} />
-                {chapters[i + 1 + bookLength].title}
-              </a>
-            ))}
-          </div>
-        </details>
         <div className="side-links resources">
           <a href="#admin" className={route === 'admin' ? 'active' : ''}>
             <ShieldCheck />
@@ -234,11 +223,11 @@ function Hero({ store }: { store: Store }) {
           </span>
           <span>
             <BookOpen />
-            {bookLessons.length} bài học
+            {lessons.length} bài học
           </span>
           <span>
             <PencilLine />
-            {bookQuestions} câu
+            {taskCount} câu
           </span>
         </div>
         {available.length > 0 && (
@@ -274,7 +263,7 @@ function Save({ index, store }: { index: number; store: Store }) {
 
 function UnitOverview({ store, index }: { store: Store; index: number }) {
   const unit = units[index]
-  const members = bookLessons.filter((l) => bookUnit(l.chapterIndex) === index)
+  const members = lessons.filter((l) => bookUnit(l.chapterIndex) === index)
   const { closed } = useSchool()
   const available = members.filter((l) => !closed.includes(l.id))
   const current = nextLessonIn(available, store.progress)
@@ -340,7 +329,7 @@ function UnitCards({ store }: { store: Store }) {
   return (
     <div className={'unit-cards' + (progress.list ? ' vertical' : '')}>
       {units.map((u, i) => {
-        const members = bookLessons.filter((l) => bookUnit(l.chapterIndex) === i)
+        const members = lessons.filter((l) => bookUnit(l.chapterIndex) === i)
         const pc = progressOf(members, progress)
         const available = members.filter((l) => !closed.includes(l.id))
         const start = nextLessonIn(available, progress) ?? available[0]
@@ -355,7 +344,7 @@ function UnitCards({ store }: { store: Store }) {
                 <div className="stats">
                   <span>
                     <BookOpenText />
-                    {members.length} bài học
+                    {lessonRange(members)}
                   </span>
                   <span>
                     <PencilLine />
@@ -399,7 +388,7 @@ function LearningSummary({ store }: { store: Store }) {
     .filter((w) => !w.complete)
     .sort((a, b) => (a.h.due || 'z').localeCompare(b.h.due || 'z'))[0]
   if (!work && !progress.last) return null
-  const pc = progressOf(bookLessons, progress)
+  const pc = progressOf(lessons, progress)
   const reviews = findReviews(progress.answers).filter(
     (r) => !school.closed.includes(r.lesson.id),
   ).length
@@ -410,7 +399,7 @@ function LearningSummary({ store }: { store: Store }) {
           <Trophy />
         </span>
         <span>
-          <small>Khóa chính</small>
+          <small>Toàn khóa</small>
           <strong>{pc}% đã học</strong>
         </span>
       </a>
@@ -421,7 +410,7 @@ function LearningSummary({ store }: { store: Store }) {
           </span>
           <span>
             <small>
-              {progress.cursor?.[current.id] ? 'Đang học' : 'Kế tiếp'} · {current.chapter.title}
+              {progress.cursor?.[current.id] ? 'Đang học' : 'Kế tiếp'} · {current.lessonLabel}
             </small>
             <strong>{current.title}</strong>
           </span>
@@ -465,19 +454,20 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
       const members = lessons.filter((l) => l.chapterIndex === i)
       const pc = progressOf(members, progress)
       const started = members.some(
-        (l) => l.id === progress.last || l.tasks.some((_, n) => progress.answers[l.id + '-' + n]),
+        (l) => l.id === progress.last || l.tasks.some((_, n) => progress.answers[answerKey(l.id, n)]),
       )
       const status = pc === 100 ? 3 : pc || started ? 2 : 1
-      return { chapter, i, pc, status, count: members.reduce((total, l) => total + l.tasks.length, 0) }
+      return {
+        chapter,
+        i,
+        pc,
+        status,
+        range: lessonRange(members),
+        count: members.reduce((total, l) => total + l.tasks.length, 0),
+      }
     })
     .filter(({ i, status }) =>
-      bookmarks
-        ? progress.saved.includes(i)
-        : filter === 4
-          ? i < bookLength
-          : filter === 5
-            ? i >= bookLength
-            : filter === 0 || status === filter,
+      bookmarks ? progress.saved.includes(i) : filter === 4 || filter === 0 || status === filter,
     )
   return (
     <>
@@ -543,14 +533,12 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
         <UnitCards store={store} />
       ) : (
         <div className={'cards' + (progress.list ? ' list' : '')}>
-          {shown.map(({ chapter, i, pc, count }) => (
+          {shown.map(({ chapter, i, pc, count, range }) => (
             <div className="course-card" key={i} style={styleFor(i)}>
               <a href={pathFor(i)}>
                 <div className="card-image">
                   <div className="art" />
-                  <span className="tag">
-                    {i < bookLength ? 'Chương' : 'Bổ trợ'} {twoDigits((i % bookLength) + 1)}
-                  </span>
+                  <span className="tag">Chương {twoDigits(i + 1)}</span>
                 </div>
                 <div className="card-text">
                   <h3>{chapter.title}</h3>
@@ -558,7 +546,7 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
                   <div className="stats">
                     <span>
                       <BookOpenText />
-                      {chapter.lessons.length} bài học
+                      {range}
                     </span>
                     <span>
                       <FilePenLine />
@@ -575,18 +563,6 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
             </div>
           ))}
         </div>
-      )}
-      {!bookmarks && (
-        <button
-          className="secondary bonus-link"
-          onClick={() => {
-            setFilter(filter === 4 ? 5 : 4)
-            document.querySelector('.section-title')?.scrollIntoView()
-          }}
-        >
-          {filter === 4 ? 'Xem 9 chương bổ trợ' : 'Quay về khóa chính'}
-          <ArrowRight />
-        </button>
       )}
     </>
   )
@@ -626,7 +602,8 @@ function LessonList({ members, store, mode }: { members: CourseLesson[]; store: 
             }
           >
             <div className={'number' + (done ? ' done' : '')}>
-              {locked ? <LockKeyhole /> : done ? <Check /> : twoDigits(l.index + 1)}
+              {locked ? <LockKeyhole /> : done ? <Check /> : null}
+              {l.lessonLabel}
             </div>
             <div>
               <small>
@@ -635,7 +612,7 @@ function LessonList({ members, store, mode }: { members: CourseLesson[]; store: 
                   : l.chapter.title + ' · ' + meter.done + '/' + meter.total + ' bước'}
               </small>
               <h3>{l.title}</h3>
-              {!locked && <progress value={meter.done} max={meter.total} aria-label={l.title} />}
+              {!locked && <progress value={meter.done} max={meter.total} aria-label={l.numberedTitle} />}
               {mode === 'ghi-chu' && <p>{progress.notes[l.id]}</p>}
             </div>
             <ChevronRight />
@@ -667,10 +644,7 @@ function Library({ route, chapterIndex, store }: { route: string; chapterIndex: 
       {chapter ? (
         <div style={styleFor(chapterIndex)} className="chapter-heading">
           <div>
-            <strong>
-              {chapterIndex < bookLength ? 'Chương' : 'Bổ trợ'}{' '}
-              {twoDigits((chapterIndex % bookLength) + 1)}
-            </strong>
+            <strong>Chương {twoDigits(chapterIndex + 1)}</strong>
             <h1>{chapter.title}</h1>
             <p>{chapter.subtitle}</p>
             {available.length > 0 ? (
@@ -738,7 +712,6 @@ function Library({ route, chapterIndex, store }: { route: string; chapterIndex: 
               <option value={-1}>Tất cả chương</option>
               {chapters.map((c, i) => (
                 <option key={i} value={i}>
-                  {i >= bookLength ? 'Bổ trợ · ' : ''}
                   {c.title}
                 </option>
               ))}
@@ -785,34 +758,44 @@ function Modal({ close, children }: { close: () => void; children: ReactNode }) 
 function SearchBox({ close }: { close: () => void }) {
   const [query, setQuery] = useState('')
   const { closed } = useSchool()
-  const results = lessons.filter(
-    (l) =>
-      !closed.includes(l.id) &&
-      normalize(
-        [
-          l.chapter.title,
-          l.chapter.subtitle,
-          l.title,
-          searchText(l),
-          ...l.steps,
-          l.example,
-          l.tip,
-          ...l.tasks.map((t) => t.prompt),
-        ].join(' '),
-      ).includes(normalize(query.trim())),
-  )
+  const number = /^lesson\s*(\d{1,2})$/i.exec(query.trim())
+  const term = normalize(query.trim())
+  const results = lessons.flatMap((l) => {
+    if (closed.includes(l.id)) return []
+    const matches = number
+      ? l.lessonNumber === Number(number[1])
+      : normalize(
+          [
+            l.lessonLabel,
+            l.chapter.title,
+            l.chapter.subtitle,
+            l.title,
+            searchText(l),
+            ...l.steps,
+            l.example,
+            l.tip,
+            ...l.tasks.map((t) => t.prompt),
+          ].join(' '),
+        ).includes(term)
+    if (!matches) return []
+    const topic =
+      term && !number && !normalize(l.title).includes(term)
+        ? l.topics.find((t) => normalize(t.title).includes(term))
+        : undefined
+    return [{ l, topic, href: topic ? tabLink(l.id, topic.tab) : '#hoc/' + l.id }]
+  })
   return (
     <Modal close={close}>
       <label className="search-input">
         <Search />
         <input
-          placeholder="Tìm bài học, dạng bài…"
+          placeholder="Tìm Lesson, dạng bài…"
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && results.length) {
-              location.hash = 'hoc/' + results[0].id
+              location.hash = results[0].href
               close()
             }
           }}
@@ -820,10 +803,12 @@ function SearchBox({ close }: { close: () => void }) {
       </label>
       <div className="results">
         {results.length === 0 && <p>Chưa tìm thấy bài học phù hợp.</p>}
-        {results.map((l) => (
-          <a key={l.id} onClick={close} href={'#hoc/' + l.id}>
-            <small>{l.chapter.title}</small>
-            {l.title}
+        {results.map(({ l, topic, href }) => (
+          <a key={l.id} onClick={close} href={href}>
+            <small>
+              {l.lessonLabel} · {topic ? l.title : l.chapter.title}
+            </small>
+            {topic?.title ?? l.title}
           </a>
         ))}
       </div>
@@ -845,7 +830,7 @@ function Workspace({
 }) {
   const store = useProgress(access ? profileId(access.account) : undefined)
   const { progress, update } = store
-  const [path, setPath] = useState(location.hash)
+  const [path, setPath] = useState(() => canonicalLink(location.hash))
   const enrollment = useEnrollment(access, enter, progress, path)
   const school = useSchool()
   const reviews = useMemo(
@@ -874,11 +859,13 @@ function Workspace({
   const title =
     unit?.name ||
     links.find(([key]) => route === key)?.[1] ||
-    (route === 'admin'
-      ? 'Quản trị'
-      : route === 'tien-do'
-        ? 'Tiến độ học'
-        : chapters[chapterIndex]?.title) ||
+    (route === 'buoi-hoc'
+      ? 'Lớp học'
+      : route === 'admin'
+        ? 'Quản trị'
+        : route === 'tien-do'
+          ? 'Tiến độ học'
+          : chapters[chapterIndex]?.title) ||
     'Tổng quan'
   const initials = progress.name
     .split(/\s+/)
@@ -889,7 +876,7 @@ function Workspace({
   const days = streak(progress.dates)
   useEffect(() => {
     const onRoute = () => {
-      setPath(location.hash)
+      setPath(canonicalLink(location.hash))
       setDrawer(false)
       setModal('')
       window.scrollTo(0, 0)
@@ -909,7 +896,9 @@ function Workspace({
     }
   }, [])
   useEffect(() => {
-    document.title = (lesson?.title || title) + ' · Writing Task 1 | IELTS with HCT'
+    if (location.hash !== path && canonicalLink(location.hash) === path)
+      history.replaceState(null, '', path)
+    document.title = (lesson?.numberedTitle || title) + ' · Writing Task 1 | IELTS with HCT'
   }, [path])
   const close = () => setModal('')
   return (
@@ -963,7 +952,7 @@ function Workspace({
             )}
             <button className="search" onClick={() => setModal('search')} aria-label="Tìm kiếm">
               <Search />
-              <span>Tìm bài học, dạng bài...</span>
+              <span>Tìm Lesson, dạng bài…</span>
               <kbd>⌘ K</kbd>
             </button>
             <a className="streak" href="#tien-do" title="Chuỗi ngày nộp bài liên tiếp">
@@ -1043,8 +1032,8 @@ function Workspace({
                 : 'Tiến độ, ghi chú và bài làm được lưu trong trình duyệt này.'}
             </small>
             <a className="text" onClick={close} href="#buoi-hoc">
-              <CalendarDays />
-              Lịch học và kết nối lớp
+              <Users />
+              {enrollment.account ? 'Lớp học của tôi' : 'Kết nối lớp'}
             </a>
             <div className="between-row">
               <a className="text" onClick={close} href="#tien-do">
