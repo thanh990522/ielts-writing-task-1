@@ -140,10 +140,10 @@ test('GitHub adapter sends only class settings and the current revision. Stale w
     if (url === 'https://api.github.com/repositories/1496072567')
       return Response.json({
         id: 1496072567,
-        full_name: 'thanh990522/ielts-with-hct',
+        full_name: 'thanh990522/master-ielts',
         permissions: { push: true },
       })
-    assert.ok(url.startsWith('https://api.github.com/repos/thanh990522/ielts-with-hct/'))
+    assert.ok(url.startsWith('https://api.github.com/repos/thanh990522/master-ielts/'))
     if (options.method === 'PUT') {
       writeCount++
       assert.ok(url.endsWith('/contents/classroom.json'))

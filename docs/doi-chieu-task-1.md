@@ -28,11 +28,11 @@ Mỗi Lesson giữ nguyên các mục cũ, sau đó có hai câu **Vận dụng*
 
 | Dạng | Báo cáo hoàn chỉnh |
 | --- | --- |
-| Đường | [Lesson 31 · Giao thông](https://thanh990522.github.io/ielts-writing-task-1/#tap/6-3/4) |
-| Cột theo thời gian | [Lesson 31 · Tiêu thụ gạo](https://thanh990522.github.io/ielts-writing-task-1/#tap/6-3/8) |
-| Cột theo nhóm | [Lesson 37 · Câu lạc bộ](https://thanh990522.github.io/ielts-writing-task-1/#tap/8-2/11) |
-| Quy trình | [Lesson 38 · Tái chế](https://thanh990522.github.io/ielts-writing-task-1/#tap/8-3/13) |
-| Biểu đồ kết hợp | [Lesson 39 · Khách sạn](https://thanh990522.github.io/ielts-writing-task-1/#tap/8-4/22) |
-| Tròn | [Lesson 42 · Chi tiêu](https://thanh990522.github.io/ielts-writing-task-1/#tap/9-3/5) |
-| Bản đồ | [Lesson 43 · Riverside](https://thanh990522.github.io/ielts-writing-task-1/#tap/9-4/6) |
-| Bảng | [Lesson 43 · Sân bay](https://thanh990522.github.io/ielts-writing-task-1/#tap/9-4/10) |
+| Đường | [Lesson 31 · Giao thông](https://thanh990522.github.io/master-ielts/#tap/6-3/4) |
+| Cột theo thời gian | [Lesson 31 · Tiêu thụ gạo](https://thanh990522.github.io/master-ielts/#tap/6-3/8) |
+| Cột theo nhóm | [Lesson 37 · Câu lạc bộ](https://thanh990522.github.io/master-ielts/#tap/8-2/11) |
+| Quy trình | [Lesson 38 · Tái chế](https://thanh990522.github.io/master-ielts/#tap/8-3/13) |
+| Biểu đồ kết hợp | [Lesson 39 · Khách sạn](https://thanh990522.github.io/master-ielts/#tap/8-4/22) |
+| Tròn | [Lesson 42 · Chi tiêu](https://thanh990522.github.io/master-ielts/#tap/9-3/5) |
+| Bản đồ | [Lesson 43 · Riverside](https://thanh990522.github.io/master-ielts/#tap/9-4/6) |
+| Bảng | [Lesson 43 · Sân bay](https://thanh990522.github.io/master-ielts/#tap/9-4/10) |

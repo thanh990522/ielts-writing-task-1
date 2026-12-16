@@ -1,6 +1,6 @@
 # IELTS with HCT
 
-[Khóa học Writing Task 1](https://thanh990522.github.io/ielts-writing-task-1/) · [Homework](https://thanh990522.github.io/ielts-writing-task-1/#homework) · [Quản trị](https://thanh990522.github.io/ielts-writing-task-1/#admin)
+[Khóa học Writing Task 1](https://thanh990522.github.io/master-ielts/) · [Homework](https://thanh990522.github.io/master-ielts/#homework) · [Quản trị](https://thanh990522.github.io/master-ielts/#admin)
 
 Khóa IELTS Academic Writing Task 1 bằng tiếng Việt, xây dựng với React, TypeScript và Vite. Bản web dùng phông Be Vietnam Pro, hình minh họa và biểu đồ tại chỗ. Các tệp PDF và DOCX tham chiếu trong kho mã nguồn không được đóng gói vào website.
 
@@ -8,7 +8,7 @@ Khóa IELTS Academic Writing Task 1 bằng tiếng Việt, xây dựng với Rea
 
 - **Khóa học** có bốn chuyên đề, chín chương, 43 bài, 113 mục lý thuyết và 539 câu trong 175 nhóm bài tập. 27 chủ đề thực hành nằm ngay trong bài tương ứng, mỗi chủ đề gồm phần hướng dẫn và bài tập với cùng biểu đồ.
 - Các bài có số cố định theo thứ tự học, từ **Lesson 01** đến **Lesson 43**. Tìm theo số, chẳng hạn `Lesson 05`, để mở nhanh một bài.
-- Chọn **Bắt đầu học** hoặc mở mục lục chuyên đề. Dùng **Ctrl+K** hoặc **Cmd+K** để tìm nội dung. Mỗi mục có đường dẫn riêng, chẳng hạn [giới thiệu Task 1](https://thanh990522.github.io/ielts-writing-task-1/#hoc/1-1/2).
+- Chọn **Bắt đầu học** hoặc mở mục lục chuyên đề. Dùng **Ctrl+K** hoặc **Cmd+K** để tìm nội dung. Mỗi mục có đường dẫn riêng, chẳng hạn [giới thiệu Task 1](https://thanh990522.github.io/master-ielts/#hoc/1-1/2).
 - Chọn **Đánh dấu đã học** để ghi nhận lý thuyết hoặc dùng nút chuyển mục ở cuối phần đọc. Mỗi mục lý thuyết đã học và mỗi câu đã nộp được tính một bước. Tổng quan và trang quản trị tính cả các phần thực hành tích hợp. Các mã tiến độ cũ được giữ nguyên, kể cả khi nội dung chuyển sang bài khác.
 - Với bài tập, nhập câu trả lời, chọn nhanh hoặc điền vào ô trống. Bấm biểu tượng mắt **Đáp án** để xem trước mà không nộp bài. Chọn **Nộp bài** để xem kết quả đối chiếu. Màu đánh dấu giúp so sánh hai cách viết. Có thể có nhiều đáp án đúng cho cùng một đề.
 - Bấm **Làm lại** để sửa câu trả lời. Mở **Lần nộp trước** để khôi phục. Mục **Câu cần ôn** đưa bạn đến chính xác câu cần sửa. Chọn **Đã hiểu** để đưa câu ra khỏi danh sách ôn.
@@ -18,7 +18,7 @@ Khóa IELTS Academic Writing Task 1 bằng tiếng Việt, xây dựng với Rea
 
 ## Trình chiếu khi dạy
 
-- Mở [sơ đồ Writing Task 1](https://thanh990522.github.io/ielts-writing-task-1/#hoc/1-1) hoặc chọn bài bất kỳ và bấm **Trình chiếu**. Nếu trình duyệt không cho phép toàn màn hình, bố cục trình chiếu vẫn ẩn thanh bên và các công cụ cá nhân.
+- Mở [sơ đồ Writing Task 1](https://thanh990522.github.io/master-ielts/#hoc/1-1) hoặc chọn bài bất kỳ và bấm **Trình chiếu**. Nếu trình duyệt không cho phép toàn màn hình, bố cục trình chiếu vẫn ẩn thanh bên và các công cụ cá nhân.
 - Chọn nhánh trên sơ đồ để đi thẳng đến nội dung. Dùng hai danh sách ở đầu màn hình để đổi bài hoặc mục. Dùng **←**, **→**, **Page Up**, **Page Down** hoặc hai nút ở chân màn hình để di chuyển qua từng câu. Khi soạn văn bản, các phím mũi tên chỉ di chuyển con trỏ. Bấm **Thoát** hoặc **Esc** để về giao diện học.
 - Khung vàng hiển thị công thức chính. Bảng tra cứu, bốn mức band 6–9, ví dụ và bài mẫu hiển thị trực tiếp ở mục đang giảng. Với nhiều biểu đồ, chuyển giữa các nút **Hình**. Trên điện thoại, hình và nội dung xếp dọc. Khi có nhiều thông tin, có thể cuộn phần nội dung trong khi thanh điều hướng vẫn ở cuối màn hình.
 - Trong bài tập, công thức hiển thị cùng đề. Chọn **Viết thử** để minh họa hoặc **Đáp án** để mở lời giải. Bảng viết thử chỉ tồn tại trong câu hiện tại. Trình chiếu không hiện nội dung bài làm cá nhân và không nộp bài thay học viên. Để nhập và lưu bài, quay lại giao diện học thông thường.
@@ -27,8 +27,8 @@ Khóa IELTS Academic Writing Task 1 bằng tiếng Việt, xây dựng với Rea
 ## Dành cho giáo viên
 
 1. Mở **Quản trị** và chọn **Xem thử giao diện** để khám phá mà không ảnh hưởng đến lớp. Thoát chế độ này để chỉnh sửa thật.
-2. Để xuất bản, dùng tài khoản có quyền ghi vào kho. Tạo [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) có hạn dùng ngắn, chỉ cho kho `thanh990522/ielts-writing-task-1` với quyền **Contents → Read and write**. Quyền này cho phép sửa mã nguồn trong kho. Giữ kín token và không đưa vào mã nguồn.
-3. Kiểm tra đúng địa chỉ [trang quản trị](https://thanh990522.github.io/ielts-writing-task-1/#admin), nhập token và chọn **Kết nối GitHub**. Ứng dụng gửi token trực tiếp tới API GitHub, chỉ giữ trong bộ nhớ khi trang quản trị đang mở. Bấm **Đăng xuất** khi xong.
+2. Để xuất bản, dùng tài khoản có quyền ghi vào kho. Tạo [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) có hạn dùng ngắn, chỉ cho kho `thanh990522/master-ielts` với quyền **Contents → Read and write**. Quyền này cho phép sửa mã nguồn trong kho. Giữ kín token và không đưa vào mã nguồn.
+3. Kiểm tra đúng địa chỉ [trang quản trị](https://thanh990522.github.io/master-ielts/#admin), nhập token và chọn **Kết nối GitHub**. Ứng dụng gửi token trực tiếp tới API GitHub, chỉ giữ trong bộ nhớ khi trang quản trị đang mở. Bấm **Đăng xuất** khi xong.
 4. Tab **Bài học** cho phép đóng và mở từng bài hoặc cả nhóm. Bài đóng bị chặn trong luồng học, tìm kiếm và khi truy cập bằng liên kết trực tiếp. Dữ liệu tiến độ vẫn được giữ. Bài giao liên quan sẽ ẩn đến khi bài mở lại.
 5. Tab **Homework** cho phép giao một nhóm câu hỏi có sẵn, đặt tiêu đề, hướng dẫn, hạn nộp theo giờ Việt Nam và trạng thái hiển thị. Bấm **Áp dụng**, sau đó **Xuất bản** để cập nhật lớp. Có thể chỉnh sửa, tạm ẩn hoặc xóa bài giao. **Hoàn tác** bỏ các thay đổi chưa xuất bản.
 6. GitHub Pages cần thời gian để triển khai. Trang học kiểm tra cấu hình mỗi phút và khi quay lại thẻ. Nếu có người khác vừa lưu, hãy tải lại trước khi sửa tiếp.
@@ -37,14 +37,14 @@ Cấu hình lớp là tệp công khai `classroom.json` trên nhánh `gh-pages`.
 
 ### Xếp lịch và theo dõi từng buổi
 
-- Tab **Buổi học** trong [Quản trị](https://thanh990522.github.io/ielts-writing-task-1/#admin) có sẵn 14 buổi cho 43 bài. Sửa tên, ngày, thứ tự buổi và thứ tự bài. Mỗi bài chỉ thuộc một buổi. Để chuyển bài, bỏ khỏi buổi cũ, bấm **Áp dụng**, rồi thêm vào buổi mới. Nếu chỉ có một bài trong buổi cũ, có thể xóa buổi đó. Bấm **Xuất bản** sau khi sắp xếp xong.
+- Tab **Buổi học** trong [Quản trị](https://thanh990522.github.io/master-ielts/#admin) có sẵn 14 buổi cho 43 bài. Sửa tên, ngày, thứ tự buổi và thứ tự bài. Mỗi bài chỉ thuộc một buổi. Để chuyển bài, bỏ khỏi buổi cũ, bấm **Áp dụng**, rồi thêm vào buổi mới. Nếu chỉ có một bài trong buổi cũ, có thể xóa buổi đó. Bấm **Xuất bản** sau khi sắp xếp xong.
 - Ngày học giúp ghi nhớ lịch. Thứ tự do giáo viên sắp xếp. Việc khóa bài do tab **Bài học** điều khiển. Bài đang khóa vẫn tính vào tổng số mục của lịch. Chuyển hoặc bỏ bài khỏi lịch không xóa kết quả. Cả lớp dùng chung một lịch công khai.
-- Học viên mở hồ sơ, chọn **Kết nối lớp** hoặc [Lớp học của tôi](https://thanh990522.github.io/ielts-writing-task-1/#buoi-hoc), chọn buổi và bấm **Bắt đầu** hoặc **Học tiếp**. Khi vào từ lịch, các nút chuyển bài đi theo thứ tự buổi. Các bài Homework đang giao xuất hiện cạnh nội dung buổi tương ứng.
+- Học viên mở hồ sơ, chọn **Kết nối lớp** hoặc [Lớp học của tôi](https://thanh990522.github.io/master-ielts/#buoi-hoc), chọn buổi và bấm **Bắt đầu** hoặc **Học tiếp**. Khi vào từ lịch, các nút chuyển bài đi theo thứ tự buổi. Các bài Homework đang giao xuất hiện cạnh nội dung buổi tương ứng.
 - Có thể thử với dữ liệu minh họa trong **Quản trị → Xem thử giao diện → Học viên**. Bản xem thử không ghi vào Google Sheets hoặc GitHub.
 
 ### Kết nối Google Sheets riêng một lần
 
-1. Mở [Theo dõi học viên](https://thanh990522.github.io/ielts-writing-task-1/#admin/hoc-vien). Giáo viên vào thẳng trang này bằng khóa Google Sheets, không cần token GitHub để xem lớp.
+1. Mở [Theo dõi học viên](https://thanh990522.github.io/master-ielts/#admin/hoc-vien). Giáo viên vào thẳng trang này bằng khóa Google Sheets, không cần token GitHub để xem lớp.
 2. Tạo một [bảng tính mới](https://sheets.new/) trong tài khoản Google của giáo viên, giữ chế độ **Bị hạn chế**. Người có quyền truy cập bảng tính có thể xem thông tin học viên và mã mời. Không chia sẻ bảng cho học viên.
 3. Chọn **Tiện ích mở rộng → Apps Script**. Thay nội dung Code.gs bằng mã từ nút **Sao chép mã Apps Script** trên trang quản trị hoặc tệp [Code.gs](apps-script/Code.gs) của dự án. Lưu, rồi tải lại bảng tính.
 4. Trong bảng tính, chọn **IELTS with HCT → Khởi tạo và xem khóa**. Kiểm tra và cấp quyền cho đoạn mã trong tài khoản của mình. Nếu Google yêu cầu, chọn lại lệnh sau khi cấp quyền. Mã tạo trang HCT_Students và hiển thị khóa riêng. Không chỉnh sửa tên trang, dòng tiêu đề hoặc các cột ẩn. Có thể dùng lại menu để xem hoặc đổi khóa.
