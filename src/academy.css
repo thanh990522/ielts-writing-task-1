@@ -851,3 +851,9 @@
 .model-paragraphs strong {
   font-size: 0.84em;
 }
+
+.catalog-card.grammar-entry {
+  grid-column: 1 / -1;
+  --color: #006759;
+  --light: #def6ee;
+}

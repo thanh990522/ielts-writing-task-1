@@ -28,10 +28,12 @@ import { essayUnits } from './essay/units'
 import type { Store } from './progress'
 import { Countdown } from './ExamRoom'
 
+import { course as grammarCourse, label } from './grammarCourse'
 const icons = { reading: LibraryBig, speaking: Mic, listening: Headphones }
 export function Academy({ store }: { store: Store }) {
   const { progress: p } = store
   const { closed } = useSchool()
+  const grammar = grammarCourse(p.grammar)
   const active = p.exams?.active
   const current = courses
     .flatMap((c) => c.lessons)
@@ -116,6 +118,38 @@ export function Academy({ store }: { store: Store }) {
             </article>
           )
         })}
+        <article className="catalog-card grammar-entry">
+          <a href="#grammar">
+            <div className="catalog-emblem">
+              <BookOpen size={29} />
+            </div>
+            <div>
+              <h2>Grammar for IELTS</h2>
+              <p>
+                Ngữ pháp theo 20 chủ đề của Collins · Lý thuyết, thực hành và luyện thi 4 kỹ năng
+              </p>
+            </div>
+            <ArrowUpRight size={21} />
+          </a>
+          <div className="between-row">
+            <span>
+              {grammar.complete}/{grammar.list.length} lesson đã hoàn thành
+            </span>
+            <b>{grammar.pc}%</b>
+          </div>
+          <progress value={grammar.pc} max={100} aria-label="Grammar for IELTS" />
+          <div className="between-row course-actions">
+            <a className="text" href="#grammar">
+              <BookOpen /> Lộ trình học
+            </a>
+            {grammar.active && (
+              <a className="text" href={grammar.active.href}>
+                Tiếp tục {label(grammar.active.id)}
+                <ArrowRight />
+              </a>
+            )}
+          </div>
+        </article>
       </div>
       <div className="section-title">
         <h2>Các kỹ năng khác</h2>

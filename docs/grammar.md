@@ -1,6 +1,20 @@
-# Ngữ pháp trong lộ trình Writing
+# Grammar for IELTS
 
-Tài liệu tham khảo là *Collins Grammar for IELTS* của Fiona Aish và Jo Tomlinson, bản PDF trong kho. Các phần giải thích bằng tiếng Việt, ví dụ tiếng Anh và câu luyện được biên soạn theo mục tiêu từng bài. Mỗi mục lấy một chủ điểm chính và liên hệ với nhiệm vụ viết gần nhất. Các unit về động từ tình thái trong quá khứ (13) và câu tường thuật (15) được để dành cho ngữ cảnh khác.
+## Khóa ngữ pháp độc lập
+
+Mở [Grammar for IELTS](https://thanh990522.github.io/master-ielts/#grammar) từ thanh bên hoặc mục Khóa học của bạn. Khóa học bám theo thứ tự, chủ điểm, kỹ năng bổ trợ và dạng luyện thi của 20 unit trong *Collins Grammar for IELTS* của Fiona Aish và Jo Tomlinson. Nội dung được chọn lọc, biên soạn và rút gọn cho web. Có thể học riêng từng lesson và quay về danh sách để chọn bài tiếp theo.
+
+1. **Lý thuyết** có bốn thẻ công thức, ví dụ đánh dấu từ trọng tâm và mẹo IELTS. Dùng **Đã học · Làm bài tập** để ghi nhận phần này.
+2. **Bài tập** có hai phần nhỏ. **Cấu trúc** gồm hai nhóm ba câu. **Vận dụng** đặt ba câu tiếp theo trong ngữ cảnh của kỹ năng bổ trợ. Bấm **Đáp án** để xem lời giải, **Nộp bài** để đối chiếu hoặc **Làm lại** để sửa câu.
+3. **Luyện thi** theo kỹ năng chính trong sách. Listening và Reading có 51 câu đối chiếu theo đáp án. Speaking và Writing có 10 hoạt động mở kèm bài mẫu và bảng tự kiểm. Biểu đồ Lesson 02 và 09 cho phép chọn từng chuỗi. Cột ở Lesson 09 được đọc xấp xỉ từ hình trong sách. Lesson 19 có sơ đồ rừng mưa. Lời thoại được biên soạn từ phần Audio script, dùng giọng tiếng Anh của trình duyệt khi có. Không có bản thu CD trong tài liệu tải lên.
+
+Mỗi chặng chiếm một phần ba tiến độ lesson. Trong hai chặng thực hành, tiến độ dựa trên số câu đã nộp. Xem lời giải hoặc soạn nháp chưa tính là nộp. Tất cả bài làm Grammar độc lập lưu theo hồ sơ tại trình duyệt, ngoài 954 mã Writing của bảng lớp. Chế độ trình chiếu dùng vùng viết thử tạm thời.
+
+Nội dung nằm trong [src/grammarCourse](../src/grammarCourse). Ba tệp `units.ts`, `application.ts` và `exams.ts` liên kết theo số unit. Nếu thay đổi thứ tự câu, cần chuyển đổi khóa phản hồi đã lưu theo chặng và vị trí. Chạy `npm test` để kiểm tra bài luyện, đáp án, tiến độ và tìm kiếm.
+
+## Ngữ pháp trong lộ trình Writing
+
+Tài liệu tham khảo là *Collins Grammar for IELTS* của Fiona Aish và Jo Tomlinson, bản PDF trong kho. Các phần giải thích bằng tiếng Việt, ví dụ tiếng Anh và câu luyện được biên soạn theo mục tiêu từng bài. Mỗi mục lấy một chủ điểm chính và liên hệ với nhiệm vụ viết gần nhất. Các unit về động từ tình thái trong quá khứ (13) và câu tường thuật (15) có trong khóa ngữ pháp độc lập.
 
 ## Chọn cấu trúc khi dạy
 

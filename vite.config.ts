@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => ({
             output: {
               manualChunks: {
                 'task-one': ['./src/course.ts', './src/book/guides.ts', './src/plots.ts'],
+                'grammar-course': ['./src/grammarCourse/index.ts'],
                 grammar: ['./src/grammar/index.ts'],
                 'task-two': ['./src/essay/units.ts'],
               },

@@ -1,15 +1,16 @@
 # IELTS with HCT
 
-[Trang chủ](https://thanh990522.github.io/master-ielts/) · [Task 1](https://thanh990522.github.io/master-ielts/#task-1) · [Task 2](https://thanh990522.github.io/master-ielts/#task-2) · [Luyện thi](https://thanh990522.github.io/master-ielts/#luyen-thi) · [Homework](https://thanh990522.github.io/master-ielts/#homework) · [Quản trị](https://thanh990522.github.io/master-ielts/#admin)
+[Trang chủ](https://thanh990522.github.io/master-ielts/) · [Task 1](https://thanh990522.github.io/master-ielts/#task-1) · [Task 2](https://thanh990522.github.io/master-ielts/#task-2) · [Grammar for IELTS](https://thanh990522.github.io/master-ielts/#grammar) · [Luyện thi](https://thanh990522.github.io/master-ielts/#luyen-thi) · [Homework](https://thanh990522.github.io/master-ielts/#homework) · [Quản trị](https://thanh990522.github.io/master-ielts/#admin)
 
-Website dạy học và luyện thi IELTS Academic Writing bằng tiếng Việt, xây dựng với React, TypeScript và Vite. Bản web dùng phông Be Vietnam Pro, hình minh họa và biểu đồ tại chỗ. Các tệp PDF và DOCX tham chiếu trong kho mã nguồn không được đóng gói vào website.
+Website dạy học và luyện thi IELTS Writing và ngữ pháp bằng tiếng Việt, xây dựng với React, TypeScript và Vite. Bản web dùng phông Be Vietnam Pro, hình minh họa và biểu đồ tại chỗ. Các tệp PDF và DOCX tham chiếu trong kho mã nguồn không được đóng gói vào website.
 
 ## Dành cho học viên
 
 - **Writing Task 2** có 5 chương, 24 lesson, 48 mục lý thuyết, 24 mục ngữ pháp, 120 câu trên lớp, 48 câu Homework và 6 bài luận hoàn chỉnh. Xem [nội dung, nguồn và cách bổ sung kỹ năng](docs/writing-task-2.md).
 - **Phòng luyện thi** có 6 bộ đề. Chọn Task 1 trong 20 phút, Task 2 trong 40 phút hoặc cả hai trong 60 phút. Đồng hồ tiếp tục chạy khi chuyển trang. Nếu đóng trình duyệt, lần mở tiếp theo sẽ kiểm tra hạn nộp. Mỗi hồ sơ lưu tối đa 20 lượt thi gần nhất trên thiết bị. Có thể mở đáp án, tự rà soát theo bốn tiêu chí và tải phần đã viết. Nháp được lưu riêng, không tính số từ và không đưa vào tệp tải.
 - **Writing Task 1** có bốn chuyên đề, chín chương, 43 bài, 113 mục lý thuyết, 518 câu trên lớp và 107 câu Homework trong 218 nhóm bài tập, gồm 43 nhóm ngữ pháp. 27 chủ đề thực hành nằm ngay trong bài tương ứng, mỗi chủ đề gồm phần hướng dẫn và bài tập với cùng biểu đồ.
-- **Ngữ pháp** nằm ngay trước bài áp dụng của từng lesson. Đọc công thức và ví dụ, điền từ, sau đó sửa hoặc viết lại câu. Chọn **Áp dụng ngay** để chuyển sang phần thực hành. Để sửa bài đã nộp, mở **Câu cần ôn → Ngữ pháp**. Xem [cách chọn nội dung và tích hợp từ Collins Grammar for IELTS](docs/grammar.md).
+- **[Grammar for IELTS](https://thanh990522.github.io/master-ielts/#grammar)** là khóa tự học riêng theo 20 unit của Collins. Mỗi lesson có bốn mục lý thuyết, sáu câu luyện cấu trúc, ba câu vận dụng theo kỹ năng bổ trợ và một bài luyện thi. Có thể tìm theo tên tiếng Việt, tiếng Anh, kỹ năng hoặc số lesson. Bài tập có giải thích, bài viết và bài nói có bài mẫu để tự đối chiếu. Tiến độ khóa này lưu riêng theo hồ sơ trên trình duyệt. Xem [cách học và nguồn học liệu](docs/grammar.md).
+- **Ngữ pháp trong Writing** nằm ngay trước bài áp dụng của từng lesson. Đọc công thức và ví dụ, điền từ, sau đó sửa hoặc viết lại câu. Chọn **Áp dụng ngay** để chuyển sang phần thực hành. Để sửa bài đã nộp, mở **Câu cần ôn → Ngữ pháp**. Xem [cách chọn nội dung và tích hợp từ Collins Grammar for IELTS](docs/grammar.md).
 - Mỗi lesson mở trong một màn hình riêng. Chọn **Về danh sách bài** ở cuối lesson để chọn bài khác. Nếu học từ lớp, chọn **Về buổi học**. Trong một mục, các câu ngắn cùng ngữ cảnh được đặt cạnh nhau và có thể nộp độc lập. Câu cần biểu đồ khác hoặc bài viết dài có màn hình riêng.
 - Mỗi khóa đánh số riêng từ **Lesson 01**. Tìm theo số, chẳng hạn `Lesson 05`, để mở nhanh một bài.
 - Chọn **Bắt đầu học** hoặc mở mục lục chuyên đề. Dùng **Ctrl+K** hoặc **Cmd+K** để tìm nội dung. Mỗi mục có đường dẫn riêng, chẳng hạn [giới thiệu Task 1](https://thanh990522.github.io/master-ielts/#hoc/1-1/2).
@@ -18,7 +19,7 @@ Website dạy học và luyện thi IELTS Academic Writing bằng tiếng Việt
 - Bấm **Làm lại** để sửa câu trả lời. Mở **Lần nộp trước** để khôi phục. Mục **Câu cần ôn** đưa bạn đến chính xác câu cần sửa. Chọn **Đã hiểu** để đưa câu ra khỏi danh sách ôn.
 - Mỗi lesson có hai câu **Vận dụng** trên lớp. 67 bộ bài theo lesson cùng 6 nhóm đề luyện ở nhà nằm trong **Homework** và có tiến độ riêng. Bảng [đối chiếu hai tài liệu](docs/doi-chieu-task-1.md) liên kết đến báo cáo từng dạng. Khung vàng nêu công thức, nhãn tím chỉ bài tập nâng cao.
 - **Homework** hiển thị các bài theo Lesson và bài giáo viên giao theo hạn nộp. Có thể lọc theo chương và trạng thái chưa xong. Câu đã nộp trong cùng nhóm của khóa học cũng được tính. Khi hoàn thành, dùng **Tải bài làm** để gửi tệp văn bản cho giáo viên qua kênh riêng. Bạn vẫn có thể làm sau hạn.
-- Trình duyệt lưu tiến độ, tên, bản nháp, bài làm và ghi chú trên thiết bị đang học. Xóa dữ liệu trang sẽ xóa thông tin đã lưu. Khi tham gia lớp, các mã mục đã học và câu đã nộp được đồng bộ với giáo viên. Nội dung bài viết, bản nháp và ghi chú vẫn lưu cục bộ.
+- Trình duyệt lưu tiến độ, tên, bản nháp, bài làm và ghi chú trên thiết bị đang học. Xóa dữ liệu trang sẽ xóa thông tin đã lưu. Khi tham gia lớp, các mã mục đã học và câu đã nộp của Writing được đồng bộ với giáo viên. Nội dung bài viết, bản nháp và ghi chú vẫn lưu cục bộ.
 
 ## Trình chiếu khi dạy
 

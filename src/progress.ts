@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { reconcile, restoreLearning } from './path'
 import type { Response } from './attempts'
 export type Learning = {
+  grammar?: import('./grammarCourse/model.ts').CourseLog
   skills?: Record<string, import('./skillBank.ts').SkillDraft>
   exams?: import('./exam.ts').ExamLog
   done: string[]

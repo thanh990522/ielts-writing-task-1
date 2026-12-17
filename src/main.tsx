@@ -111,14 +111,23 @@ import { units, bookUnit } from './book/blocks'
 import { grammarText } from './grammar/schema'
 import { searchText } from './book/program'
 
+import {
+  course as grammarCourse,
+  matching,
+  label as grammarLabel,
+  validGrammarId,
+} from './grammarCourse'
+import { url as grammarUrl } from './grammarCourse/model'
 const unitStyle = (index: number) => styleFor([0, 2, 3, 4][index])
 
+const GrammarCourse = lazy(() => import('./grammarCourse/GrammarCourse'))
 const SkillRoom = lazy(() => import('./SkillRoom'))
 const Admin = lazy(() => import('./Admin'))
 const links = [
   ['tong-quan', 'Tổng quan', LayoutDashboard],
   ['task-1', 'Writing Task 1', ChartNoAxesCombined],
   ['task-2', 'Writing Task 2', Feather],
+  ['grammar', 'Grammar for IELTS', BookOpenText],
   ['luyen-thi', 'Phòng luyện thi', Timer],
   ['luyen-tap', 'Luyện theo bài', PencilLine],
   ['homework', 'Homework', ClipboardList],
@@ -167,8 +176,9 @@ function Sidebar({
   close: () => void
 }) {
   const { progress } = store
-  const count = progress.done.length
-  const percent = progressOf(lessons, progress)
+  const grammar = route === 'grammar' ? grammarCourse(progress.grammar) : undefined
+  const count = grammar?.complete ?? progress.done.length
+  const percent = grammar?.pc ?? progressOf(lessons, progress)
   const pending = assigned(useSchool()).filter((h) => !statsFor(h, progress).complete).length
   return (
     <aside className="sidebar">
@@ -226,16 +236,16 @@ function Sidebar({
           </a>
         </div>
       </nav>
-      <a href="#tien-do" className="progress-box">
+      <a href={grammar ? '#grammar' : '#tien-do'} className="progress-box">
         <div className="between-row">
           <span>
-            <Trophy size={18} /> Toàn khóa
+            <Trophy size={18} /> {grammar ? 'Grammar' : 'Writing'}
           </span>
           <b>{percent}%</b>
         </div>
         <progress value={percent} max="100" />
         <small>
-          {count}/{lessons.length} bài đã hoàn thành
+          {count}/{grammar?.list.length ?? lessons.length} bài đã hoàn thành
         </small>
       </a>
     </aside>
@@ -854,6 +864,7 @@ function SearchBox({ close }: { close: () => void }) {
   const { closed } = useSchool()
   const number = /^lesson\s*(\d{1,2})$/i.exec(query.trim())
   const term = normalize(query.trim())
+  const grammarResults = term ? matching(term) : []
   const results = lessons.flatMap<{ l: CourseLesson; topic?: { title: string }; href: string }>(
     (l) => {
       if (closed.includes(l.id)) return []
@@ -915,15 +926,25 @@ function SearchBox({ close }: { close: () => void }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && results.length) {
-              location.hash = results[0].href
+            if (e.key === 'Enter' && (results.length || grammarResults.length)) {
+              location.hash = grammarResults.length
+                ? grammarUrl(grammarResults[0].id)
+                : results[0].href
               close()
             }
           }}
         />
       </label>
       <div className="results">
-        {results.length === 0 && <p>Chưa tìm thấy bài học phù hợp.</p>}
+        {!grammarResults.length && results.length === 0 && <p>Chưa tìm thấy bài học phù hợp.</p>}
+        {grammarResults.map((l) => (
+          <a key={'grammar-' + l.id} href={grammarUrl(l.id)} onClick={close}>
+            <small>
+              Grammar for IELTS · {grammarLabel(l.id)} · {l.topic}
+            </small>
+            {l.title}
+          </a>
+        ))}
         {results.map(({ l, topic, href }) => (
           <a key={l.id} onClick={close} href={href}>
             <small>
@@ -975,7 +996,9 @@ function Workspace({
     route === 'homework' && id && option && (flag === undefined || (flag === 'hw' && assignmentId))
       ? resolveHomework(school, id, Number(option) - 1, flag === 'hw' ? assignmentId : undefined)
       : undefined
-  const mode = usePresentation(!!lesson && !school.closed.includes(lesson.id))
+  const mode = usePresentation(
+    (!!lesson && !school.closed.includes(lesson.id)) || (route === 'grammar' && validGrammarId(id)),
+  )
   const unit = route === 'bai' ? units[Number(id) - 1] : undefined
   const chapterIndex = unit
     ? unit.chapters[0] - 1
@@ -1109,7 +1132,17 @@ function Workspace({
               Bộ nhớ trình duyệt đã đầy hoặc bị khóa. Tiến độ mới chỉ có trong phiên này.
             </p>
           )}
-          {bank ? (
+          {route === 'grammar' ? (
+            <Suspense fallback={<p>Đang mở Grammar for IELTS…</p>}>
+              <GrammarCourse
+                id={id}
+                stage={option}
+                applied={flag === 'van-dung'}
+                store={store}
+                mode={mode}
+              />
+            </Suspense>
+          ) : bank ? (
             <Suspense fallback={<p>Đang mở…</p>}>
               <SkillRoom bank={bank} id={option} store={store} atHome={route === 'homework'} />
             </Suspense>
