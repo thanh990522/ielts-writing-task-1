@@ -1,3 +1,4 @@
+import { grammarText } from '../grammar/schema.ts'
 import { guideFor } from './guides.ts'
 import { sections } from './sections.ts'
 export { sections } from './sections.ts'
@@ -55,13 +56,21 @@ export function blocksFor(l: CourseLesson): Block[] {
   }
   const { start, workshop } = l
   const split = start + workshop.practice.length
+  const end = split + workshop.homework.length
   blocks.push(
     { ...drill(0, 'Vận dụng · ' + workshop.title, start + 1, split), workshop: 'practice' },
     {
-      ...drill(0, 'Homework · ' + workshop.title, split + 1, l.tasks.length),
+      ...drill(0, 'Homework · ' + workshop.title, split + 1, end),
       workshop: 'homework',
     },
   )
+  if (l.grammar) {
+    const { before, title } = l.grammar
+    blocks.push({
+      ...drill(0, 'Ngữ pháp · ' + title, end + 1, l.tasks.length),
+      grammarBefore: before === 'practice' ? blocks.length - 2 : before,
+    })
+  }
   return blocks
 }
 export function searchText(lesson: CourseLesson) {
@@ -70,6 +79,7 @@ export function searchText(lesson: CourseLesson) {
       const guide = guideFor(lesson, index)
       return [
         b.title,
+        b.grammarBefore !== undefined && lesson.grammar ? grammarText(lesson.grammar) : '',
         ...(b.workshop === 'practice'
           ? [lesson.workshop.rule, lesson.workshop.tip, lesson.workshop.example]
           : []),
@@ -185,6 +195,7 @@ export const analysisNotes: Record<string, string[]> = {
 // Print exercises sometimes share a single chart across a whole set of questions.
 // Render it once, then let learners bring it back without losing their place.
 export function questionFigure(lesson: CourseLesson, block: Block, index: number) {
+  if (block.grammarBefore !== undefined) return {}
   if (block.workshop) return { figure: lesson.tasks[index].plot }
   if (block.chart) return {}
   const shared = block.parts.find((p) => typeof p !== 'string' && p.kind === 'figure')

@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 import { isEssayChapter, chapters, lessons, twoDigits } from './catalog'
 import { bookUnit, units } from './book/blocks'
-import { paths } from './path'
+import { paths, tabOrder } from './path'
 import { setOpen, validate, formatDue, type Assignment, type Classroom } from './classroom'
 import { connect, type AdminSession } from './adminApi'
 import { useSchool } from './school'
@@ -189,14 +189,16 @@ function Editor({
       <label>
         Nhóm câu hỏi
         <select value={form.tab} onChange={(e) => edit({ ...form, tab: Number(e.target.value) })}>
-          {tabs.map(
-            (b, i) =>
+          {tabOrder(form.lesson).map((i) => {
+            const b = tabs[i]
+            return (
               b.range && (
                 <option key={i} value={i}>
                   {b.title} · {b.range[1] - b.range[0] + 1} câu
                 </option>
-              ),
-          )}
+              )
+            )
+          })}
         </select>
       </label>
       <label>

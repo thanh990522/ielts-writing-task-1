@@ -7,7 +7,13 @@ export const units = [
     chapters: [1, 2],
     start: '1-1',
   },
-  { name: 'Cách viết đoạn khái quát', en: 'Overview', pages: [36, 59], chapters: [3], start: '3-1' },
+  {
+    name: 'Cách viết đoạn khái quát',
+    en: 'Overview',
+    pages: [36, 59],
+    chapters: [3],
+    start: '3-1',
+  },
   {
     name: 'Thân bài cho biểu đồ động',
     en: 'Dynamic charts',
@@ -42,8 +48,11 @@ export const visual = (
 })
 export type Part =
   | string
-  | ReturnType<typeof sample | typeof note | typeof list | typeof table | typeof figure | typeof visual>
+  | ReturnType<
+      typeof sample | typeof note | typeof list | typeof table | typeof figure | typeof visual
+    >
 export type Block = {
+  grammarBefore?: number
   workshop?: 'practice' | 'homework'
   chart?: Chart
   page: number
@@ -52,7 +61,11 @@ export type Block = {
   range?: [number, number]
 }
 export type Flow = Record<string, Block[]>
-export const read = (page: number, title: string, ...parts: Part[]): Block => ({ page, title, parts })
+export const read = (page: number, title: string, ...parts: Part[]): Block => ({
+  page,
+  title,
+  parts,
+})
 // Ranges use the one-based question numbers in each lesson. Progress keys stay stable across revisions.
 export const drill = (
   page: number,
@@ -67,7 +80,8 @@ export const elderly =
   'The graph below shows the proportion of the population aged 65 and over between 1940 and 2040 in three different countries.'
 export const goods =
   'The chart below shows the expenditure of two countries on consumer goods in 2010. (pounds sterling)'
-export const car = 'The graph below gives information about car ownership in Britain from 1971 to 2007.'
+export const car =
+  'The graph below gives information about car ownership in Britain from 1971 to 2007.'
 export const migration = 'International migration in the UK.'
 export const diet =
   'The pie charts below show the proportions of carbohydrates, protein and fat in three different diets.'

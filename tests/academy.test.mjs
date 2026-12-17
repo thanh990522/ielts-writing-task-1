@@ -31,7 +31,7 @@ import { defaultPlan, stepMap, milestones, allSteps } from '../src/schedule.ts'
 
 test('Task 2 learning, exercises, keys, schedule and bookmarks share stable IDs', () => {
   assert.equal(essayLessons.length, 24)
-  assert.equal(taskCount, 659)
+  assert.equal(taskCount, 793)
   assert.deepEqual(
     skillBank.map((s) => s.id),
     ['reading', 'listening', 'speaking'],
@@ -50,20 +50,20 @@ test('Task 2 learning, exercises, keys, schedule and bookmarks share stable IDs'
     defaultPlan.slice(0, 14).flatMap((m) => m.lessons),
     reportLessons.map((l) => l.id),
   )
-  assert.equal(reportLessons.flatMap((l) => stepMap[l.id]).length, 652)
-  assert.equal(allSteps.size, 820)
+  assert.equal(reportLessons.flatMap((l) => stepMap[l.id]).length, 738)
+  assert.equal(allSteps.size, 954)
   const sets = lessonHomework({ closed: reportLessons.map((l) => l.id) })
   assert.equal(sets.length, 24)
   const prompts = new Set()
   for (const [i, { l, h }] of sets.entries()) {
     assert.equal(l.lessonNumber, i + 1)
-    assert.equal(l.tasks.length, 5)
+    assert.equal(l.tasks.length, 7)
     const chapter = chapterLink(l.chapterIndex)
     assert.equal(canonicalLink(chapter), chapter)
     assert.equal(chapterIndexFor(chapter.slice(8)), l.chapterIndex)
     assert.deepEqual(
       paths[l.id].map((b) => b.range ?? null),
-      [null, [1, 1], null, [2, 3], [4, 5]],
+      [null, [1, 1], null, [2, 3], [4, 5], [6, 7]],
     )
     assert.equal(h.tab, 4)
     assert.deepEqual(validate({ version: 1, closed: [], homework: [h] }).homework, [h])
@@ -72,7 +72,7 @@ test('Task 2 learning, exercises, keys, schedule and bookmarks share stable IDs'
       assert.ok(guide.rule && guide.title && guide.example && guide.points.length >= 3)
     }
     l.tasks.forEach((t, k) => {
-      assert.equal(tabFor(l, k), [1, 3, 3, 4, 4][k])
+      assert.equal(tabFor(l, k), [1, 3, 3, 4, 4, 5, 5][k])
       assert.ok(t.why && t.prompt && t.essay && t.answer)
       assert.ok(!prompts.has(t.prompt), t.prompt)
       prompts.add(t.prompt)
@@ -93,10 +93,10 @@ test('Task 2 learning, exercises, keys, schedule and bookmarks share stable IDs'
     assert.equal(statsFor(h, p).complete, true)
     assert.deepEqual(milestones(p), stepMap[l.id])
   }
-  assert.equal(prompts.size, 120)
+  assert.equal(prompts.size, 168)
 })
 test('Task 2 distinguishes opinion from data reports and flags common errors', () => {
-  const t = essayLessons.at(-1).tasks.at(-1)
+  const t = essayLessons.at(-1).tasks.find((t) => t.report)
   const res = review(t, 'I believe music is important.')
   assert.equal(res.issues.length, 2)
   assert.match(res.issues.join(' '), /245.*250/)

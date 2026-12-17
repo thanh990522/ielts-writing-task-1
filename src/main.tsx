@@ -96,6 +96,8 @@ import { Academy, EssayHome } from './Academy'
 import { ExamRoom, useDeadline } from './ExamRoom'
 import { usePresentation } from './Presentation'
 import { units, bookUnit } from './book/blocks'
+import { grammarText } from './grammar/schema'
+import { paths } from './path'
 import { searchText } from './book/program'
 
 const unitStyle = (index: number) => styleFor([0, 2, 3, 4][index])
@@ -835,31 +837,43 @@ function SearchBox({ close }: { close: () => void }) {
   const { closed } = useSchool()
   const number = /^lesson\s*(\d{1,2})$/i.exec(query.trim())
   const term = normalize(query.trim())
-  const results = lessons.flatMap((l) => {
-    if (closed.includes(l.id)) return []
-    const matches = number
-      ? l.lessonNumber === Number(number[1])
-      : normalize(
-          [
-            l.essayGuides ? 'writing task 2' : 'writing task 1',
-            l.lessonLabel,
-            l.chapter.title,
-            l.chapter.subtitle,
-            l.title,
-            searchText(l),
-            ...l.steps,
-            l.example,
-            l.tip,
-            ...l.tasks.map((t) => t.prompt),
-          ].join(' '),
-        ).includes(term)
-    if (!matches) return []
-    const topic =
-      term && !number && !normalize(l.title).includes(term)
-        ? l.topics.find((t) => normalize(t.title).includes(term))
-        : undefined
-    return [{ l, topic, href: topic ? tabLink(l.id, topic.tab) : '#hoc/' + l.id }]
-  })
+  const results = lessons.flatMap<{ l: CourseLesson; topic?: { title: string }; href: string }>(
+    (l) => {
+      if (closed.includes(l.id)) return []
+      const matches = number
+        ? l.lessonNumber === Number(number[1])
+        : normalize(
+            [
+              l.essayGuides ? 'writing task 2' : 'writing task 1',
+              l.lessonLabel,
+              l.chapter.title,
+              l.chapter.subtitle,
+              l.title,
+              searchText(l),
+              ...l.steps,
+              l.example,
+              l.tip,
+              ...l.tasks.map((t) => t.prompt),
+            ].join(' '),
+          ).includes(term)
+      if (!matches) return []
+      if (
+        term &&
+        !number &&
+        l.grammar &&
+        normalize(grammarText(l.grammar)).includes(term) &&
+        (!normalize(l.title).includes(term) || term === 'ngu phap')
+      ) {
+        const tab = paths[l.id].findIndex((b) => b.grammarBefore !== undefined)
+        return [{ l, topic: { title: 'Ngữ pháp · ' + l.grammar.title }, href: tabLink(l.id, tab) }]
+      }
+      const topic =
+        term && !number && !normalize(l.title).includes(term)
+          ? l.topics.find((t) => normalize(t.title).includes(term))
+          : undefined
+      return [{ l, topic, href: topic ? tabLink(l.id, topic.tab) : '#hoc/' + l.id }]
+    },
+  )
   return (
     <Modal close={close}>
       <label className="search-input">

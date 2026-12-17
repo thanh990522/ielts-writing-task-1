@@ -153,6 +153,37 @@ export function review(task: Exercise, input: string) {
   const sample = normal(task.answer)
   const same = sample === text || (task.alternatives?.some((a) => normal(a) === text) ?? false)
   const issues: string[] = []
+  if (task.grammar === 'edit') {
+    // Punctuation, capitalization and clause order are targets of the editing exercises.
+    const clean = (s: string) =>
+      s
+        .trim()
+        .normalize('NFC')
+        .replace(/[’‘]/g, "'")
+        .replace(/\s+/g, ' ')
+        .replace(/\s+([,.!?])/g, '$1')
+    const given = clean(raw)
+    const answers = [task.answer, ...(task.alternatives ?? [])].map(clean)
+    if (answers.includes(given)) return { same: true, issues, missing: [] }
+    if (answers.some((s) => s.toLowerCase() === given.toLowerCase()))
+      issues.push('Kiểm tra chữ hoa đầu câu và tên riêng.')
+    else if (same) issues.push('Kiểm tra dấu câu và cách ngắt mệnh đề trong câu viết lại.')
+    else {
+      const tokens = given.split(' ')
+      const expected = answers[0].split(' ')
+      const pos = expected.findIndex((word, i) => word !== tokens[i])
+      const hint =
+        pos > 0
+          ? 'sau “' + tokens.slice(Math.max(pos - 3, 0), pos).join(' ') + '”'
+          : pos === 0
+            ? 'ở đầu câu'
+            : 'ở cuối câu'
+      issues.push(
+        'Kiểm tra cách viết ' + hint + '. So sánh với cấu trúc và phần giải thích bên dưới.',
+      )
+    }
+    return { same: false, issues, missing: [] }
+  }
   if (task.short) {
     const slots = inspectBlanks(task, raw)
     if (slots.length) {

@@ -23,16 +23,17 @@ import { BlankSentence } from './BlankSentence'
 
 function Level({ lesson, index }: { lesson: CourseLesson; index: number }) {
   const task = lesson.tasks[index]
-  const advanced =
-    task.advanced ||
-    task.report ||
-    task.paragraph ||
-    (index < lesson.start &&
-      ((lesson.id === '5-3' && index >= 4) ||
-        (lesson.id === '8-3' && index >= 7) ||
-        (lesson.id === '8-4' && index >= 14) ||
-        lesson.id === '9-4' ||
-        (lesson.id === '3-6' && [2, 3].includes(index))))
+  const advanced = task.grammar
+    ? task.advanced
+    : task.advanced ||
+      task.report ||
+      task.paragraph ||
+      (index < lesson.start &&
+        ((lesson.id === '5-3' && index >= 4) ||
+          (lesson.id === '8-3' && index >= 7) ||
+          (lesson.id === '8-4' && index >= 14) ||
+          lesson.id === '9-4' ||
+          (lesson.id === '3-6' && [2, 3].includes(index))))
   return advanced ? <span className="advanced-task">Bài tập nâng cao</span> : null
 }
 function CompareText({ value, matches }: { value: string; matches: Set<number> }) {
@@ -274,7 +275,8 @@ export function Practice({
     >
       <div className="between-row q-head">
         <h3>
-          Câu {twoDigits(number)} {submitted && <CircleCheck size={17} aria-label="Đã nộp" />}
+          Câu {twoDigits(number)} {task.grammar === 'edit' ? ' · Viết lại câu' : ''}{' '}
+          {submitted && <CircleCheck size={17} aria-label="Đã nộp" />}
         </h3>
         <Level lesson={lesson} index={index} />
       </div>
@@ -351,19 +353,21 @@ export function Practice({
                       : 4
               }
               placeholder={
-                options.length
-                  ? 'Chọn ở trên hoặc nhập đáp án…'
-                  : task.short
-                    ? task.answer.includes(' / ')
-                      ? 'Nhập các đáp án, ngăn bằng dấu /'
-                      : 'Nhập câu trả lời…'
-                    : task.report
-                      ? task.essay
-                        ? 'Viết bài luận của bạn bằng tiếng Anh…'
-                        : 'Viết bài báo cáo của bạn bằng tiếng Anh…'
-                      : needsAnalysis(lesson.id, index)
-                        ? 'Viết đoạn khái quát bằng tiếng Anh…'
-                        : 'Nhập câu trả lời bằng tiếng Anh…'
+                task.grammar === 'edit'
+                  ? 'Viết lại câu hoàn chỉnh…'
+                  : options.length
+                    ? 'Chọn ở trên hoặc nhập đáp án…'
+                    : task.short
+                      ? task.answer.includes(' / ')
+                        ? 'Nhập các đáp án, ngăn bằng dấu /'
+                        : 'Nhập câu trả lời…'
+                      : task.report
+                        ? task.essay
+                          ? 'Viết bài luận của bạn bằng tiếng Anh…'
+                          : 'Viết bài báo cáo của bạn bằng tiếng Anh…'
+                        : needsAnalysis(lesson.id, index)
+                          ? 'Viết đoạn khái quát bằng tiếng Anh…'
+                          : 'Nhập câu trả lời bằng tiếng Anh…'
               }
               value={draft}
               onChange={(e) => save(e.target.value)}

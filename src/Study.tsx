@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import {
   ArrowLeft,
+  SquareFunction,
   ArrowRight,
   BookOpen,
   Check,
@@ -32,6 +33,7 @@ import { recordDay, type Store } from './progress'
 import { bookUnit, units } from './book/blocks'
 import { Parts } from './book/Parts'
 import { questionFigure } from './book/program'
+import { GrammarPanel } from './grammar/GrammarPanel'
 import { Practice, TeachingPrompt } from './Practice'
 import {
   GuideHeading,
@@ -44,7 +46,16 @@ import {
 } from './book/Guide'
 import { guideFor } from './book/guides'
 import { PresentButton, useSlideKeys, type Presentation } from './Presentation'
-import { paths, currentStep, completed, indices, lessonMeter, tabLink, resumeLink } from './path'
+import {
+  paths,
+  tabOrder,
+  currentStep,
+  completed,
+  indices,
+  lessonMeter,
+  tabLink,
+  resumeLink,
+} from './path'
 import { members, meetingLink, planOf, type Meeting } from './schedule'
 import { useSchool } from './school'
 import { assignmentLink, formatDue, lessonHomework, statsFor, type Assignment } from './classroom'
@@ -147,7 +158,12 @@ export default function Study({
   const unit = units[unitIndex]
   const blocks = paths[id]
   const { tab, q } = currentStep(lesson, route, option, progress)
+  const sequence = tabOrder(id)
+  const step = sequence.indexOf(tab)
   const block = blocks[tab]
+  const grammar = block.grammarBefore !== undefined ? lesson.grammar : undefined
+  const prior = sequence[step - 1]
+  const next = sequence[step + 1]
   const { range } = block
   const [outline, showOutline] = useState(false)
   const { presenting } = mode
@@ -185,7 +201,7 @@ export default function Study({
   const nextLesson = order.slice(position + 1).find((l) => !closed.includes(l.id))
   const meter = lessonMeter(lesson, progress)
   const done = meter.done === meter.total
-  const firstMissing = blocks.findIndex((_, i) => !completed(lesson, i, progress))
+  const firstMissing = sequence.find((i) => !completed(lesson, i, progress)) ?? -1
   const pathHome = meeting
     ? meetingLink(meeting)
     : essay
@@ -215,29 +231,31 @@ export default function Study({
   const activeChart = activeQ === undefined ? undefined : (tasks[activeQ].chart ?? block.chart)
   const illustrated = !!chartName || !!activeChart
   const labelFor = (b: typeof block) =>
-    b.workshop === 'homework'
-      ? 'Homework'
-      : b.workshop
-        ? 'Vận dụng'
-        : b.range
-          ? 'Luyện tập'
-          : 'Lý thuyết'
+    b.grammarBefore !== undefined
+      ? 'Ngữ pháp'
+      : b.workshop === 'homework'
+        ? 'Homework'
+        : b.workshop
+          ? 'Vận dụng'
+          : b.range
+            ? 'Luyện tập'
+            : 'Lý thuyết'
   const intro = directions.filter((p) => typeof p === 'string')
   const aids = directions.filter((p) => typeof p !== 'string')
-  const split = !!block.workshop || illustrated || aids.length > 0
+  const split = !!grammar || !!block.workshop || illustrated || aids.length > 0
   const notes = directions
   const before =
     activeQ !== undefined && activeQ > numbers[0]
       ? linkQ(activeQ - 1)
       : inHomework
         ? '#homework'
-        : tab > 0
-          ? endOf(id, tab - 1) + suffix
+        : step > 0
+          ? endOf(id, prior) + suffix
           : prevLesson
             ? first(prevLesson.id)
             : pathHome
   const moreQuestions = activeQ !== undefined && activeQ < numbers.at(-1)!
-  const lastTab = tab === blocks.length - 1
+  const lastTab = step === blocks.length - 1
   const finishLink = nextLesson ? first(nextLesson.id) : meeting ? pathHome : '#tong-quan'
   const remaining =
     firstMissing !== -1 &&
@@ -251,7 +269,7 @@ export default function Study({
     : inHomework
       ? '#homework'
       : !lastTab
-        ? hrefFor(tab + 1)
+        ? hrefFor(next)
         : remaining
           ? hrefFor(firstMissing)
           : finishLink
@@ -269,7 +287,11 @@ export default function Study({
       : inHomework
         ? 'Về Homework'
         : !lastTab
-          ? 'Mục tiếp theo'
+          ? grammar
+            ? 'Áp dụng ngay'
+            : blocks[next].grammarBefore !== undefined
+              ? 'Luyện ngữ pháp'
+              : 'Mục tiếp theo'
           : remaining
             ? 'Học phần còn lại'
             : done
@@ -297,11 +319,11 @@ export default function Study({
     : inHomework
       ? '#homework'
       : !lastTab
-        ? tabLink(id, tab + 1) + suffix
+        ? tabLink(id, next) + suffix
         : finishLink
   const backSlide =
     !inHomework && tab === 0 && prevLesson
-      ? endOf(prevLesson.id, paths[prevLesson.id].length - 1) + suffix
+      ? endOf(prevLesson.id, tabOrder(prevLesson.id).at(-1)!) + suffix
       : before
   useSlideKeys(presenting, backSlide, forwardSlide)
   const previousQuestion = useRef(q)
@@ -357,7 +379,7 @@ export default function Study({
             </label>
           </div>
           <label className="show-section">
-            Mục {tab + 1}/{blocks.length} <ChevronDown />
+            Mục {step + 1}/{blocks.length} <ChevronDown />
             <select
               aria-label="Chọn mục trình chiếu"
               value={tab}
@@ -365,15 +387,15 @@ export default function Study({
                 location.hash = tabLink(id, +e.target.value) + suffix
               }}
             >
-              {blocks.map((_, i) => (
+              {sequence.map((i, k) => (
                 <option key={i} value={i}>
-                  {i + 1}. {nameOf(i)}
+                  {k + 1}. {nameOf(i)}
                 </option>
               ))}
             </select>
           </label>
           <PresentButton mode={mode} />
-          <progress max={blocks.length} value={tab + 1} aria-label="Vị trí trong bài" />
+          <progress max={blocks.length} value={step + 1} aria-label="Vị trí trong bài" />
         </div>
       )}
       <div className="between-row lesson-tools">
@@ -398,7 +420,7 @@ export default function Study({
             <NotebookPen />
             Ghi chú của tôi
           </button>
-          <a className="text jump-homework" href={hrefFor(blocks.length - 1)}>
+          <a className="text jump-homework" href={hrefFor(sequence.at(-1)!)}>
             <ClipboardList />
             Homework
           </a>
@@ -478,17 +500,24 @@ export default function Study({
               </button>
             )}
             <nav className="step-tabs" ref={tabs} aria-label="Các mục trong bài">
-              {blocks.map((b, i) => {
+              {sequence.map((i, k) => {
+                const b = blocks[i]
                 const complete = completed(lesson, i, progress)
                 const name = nameOf(i)
                   .replace(/^\d+(?:\.\d+)*\.\s*/, '')
                   .replace(/^Bài tập (\d+) · /, '$1. ')
-                  .replace(/^(?:Thực hành|Viết bài|Vận dụng|Homework) · /, '')
+                  .replace(/^(?:Thực hành|Viết bài|Vận dụng|Homework|Ngữ pháp) · /, '')
                 return (
                   <a
                     key={i}
                     title={b.title}
-                    className={(b.range ? 'exercise-tab' : '') + (complete ? ' finished' : '')}
+                    className={
+                      (b.grammarBefore !== undefined
+                        ? 'grammar-tab'
+                        : b.range
+                          ? 'exercise-tab'
+                          : '') + (complete ? ' finished' : '')
+                    }
                     aria-current={tab === i ? 'step' : undefined}
                     href={
                       inHomework && i === tab
@@ -503,12 +532,14 @@ export default function Study({
                         <Check />
                       ) : b.workshop === 'homework' ? (
                         <ClipboardList />
+                      ) : b.grammarBefore !== undefined ? (
+                        <SquareFunction />
                       ) : b.range ? (
                         <PencilLine />
                       ) : (
                         <BookOpen />
                       )}
-                      {labelFor(b)} {twoDigits(i + 1)}
+                      {labelFor(b)} {twoDigits(k + 1)}
                     </span>
                     <strong>{name}</strong>
                   </a>
@@ -541,11 +572,16 @@ export default function Study({
               </div>
             </div>
           )}
-          <article className={'lesson-block ' + (range ? 'workbook' : 'theory')} id={'part-' + tab}>
+          <article
+            className={
+              'lesson-block ' + (grammar ? 'grammar-block ' : '') + (range ? 'workbook' : 'theory')
+            }
+            id={'part-' + tab}
+          >
             <div className="between-row block-top">
               <span>
-                {range ? <PencilLine /> : <BookOpen />}
-                {labelFor(block)} · {twoDigits(tab + 1)}
+                {grammar ? <SquareFunction /> : range ? <PencilLine /> : <BookOpen />}
+                {labelFor(block)} · {twoDigits(step + 1)}
               </span>
               {completed(lesson, tab, progress) ? (
                 <small className="step-done">
@@ -554,7 +590,7 @@ export default function Study({
                 </small>
               ) : range ? (
                 <small>
-                  Mục {tab + 1}/{blocks.length}
+                  Mục {step + 1}/{blocks.length}
                 </small>
               ) : (
                 <button className="text mark-read" onClick={markRead}>
@@ -572,13 +608,25 @@ export default function Study({
             ) : (
               <>
                 <div className="guide-heading">
-                  <h2>{block.title}</h2>
+                  <h2>{grammar?.title ?? block.title}</h2>
+                  {!inHomework && lesson.grammar && blocks[prior]?.grammarBefore === tab && (
+                    <a
+                      className="grammar-recall"
+                      href={tabLink(id, prior) + suffix}
+                      title={'Xem lại · ' + lesson.grammar.title}
+                    >
+                      <SquareFunction size={18} />
+                      {lesson.grammar.formula}
+                    </a>
+                  )}
                 </div>
-                {!block.workshop && <Reminder lesson={lesson} tab={tab} />}
+                {!grammar && !block.workshop && <Reminder lesson={lesson} tab={tab} />}
                 <div className={'drill-grid' + (split ? ' split' : '')}>
                   {split && (
                     <div className="drill-left">
-                      {!block.chart && !block.workshop && id === '9-2' ? (
+                      {grammar ? (
+                        <GrammarPanel grammar={grammar} />
+                      ) : !block.chart && !block.workshop && id === '9-2' ? (
                         <ReadingPassage text={lesson.example} />
                       ) : illustrated ? (
                         <Gallery
@@ -696,7 +744,7 @@ export default function Study({
                 <span>{labelFor(block)}</span> ·{' '}
                 {range
                   ? 'Câu ' + (numbers.indexOf(activeQ!) + 1) + '/' + numbers.length
-                  : 'Mục ' + (tab + 1) + '/' + blocks.length}
+                  : 'Mục ' + (step + 1) + '/' + blocks.length}
               </div>
               <a className="primary" aria-label="Trình chiếu phần sau" href={forwardSlide}>
                 <span>

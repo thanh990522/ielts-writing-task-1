@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { lessons, answerKey } from '../src/course.ts'
 import { lessonHomework, statsFor, validate } from '../src/classroom.ts'
-import { paths, indices, currentStep, lessonMeter, restoreLearning } from '../src/path.ts'
+import { paths, tabOrder, indices, currentStep, lessonMeter, restoreLearning } from '../src/path.ts'
 import {
   questionText,
   optionsFor,
@@ -25,12 +25,13 @@ test('All lessons end with four distinct writing prompts and an assignable pair 
     const w = workshops[l.id],
       blocks = paths[l.id]
     assert.ok(w.tip && w.rule && w.example && searchText(l).includes(w.rule))
-    assert.equal(h.tab, blocks.length - 1)
-    assert.equal(blocks.at(-1).workshop, 'homework')
-    assert.equal(blocks.at(-2).workshop, 'practice')
+    const ordered = tabOrder(l.id).map((i) => blocks[i])
+    assert.equal(h.tab, tabOrder(l.id).at(-1))
+    assert.equal(ordered.at(-1).workshop, 'homework')
+    assert.equal(ordered.at(-2).workshop, 'practice')
     assert.deepEqual(validate({ version: 1, closed: [], homework: [h] }).homework, [h])
-    assert.deepEqual(indices(blocks.at(-2).range), [l.start, l.start + 1])
-    assert.deepEqual(indices(blocks.at(-1).range), [l.start + 2, l.start + 3])
+    assert.deepEqual(indices(ordered.at(-2).range), [l.start, l.start + 1])
+    assert.deepEqual(indices(ordered.at(-1).range), [l.start + 2, l.start + 3])
     for (const q of [l.start, l.start + 1, l.start + 2, l.start + 3]) {
       const t = l.tasks[q]
       assert.equal(questionText(l.id, q, t), t.prompt)
@@ -70,7 +71,7 @@ test('Completing the old course does not submit new answers. Homework and teache
     )
     const p = restoreLearning({ done: [l.id, ...l.topics.map((t) => t.sourceId)], answers })
     const meter = lessonMeter(l, p)
-    assert.equal(meter.total - meter.done, 4)
+    assert.equal(meter.total - meter.done, 6)
     const q = l.start + 2
     assert.equal(statsFor(h, p).question, q)
     answers[answerKey(l.id, q)] = { submitted: 'My answer.' }

@@ -31,8 +31,9 @@ export default function ReviewList({ store, items }: { store: Store; items: Revi
   const { progress, update } = store
   const groups = [
     { name: 'Tất cả', members: items },
-    { name: 'Câu ngắn', members: items.filter((item) => item.task.short) },
-    { name: 'Bài viết', members: items.filter((item) => !item.task.short) },
+    { name: 'Ngữ pháp', members: items.filter((item) => item.task.grammar) },
+    { name: 'Câu ngắn', members: items.filter((item) => !item.task.grammar && item.task.short) },
+    { name: 'Bài viết', members: items.filter((item) => !item.task.grammar && !item.task.short) },
     { name: 'Đang sửa', members: items.filter((item) => item.editing) },
   ]
   const current = groups[filter].members

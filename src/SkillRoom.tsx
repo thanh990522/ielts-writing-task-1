@@ -1,7 +1,9 @@
+import { GrammarPanel } from './grammar/GrammarPanel'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Eye } from 'lucide-react'
 import {
   activityKey,
+  activityQuestions,
   activityLink,
   begin,
   isComplete,
@@ -109,6 +111,12 @@ function ActivityRoom({ bank, a, store }: { bank: SkillBank; a: Activity; store:
               <p>{a.explanation}</p>
             </div>
           )}
+          {a.mode === 'lesson' && a.grammar && (
+            <>
+              <h3>Ngữ pháp · {a.grammar.title}</h3>
+              <GrammarPanel grammar={a.grammar} />
+            </>
+          )}
           {m.kind === 'recording' ? (
             <>
               <audio controls src={m.src} preload="metadata" />
@@ -128,7 +136,7 @@ function ActivityRoom({ bank, a, store }: { bank: SkillBank; a: Activity; store:
           )}
         </section>
         <section className="exam-sheet">
-          {a.questions.map((q, i) => (
+          {activityQuestions(a).map((q, i) => (
             <div key={i}>
               <b>
                 {i + 1}. {q.prompt}

@@ -1,13 +1,14 @@
 // Register learning content here. Keys 1–18 belong to current and legacy Task 1 material.
 import {
   chapters as reports,
-  lessons as reportLessons,
+  lessons as reportBase,
   twoDigits,
   type CourseLesson,
 } from './course.ts'
 import { essayUnits } from './essay/units.ts'
 export * from './course.ts'
-export { reportLessons }
+import { withGrammar } from './grammar/index.ts'
+export const reportLessons = reportBase.map(withGrammar)
 export const chapters = [...reports, ...essayUnits]
 export const isEssayChapter = (i: number) => i >= reports.length
 export const chapterKey = (i: number) =>
@@ -20,7 +21,7 @@ export const chapterLink = (i: number) => '#chuong/' + (chapterKey(i) + 1)
 export const chapterIndexFor = (id: string) =>
   chapters.findIndex((_, i) => chapterKey(i) + 1 === Number(id))
 
-export const essayLessons: CourseLesson[] = essayUnits.flatMap((chapter, c) =>
+const essayBase: CourseLesson[] = essayUnits.flatMap((chapter, c) =>
   chapter.lessons.map((item, index) => {
     const { intro, focus, check, practice, homework, title, tip } = item
     const lessonNumber =
@@ -57,6 +58,7 @@ export const essayLessons: CourseLesson[] = essayUnits.flatMap((chapter, c) =>
     }
   }),
 )
+export const essayLessons = essayBase.map(withGrammar)
 export const lessons: CourseLesson[] = [...reportLessons, ...essayLessons]
 export const taskCount = lessons.reduce((n, l) => n + l.tasks.length, 0)
 export const writingCourses: {

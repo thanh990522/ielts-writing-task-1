@@ -10,6 +10,7 @@ export interface Exercise {
   answer: string
   why: string
   concepts: string[]
+  grammar?: 'gap' | 'edit'
   essay?: boolean
   report?: boolean
   paragraph?: boolean
@@ -981,6 +982,7 @@ export const lessons = chapters
 export type CourseLesson = Omit<(typeof lessons)[number], 'chart' | 'chapter'> & {
   chart?: Chart
   chapter: Pick<Chapter, 'title' | 'subtitle'>
+  grammar?: import('./grammar/schema.ts').Placement
   essayGuides?: [import('./book/guides.ts').Guide, import('./book/guides.ts').Guide]
 }
 export function lessonRange(group: CourseLesson[]) {

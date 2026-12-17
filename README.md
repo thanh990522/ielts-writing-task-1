@@ -6,9 +6,10 @@ Website dạy học và luyện thi IELTS Academic Writing bằng tiếng Việt
 
 ## Dành cho học viên
 
-- **Writing Task 2** có 5 chương, 24 lesson, 48 mục lý thuyết, 120 câu thực hành và 6 bài luận hoàn chỉnh. Xem [nội dung, nguồn và cách bổ sung kỹ năng](docs/writing-task-2.md).
+- **Writing Task 2** có 5 chương, 24 lesson, 48 mục lý thuyết, 24 mục ngữ pháp, 168 câu thực hành và 6 bài luận hoàn chỉnh. Xem [nội dung, nguồn và cách bổ sung kỹ năng](docs/writing-task-2.md).
 - **Phòng luyện thi** có 6 bộ đề. Chọn Task 1 trong 20 phút, Task 2 trong 40 phút hoặc cả hai trong 60 phút. Đồng hồ tiếp tục chạy khi chuyển trang. Nếu đóng trình duyệt, lần mở tiếp theo sẽ kiểm tra hạn nộp. Mỗi hồ sơ lưu tối đa 20 lượt thi gần nhất trên thiết bị. Có thể mở đáp án, tự rà soát theo bốn tiêu chí và tải phần đã viết. Nháp được lưu riêng, không tính số từ và không đưa vào tệp tải.
-- **Writing Task 1** có bốn chuyên đề, chín chương, 43 bài, 113 mục lý thuyết và 539 câu trong 175 nhóm bài tập. 27 chủ đề thực hành nằm ngay trong bài tương ứng, mỗi chủ đề gồm phần hướng dẫn và bài tập với cùng biểu đồ.
+- **Writing Task 1** có bốn chuyên đề, chín chương, 43 bài, 113 mục lý thuyết và 625 câu trong 218 nhóm bài tập, gồm 43 nhóm ngữ pháp. 27 chủ đề thực hành nằm ngay trong bài tương ứng, mỗi chủ đề gồm phần hướng dẫn và bài tập với cùng biểu đồ.
+- **Ngữ pháp** nằm ngay trước bài áp dụng của từng lesson. Đọc công thức và ví dụ, điền từ, sau đó sửa hoặc viết lại câu. Chọn **Áp dụng ngay** để chuyển sang phần thực hành. Để sửa bài đã nộp, mở **Câu cần ôn → Ngữ pháp**. Xem [cách chọn nội dung và tích hợp từ Collins Grammar for IELTS](docs/grammar.md).
 - Mỗi khóa đánh số riêng từ **Lesson 01**. Tìm theo số, chẳng hạn `Lesson 05`, để mở nhanh một bài.
 - Chọn **Bắt đầu học** hoặc mở mục lục chuyên đề. Dùng **Ctrl+K** hoặc **Cmd+K** để tìm nội dung. Mỗi mục có đường dẫn riêng, chẳng hạn [giới thiệu Task 1](https://thanh990522.github.io/master-ielts/#hoc/1-1/2).
 - Chọn **Đánh dấu đã học** để ghi nhận lý thuyết hoặc dùng nút chuyển mục ở cuối phần đọc. Mỗi mục lý thuyết đã học và mỗi câu đã nộp được tính một bước. Tổng quan và trang quản trị tính cả các phần thực hành tích hợp. Các mã tiến độ cũ được giữ nguyên, kể cả khi nội dung chuyển sang bài khác.
@@ -52,7 +53,7 @@ Cấu hình lớp là tệp công khai `classroom.json` trên nhánh `gh-pages`.
 4. Trong bảng tính, chọn **IELTS with HCT → Khởi tạo và xem khóa**. Kiểm tra và cấp quyền cho đoạn mã trong tài khoản của mình. Nếu Google yêu cầu, chọn lại lệnh sau khi cấp quyền. Mã tạo trang HCT_Students và hiển thị khóa riêng. Không chỉnh sửa tên trang, dòng tiêu đề hoặc các cột ẩn. Có thể dùng lại menu để xem hoặc đổi khóa.
 5. Trong Apps Script, chọn **Deploy → New deployment → Web app**. Chọn **Execute as Me** và **Who has access → Anyone** để ứng dụng nhận yêu cầu từ trình duyệt học viên. Dữ liệu bảng tính vẫn giữ riêng. Mọi yêu cầu đọc và ghi qua ứng dụng đều cần thông tin xác thực phù hợp. Nếu Workspace chặn ứng dụng web ẩn danh, cần chủ tài khoản quản lý cho phép trước khi kết nối.
 6. Dán URL kết thúc bằng `/exec` và khóa quản trị vào **Theo dõi học viên**. Chỉ sử dụng URL do chính giáo viên triển khai. Trình duyệt lưu URL để dùng lại. Khóa quản trị chỉ giữ trong bộ nhớ khi quản trị. Chọn **Ngắt Google Sheets** sau khi sử dụng. Không đưa khóa lên GitHub, vào URL hoặc gửi qua tin nhắn.
-7. **Đối với lớp đã kết nối**, cập nhật [Code.gs](apps-script/Code.gs) để nhận 168 bước của Task 2. Chọn **Deploy → Manage deployments → Edit → New version → Deploy** trên bản đang dùng để giữ URL và liên kết mời. Các mã cũ vẫn được tính. Tỷ lệ hoàn thành được tính lại trên tổng số bước mới.
+7. **Đối với lớp đã kết nối**, cập nhật [Code.gs](apps-script/Code.gs) để nhận 134 câu ngữ pháp mới ở cả hai khóa Writing. Chọn **Deploy → Manage deployments → Edit → New version → Deploy** trên bản đang dùng để giữ URL và liên kết mời. Các mã cũ vẫn được tính. Tỷ lệ hoàn thành được tính lại trên tổng số bước mới.
 
 ### Thêm học viên và nhận tiến độ
 
@@ -89,7 +90,7 @@ Bản tự học độc lập có thể tạo bằng `npm run offline -- /duong/
 
 ## Cấu trúc mã
 
-- `src/schedule.ts` và `src/Meetings.tsx` quản lý lịch. `src/Enrollment.tsx`, `src/tracking.ts`, `src/Roster.tsx` và `apps-script/Code.gs` kết nối bảng tính riêng. `tests/roster.test.mjs` chạy mã Apps Script với mô phỏng dịch vụ Google và kiểm tra danh sách 820 mã bước khớp nội dung khóa học.
+- `src/schedule.ts` và `src/Meetings.tsx` quản lý lịch. `src/Enrollment.tsx`, `src/tracking.ts`, `src/Roster.tsx` và `apps-script/Code.gs` kết nối bảng tính riêng. `tests/roster.test.mjs` chạy mã Apps Script với mô phỏng dịch vụ Google và kiểm tra danh sách 954 mã bước khớp nội dung khóa học.
 
 - `src/book/workshops.ts` chứa 43 bộ kiến thức và bài tập, có bài làm riêng cho phần trên lớp và ở nhà. Xem kiểm thử trong `tests/workshops.test.mjs`.
 - `src/book/guides.ts` chứa sơ đồ, công thức và ví dụ cho từng mục lý thuyết. `src/book/Guide.tsx` và `src/Presentation.tsx` hiển thị nội dung và điều khiển trình chiếu. `tests/guides.test.mjs` kiểm tra liên kết giữa các mục, công thức và hình minh họa.

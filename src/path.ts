@@ -4,6 +4,14 @@ import { blocksFor } from './book/program.ts'
 import type { Learning } from './progress.ts'
 
 export const paths = Object.fromEntries(lessons.map((l) => [l.id, blocksFor(l)]))
+// Keep tab indices in URLs and classroom.json stable while changing the teaching order.
+export function tabOrder(id: string) {
+  const blocks = paths[id]
+  const order = blocks.map((_, i) => i)
+  const before = blocks.at(-1)?.grammarBefore
+  if (before !== undefined) order.splice(before, 0, order.pop()!)
+  return order
+}
 export function indices(range: [number, number]) {
   return Array.from({ length: range[1] - range[0] + 1 }, (_, n) => range[0] - 1 + n)
 }

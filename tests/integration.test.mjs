@@ -26,7 +26,7 @@ test('All former stand-alone topics are inside the 43 lessons with the correct c
   assert.equal(integratedTopics.size, 27)
   assert.equal(lessons.flatMap((l) => l.topics).length, 27)
   assert.equal(taskCount, 539)
-  assert.equal(lessons.flatMap((l) => stepMap[l.id]).length, 652)
+  assert.equal(lessons.flatMap((l) => stepMap[l.id]).length, 738)
   let count = 0
   for (const topic of integratedTopics.values()) {
     const { sourceId, lessonId, offset, tab, chart } = topic

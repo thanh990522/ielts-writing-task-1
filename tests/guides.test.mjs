@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { lessons } from '../src/course.ts'
+import { reportLessons as lessons } from '../src/catalog.ts'
 import { plots } from '../src/plots.ts'
 import { paths } from '../src/path.ts'
 import { searchText } from '../src/book/program.ts'
@@ -30,7 +30,7 @@ test('Every theory tab has a short guide and every practice tab has a related gu
     }
   }
   assert.equal(theory, 113)
-  assert.equal(practice, 175)
+  assert.equal(practice, 218)
 })
 
 test('Topic links lead to existing theory steps. Reference figures are present in the lesson viewer', () => {

@@ -14,7 +14,7 @@ Khóa học được biên soạn bằng tiếng Việt từ ba phần PDF *IELT
 
 Phần cuối tách **Advantages and disadvantages** và **Outweigh** để học viên nhận ra khi nào cần so sánh mức độ. Lesson 23 tách nguyên nhân, vấn đề và hệ quả trước khi chọn giải pháp. Lesson 24 yêu cầu trả lời hai câu hỏi độc lập.
 
-Mỗi lesson có năm mục. Đọc lý thuyết đầu tiên, điền từ kiểm tra, học phần triển khai, làm hai câu vận dụng và hai câu Homework. Tổng cộng 48 mục lý thuyết và 120 câu, gồm 48 câu Homework. Sáu bài cuối có một bài luận từ 250 từ trong Homework. Phòng thi dùng lại sáu đề này, ghép với sáu bài báo cáo Task 1 tương ứng. Ở phòng thi, học viên xem đáp án và tự rà soát sau khi nộp.
+Mỗi lesson có sáu mục. Hai mục lý thuyết dẫn vào phần kiểm tra nhanh và phần vận dụng. Một mục [ngữ pháp](grammar.md) với hai câu luyện nằm ngay trước phần cần cấu trúc đó. Cuối bài có hai câu Homework. Tổng cộng 48 mục lý thuyết và 168 câu, gồm 48 câu ngữ pháp và 48 câu Homework. Sáu bài cuối có một bài luận từ 250 từ trong Homework. Phòng thi dùng lại sáu đề này, ghép với sáu bài báo cáo Task 1 tương ứng. Ở phòng thi, học viên xem đáp án và tự rà soát sau khi nộp.
 
 ## Cập nhật nội dung
 

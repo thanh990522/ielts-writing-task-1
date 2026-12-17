@@ -1,5 +1,5 @@
 import { answerKey, readingKey, lessons, type CourseLesson } from './catalog.ts'
-import { indices, paths, tabLink } from './path.ts'
+import { indices, paths, tabLink, tabOrder } from './path.ts'
 import type { Learning } from './progress.ts'
 import type { Classroom } from './classroom.ts'
 
@@ -46,7 +46,8 @@ export const members = (meeting: Meeting) => meeting.lessons.map((id) => lessonB
 export const meetingLink = (m: Meeting) => '#buoi-hoc/' + m.id
 export function meetingStep(m: Meeting, l: CourseLesson, steps: ReadonlySet<string>) {
   const blocks = paths[l.id]
-  for (const [i, block] of blocks.entries()) {
+  for (const i of tabOrder(l.id)) {
+    const block = blocks[i]
     if (block.range) {
       const q = indices(block.range).find((k) => !steps.has('q' + answerKey(l.id, k)))
       if (q !== undefined) return tabLink(l.id, i, q) + '/buoi/' + m.id
@@ -90,9 +91,12 @@ export function validateSchedule(input: unknown, dateOK: (s: string) => boolean)
 export const stepMap = Object.fromEntries(
   lessons.map((l) => [
     l.id,
-    paths[l.id].flatMap(({ range }, i) =>
-      range ? indices(range).map((q) => 'q' + answerKey(l.id, q)) : ['r' + readingKey(l.id, i)],
-    ),
+    tabOrder(l.id).flatMap((i) => {
+      const { range } = paths[l.id][i]
+      return range
+        ? indices(range).map((q) => 'q' + answerKey(l.id, q))
+        : ['r' + readingKey(l.id, i)]
+    }),
   ]),
 )
 export const allSteps = new Set(Object.values(stepMap).flat())
