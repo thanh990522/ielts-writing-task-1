@@ -6,23 +6,24 @@ Website dạy học và luyện thi IELTS Academic Writing bằng tiếng Việt
 
 ## Dành cho học viên
 
-- **Writing Task 2** có 5 chương, 24 lesson, 48 mục lý thuyết, 24 mục ngữ pháp, 168 câu thực hành và 6 bài luận hoàn chỉnh. Xem [nội dung, nguồn và cách bổ sung kỹ năng](docs/writing-task-2.md).
+- **Writing Task 2** có 5 chương, 24 lesson, 48 mục lý thuyết, 24 mục ngữ pháp, 120 câu trên lớp, 48 câu Homework và 6 bài luận hoàn chỉnh. Xem [nội dung, nguồn và cách bổ sung kỹ năng](docs/writing-task-2.md).
 - **Phòng luyện thi** có 6 bộ đề. Chọn Task 1 trong 20 phút, Task 2 trong 40 phút hoặc cả hai trong 60 phút. Đồng hồ tiếp tục chạy khi chuyển trang. Nếu đóng trình duyệt, lần mở tiếp theo sẽ kiểm tra hạn nộp. Mỗi hồ sơ lưu tối đa 20 lượt thi gần nhất trên thiết bị. Có thể mở đáp án, tự rà soát theo bốn tiêu chí và tải phần đã viết. Nháp được lưu riêng, không tính số từ và không đưa vào tệp tải.
-- **Writing Task 1** có bốn chuyên đề, chín chương, 43 bài, 113 mục lý thuyết và 625 câu trong 218 nhóm bài tập, gồm 43 nhóm ngữ pháp. 27 chủ đề thực hành nằm ngay trong bài tương ứng, mỗi chủ đề gồm phần hướng dẫn và bài tập với cùng biểu đồ.
+- **Writing Task 1** có bốn chuyên đề, chín chương, 43 bài, 113 mục lý thuyết, 518 câu trên lớp và 107 câu Homework trong 218 nhóm bài tập, gồm 43 nhóm ngữ pháp. 27 chủ đề thực hành nằm ngay trong bài tương ứng, mỗi chủ đề gồm phần hướng dẫn và bài tập với cùng biểu đồ.
 - **Ngữ pháp** nằm ngay trước bài áp dụng của từng lesson. Đọc công thức và ví dụ, điền từ, sau đó sửa hoặc viết lại câu. Chọn **Áp dụng ngay** để chuyển sang phần thực hành. Để sửa bài đã nộp, mở **Câu cần ôn → Ngữ pháp**. Xem [cách chọn nội dung và tích hợp từ Collins Grammar for IELTS](docs/grammar.md).
+- Mỗi lesson mở trong một màn hình riêng. Chọn **Về danh sách bài** ở cuối lesson để chọn bài khác. Nếu học từ lớp, chọn **Về buổi học**. Trong một mục, các câu ngắn cùng ngữ cảnh được đặt cạnh nhau và có thể nộp độc lập. Câu cần biểu đồ khác hoặc bài viết dài có màn hình riêng.
 - Mỗi khóa đánh số riêng từ **Lesson 01**. Tìm theo số, chẳng hạn `Lesson 05`, để mở nhanh một bài.
 - Chọn **Bắt đầu học** hoặc mở mục lục chuyên đề. Dùng **Ctrl+K** hoặc **Cmd+K** để tìm nội dung. Mỗi mục có đường dẫn riêng, chẳng hạn [giới thiệu Task 1](https://thanh990522.github.io/master-ielts/#hoc/1-1/2).
-- Chọn **Đánh dấu đã học** để ghi nhận lý thuyết hoặc dùng nút chuyển mục ở cuối phần đọc. Mỗi mục lý thuyết đã học và mỗi câu đã nộp được tính một bước. Tổng quan và trang quản trị tính cả các phần thực hành tích hợp. Các mã tiến độ cũ được giữ nguyên, kể cả khi nội dung chuyển sang bài khác.
+- Chọn **Đánh dấu đã học** để ghi nhận lý thuyết hoặc dùng nút chuyển mục ở cuối phần đọc. Phần trăm lesson và buổi học tính trên 161 mục lý thuyết và 638 câu thực hành trên lớp. Học viên có thể hoàn thành lesson trước khi làm Homework. Các mã tiến độ cũ được giữ nguyên, kể cả khi nội dung chuyển sang bài khác.
 - Với bài tập, nhập câu trả lời, chọn nhanh hoặc điền vào ô trống. Bấm biểu tượng mắt **Đáp án** để xem trước mà không nộp bài. Chọn **Nộp bài** để xem kết quả đối chiếu. Màu đánh dấu giúp so sánh hai cách viết. Có thể có nhiều đáp án đúng cho cùng một đề.
 - Bấm **Làm lại** để sửa câu trả lời. Mở **Lần nộp trước** để khôi phục. Mục **Câu cần ôn** đưa bạn đến chính xác câu cần sửa. Chọn **Đã hiểu** để đưa câu ra khỏi danh sách ôn.
-- **Vận dụng** và **Homework** có hai câu riêng cho mỗi phần trong từng Lesson. Bảng [đối chiếu hai tài liệu](docs/doi-chieu-task-1.md) liên kết đến báo cáo từng dạng. Khung vàng nêu công thức, nhãn tím chỉ bài tập nâng cao.
+- Mỗi lesson có hai câu **Vận dụng** trên lớp. 67 bộ bài theo lesson cùng 6 nhóm đề luyện ở nhà nằm trong **Homework** và có tiến độ riêng. Bảng [đối chiếu hai tài liệu](docs/doi-chieu-task-1.md) liên kết đến báo cáo từng dạng. Khung vàng nêu công thức, nhãn tím chỉ bài tập nâng cao.
 - **Homework** hiển thị các bài theo Lesson và bài giáo viên giao theo hạn nộp. Có thể lọc theo chương và trạng thái chưa xong. Câu đã nộp trong cùng nhóm của khóa học cũng được tính. Khi hoàn thành, dùng **Tải bài làm** để gửi tệp văn bản cho giáo viên qua kênh riêng. Bạn vẫn có thể làm sau hạn.
 - Trình duyệt lưu tiến độ, tên, bản nháp, bài làm và ghi chú trên thiết bị đang học. Xóa dữ liệu trang sẽ xóa thông tin đã lưu. Khi tham gia lớp, các mã mục đã học và câu đã nộp được đồng bộ với giáo viên. Nội dung bài viết, bản nháp và ghi chú vẫn lưu cục bộ.
 
 ## Trình chiếu khi dạy
 
 - Mở [sơ đồ Writing Task 1](https://thanh990522.github.io/master-ielts/#hoc/1-1) hoặc chọn bài bất kỳ và bấm **Trình chiếu**. Nếu trình duyệt không cho phép toàn màn hình, bố cục trình chiếu vẫn ẩn thanh bên và các công cụ cá nhân.
-- Chọn nhánh trên sơ đồ để đi thẳng đến nội dung. Dùng hai danh sách ở đầu màn hình để đổi bài hoặc mục. Dùng **←**, **→**, **Page Up**, **Page Down** hoặc hai nút ở chân màn hình để di chuyển qua từng câu. Khi soạn văn bản, các phím mũi tên chỉ di chuyển con trỏ. Bấm **Thoát** hoặc **Esc** để về giao diện học.
+- Dùng danh sách ở đầu màn hình để chọn mục trong lesson hiện tại. Nhánh sơ đồ liên quan đến bài khác sẽ mở danh sách của chương đó. Dùng **←**, **→**, **Page Up**, **Page Down** hoặc hai nút ở chân màn hình để di chuyển qua từng mục hoặc nhóm câu. Ở đầu và cuối lesson, các phím này đưa bạn về danh sách. Khi soạn văn bản, các phím mũi tên chỉ di chuyển con trỏ. Bấm **Thoát** hoặc **Esc** để về giao diện học.
 - Khung vàng hiển thị công thức chính. Bảng tra cứu, bốn mức band 6–9, ví dụ và bài mẫu hiển thị trực tiếp ở mục đang giảng. Với nhiều biểu đồ, chuyển giữa các nút **Hình**. Trên điện thoại, hình và nội dung xếp dọc. Khi có nhiều thông tin, có thể cuộn phần nội dung trong khi thanh điều hướng vẫn ở cuối màn hình.
 - Trong bài tập, công thức hiển thị cùng đề. Chọn **Viết thử** để minh họa hoặc **Đáp án** để mở lời giải. Bảng viết thử chỉ tồn tại trong câu hiện tại. Trình chiếu không hiện nội dung bài làm cá nhân và không nộp bài thay học viên. Để nhập và lưu bài, quay lại giao diện học thông thường.
 - Đối chiếu nhanh chạy trên thiết bị, dựa vào từ khóa, số liệu và quy tắc ngôn ngữ. Phần mô tả band trong bài học là tài liệu tham khảo. Website không chấm band tự động.
@@ -42,7 +43,7 @@ Cấu hình lớp là tệp công khai `classroom.json` trên nhánh `gh-pages`.
 
 - Tab **Buổi học** trong [Quản trị](https://thanh990522.github.io/master-ielts/#admin) có sẵn 24 buổi cho 67 bài, gồm 14 buổi Task 1 và 10 buổi Task 2. Nếu lớp đã có lịch riêng, thêm bài mới vào các buổi theo kế hoạch của lớp. Sửa tên, ngày, thứ tự buổi và thứ tự bài. Mỗi bài chỉ thuộc một buổi. Để chuyển bài, bỏ khỏi buổi cũ, bấm **Áp dụng**, rồi thêm vào buổi mới. Nếu chỉ có một bài trong buổi cũ, có thể xóa buổi đó. Bấm **Xuất bản** sau khi sắp xếp xong.
 - Ngày học giúp ghi nhớ lịch. Thứ tự do giáo viên sắp xếp. Việc khóa bài do tab **Bài học** điều khiển. Bài đang khóa vẫn tính vào tổng số mục của lịch. Chuyển hoặc bỏ bài khỏi lịch không xóa kết quả. Cả lớp dùng chung một lịch công khai.
-- Học viên mở hồ sơ, chọn **Kết nối lớp** hoặc [Lớp học của tôi](https://thanh990522.github.io/master-ielts/#buoi-hoc), chọn buổi và bấm **Bắt đầu** hoặc **Học tiếp**. Khi vào từ lịch, các nút chuyển bài đi theo thứ tự buổi. Các bài Homework đang giao xuất hiện cạnh nội dung buổi tương ứng.
+- Học viên mở hồ sơ, chọn **Kết nối lớp** hoặc [Lớp học của tôi](https://thanh990522.github.io/master-ielts/#buoi-hoc), chọn buổi và bấm **Bắt đầu** hoặc **Học tiếp**. Khi vào từ buổi học, nút cuối lesson đưa học viên về danh sách của buổi đó. Liên kết bài giáo viên giao mở màn hình Homework riêng.
 - Có thể thử với dữ liệu minh họa trong **Quản trị → Xem thử giao diện → Học viên**. Bản xem thử không ghi vào Google Sheets hoặc GitHub.
 
 ### Kết nối Google Sheets riêng một lần
@@ -98,6 +99,6 @@ Bản tự học độc lập có thể tạo bằng `npm run offline -- /duong/
 - `src/book/` chứa nội dung theo bốn bài, ánh xạ trang in và câu hỏi, hình minh họa và bảng tiêu chí trong sách. `tests/flow.test.mjs` kiểm tra thứ tự, phạm vi trang và câu hỏi.
 - `src/opening.ts`, `src/textbook.ts`, `src/keys.ts` và `src/samples.ts` chứa lộ trình theo sách, câu hỏi và bài mẫu. `src/course.ts` phân bổ 27 chủ đề thực hành vào các bài và giữ mã lưu câu trả lời.
 - `src/plots.ts`, `src/Plot.tsx` và `src/Charts.tsx` chứa số liệu và giao diện tương tác.
-- `src/path.ts` quản lý đường dẫn, bước học và tiến độ. `src/classroom.ts`, `src/school.tsx`, `src/adminApi.ts`, `src/Admin.tsx` và `src/Homework.tsx` xử lý cấu hình và quản trị lớp. `tests/classroom.test.mjs` kiểm tra điều hướng, đóng mở bài, hạn nộp, tiến độ và giao tiếp qua API GitHub mô phỏng.
+- `src/path.ts` quản lý đường dẫn, nhóm câu và tiến độ. `src/ExercisePanel.tsx` hiển thị các câu hỏi dùng chung trong hai màn hình riêng là `Study` và `HomeworkRoom`. `src/classroom.ts`, `src/school.tsx`, `src/adminApi.ts`, `src/Admin.tsx` và `src/Homework.tsx` xử lý cấu hình và quản trị lớp. `tests/classroom.test.mjs` kiểm tra điều hướng, đóng mở bài, hạn nộp, tiến độ và giao tiếp qua API GitHub mô phỏng.
 - `src/Study.tsx`, `src/Practice.tsx`, `src/review.ts` và `src/progress.ts` xử lý bài nộp, phản hồi và tiến độ.
 - `tests/course.test.mjs` kiểm tra liên kết trang, dữ liệu hình, đáp án và một số tình huống chấm bài.

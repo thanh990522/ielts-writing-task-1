@@ -14,7 +14,7 @@ Khóa học được biên soạn bằng tiếng Việt từ ba phần PDF *IELT
 
 Phần cuối tách **Advantages and disadvantages** và **Outweigh** để học viên nhận ra khi nào cần so sánh mức độ. Lesson 23 tách nguyên nhân, vấn đề và hệ quả trước khi chọn giải pháp. Lesson 24 yêu cầu trả lời hai câu hỏi độc lập.
 
-Mỗi lesson có sáu mục. Hai mục lý thuyết dẫn vào phần kiểm tra nhanh và phần vận dụng. Một mục [ngữ pháp](grammar.md) với hai câu luyện nằm ngay trước phần cần cấu trúc đó. Cuối bài có hai câu Homework. Tổng cộng 48 mục lý thuyết và 168 câu, gồm 48 câu ngữ pháp và 48 câu Homework. Sáu bài cuối có một bài luận từ 250 từ trong Homework. Phòng thi dùng lại sáu đề này, ghép với sáu bài báo cáo Task 1 tương ứng. Ở phòng thi, học viên xem đáp án và tự rà soát sau khi nộp.
+Trên lớp, mỗi lesson có ba mục. Mục đầu ghép lý thuyết với câu kiểm tra nhanh. Tiếp đến là [ngữ pháp](grammar.md) với hai câu luyện trên cùng màn hình. Mục cuối ghép hướng dẫn triển khai với hai câu vận dụng. Chọn **Về danh sách bài** để chọn lesson tiếp theo. Mỗi lesson có hai câu riêng trong **Homework**. Tổng cộng 48 mục lý thuyết và 168 câu, gồm 48 câu ngữ pháp và 48 câu Homework. Sáu bài cuối có một bài luận từ 250 từ trong Homework. Phòng thi dùng lại sáu đề này, ghép với sáu bài báo cáo Task 1 tương ứng. Ở phòng thi, học viên xem đáp án và tự rà soát sau khi nộp.
 
 ## Cập nhật nội dung
 
@@ -42,8 +42,19 @@ Ví dụ dưới đây minh họa cách thêm một mục vào `activities` củ
     prompt: 'What benefit of trees does the writer describe?',
     answer: 'They help cool streets.',
     why: 'Shade và keep streets cool đều nói đến tác dụng giảm nóng.'
-  }]
+  }],
+  homework: {
+    title: 'Tóm tắt một đoạn mới',
+    material: { kind: 'passage', text: 'Green roofs absorb rainwater and slow runoff during storms.' },
+    questions: [{
+      prompt: 'How can green roofs help during a storm?',
+      answer: 'They absorb rainwater and slow runoff.',
+      why: 'Hai động từ absorb và slow nêu tác dụng chính.'
+    }]
+  }
 }
 ```
 
-Để tạo một lượt luyện có giới hạn thời gian, đổi `mode` thành `'exam'` và thay `rule`, `explanation` bằng `minutes`. Chọn một mã mới. Với Listening dùng `{ kind: 'recording', src: './audio/lesson-01.mp3', transcript: '…' }` và lưu tệp trong `public/audio/`. Với Speaking dùng `{ kind: 'cue', text: '…', points: ['…'] }`. Khung Speaking cung cấp thẻ gợi ý và vùng nhập để phác thảo câu trả lời. Các mẫu không tự ghi âm hay chấm điểm.
+Thuộc tính `homework` là tùy chọn trong mỗi lesson của cả ba kỹ năng. Bài ở nhà có tài liệu, câu hỏi và vùng lưu riêng. Học viên mở từ `#homework` và quay về đó sau khi làm xong. Các câu trên lớp xuất hiện cùng nhau, cuối bài quay lại danh sách kỹ năng để chọn lesson khác.
+
+Để tạo một lượt luyện có giới hạn thời gian, đổi `mode` thành `'exam'` và bỏ `rule`, `explanation`, `homework`, rồi thêm `minutes`. Chọn một mã mới. Với Listening dùng `{ kind: 'recording', src: './audio/lesson-01.mp3', transcript: '…' }` và lưu tệp trong `public/audio/`. Với Speaking dùng `{ kind: 'cue', text: '…', points: ['…'] }`. Khung Speaking cung cấp thẻ gợi ý và vùng nhập để phác thảo câu trả lời. Các mẫu không tự ghi âm hay chấm điểm.

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import type { Chart, CourseLesson } from '../course'
 import { plots } from '../plots'
+import { lessons, chapterLink } from '../catalog'
 import { paths, tabLink } from '../path'
 import { useSchool } from '../school'
 import { Parts, Figure, Visual, highlighted } from './Parts'
@@ -160,7 +161,13 @@ function MapDiagram({ lesson, guide, tab }: { lesson: CourseLesson; guide: Guide
             <a
               key={i}
               aria-disabled={locked}
-              href={locked ? undefined : tabLink(id, +index)}
+              href={
+                locked
+                  ? undefined
+                  : id === lesson.id
+                    ? tabLink(id, +index)
+                    : chapterLink(lessons.find((l) => l.id === id)!.chapterIndex)
+              }
               className={'branch branch-' + i}
             >
               <span>

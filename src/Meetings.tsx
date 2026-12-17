@@ -194,7 +194,7 @@ export function SessionPlan({
                 </a>
               ))}
               <small>
-                Tiến độ buổi tính mỗi mục đã học và mỗi câu từng nộp một lần, kể cả khi làm lại.
+                Tiến độ buổi học gồm lý thuyết và bài tập trên lớp. Homework được theo dõi riêng.
               </small>
             </div>
             <div className="session-switch">

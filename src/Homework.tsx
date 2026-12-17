@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import {
   ArrowRight,
+  ArrowLeft,
+  Trophy,
   ClipboardCheck,
   CalendarDays,
   Download,
@@ -8,10 +10,10 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { answerKey, lessons, chapters, chapterLabel } from './catalog'
-import { paths, indices, tabLink } from './path'
+import { paths, indices, homeworkLink } from './path'
 import type { Store } from './progress'
 import {
-  lessonHomework,
+  homeSets,
   assigned,
   assignmentLink,
   formatDue,
@@ -19,6 +21,8 @@ import {
   type Assignment,
 } from './classroom'
 import { useSchool } from './school'
+import { ExercisePanel, exercisePage } from './ExercisePanel'
+import { skillHomework, activityKey } from './skillBank'
 import { questionText } from './book/program'
 
 export function DownloadAnswers({
@@ -71,19 +75,15 @@ export function Homework({ store }: { store: Store }) {
   const [filter, set] = useState('Tất cả')
   const [chapter, setChapter] = useState(-1)
   const [pendingOnly, toggle] = useState(false)
-  const sets = lessonHomework(school).map(({ l, h }) => ({ l, h, ...statsFor(h, store.progress) }))
+  const sets = homeSets(school).map(({ l, h }) => ({ l, h, ...statsFor(h, store.progress) }))
   const shown = sets.filter(
     ({ l, complete }) =>
       (chapter === -1 || chapter === l.chapterIndex) && (!pendingOnly || !complete),
   )
   const filtered = work.filter((w) => filter === 'Tất cả' || w.complete === (filter === 'Đã làm'))
-  const practice = lessons
-    .filter((l) => !school.closed.includes(l.id))
-    .flatMap((l) =>
-      paths[l.id].flatMap((b, i) =>
-        b.range && b.title.startsWith('Bài tập về nhà') ? [{ l, b, i }] : [],
-      ),
-    )
+  const skills = skillHomework()
+  const ids = new Set(sets.map((s) => s.l.id))
+  const finished = [...ids].filter((id) => sets.every((s) => s.l.id !== id || s.complete)).length
   return (
     <div className="homework-page">
       <div className="homework-head">
@@ -91,7 +91,7 @@ export function Homework({ store }: { store: Store }) {
           <small>IELTS WITH HCT</small>
           <h1>Homework</h1>
           <span>
-            {sets.filter((t) => t.complete).length} / {sets.length} Lesson đã làm xong Homework
+            {finished} / {ids.size} Lesson đã làm xong Homework
             {work.length > 0 && (
               <>
                 {' '}
@@ -184,8 +184,8 @@ export function Homework({ store }: { store: Store }) {
       )}
       <div className="lesson-sets">
         {shown.map(({ l, h, done, total, question, complete }) => (
-          <section className="lesson-set" key={l.id}>
-            <a href={tabLink(l.id, h.tab, question)}>
+          <section className="lesson-set" key={h.id}>
+            <a href={homeworkLink(l.id, question)}>
               <span className={'set-number' + (complete ? ' is-complete' : '')}>
                 {complete ? <ClipboardCheck /> : l.lessonLabel.slice(-2)}
               </span>
@@ -193,7 +193,7 @@ export function Homework({ store }: { store: Store }) {
                 <small>
                   {l.essayGuides
                     ? 'Task 2 · ' + l.lessonLabel + ' · ' + l.chapter.title
-                    : l.numberedTitle}
+                    : 'Task 1 · ' + l.numberedTitle}
                 </small>
                 <strong>{h.title}</strong>
                 <span className="set-state">
@@ -207,24 +207,117 @@ export function Homework({ store }: { store: Store }) {
           </section>
         ))}
       </div>
-      {practice.length > 0 && (
+
+      {skills.length > 0 && (
         <>
-          <h2>Đề luyện theo chuyên đề</h2>
-          <div className="hw-extras">
-            {practice.map(({ l, b, i }) => (
-              <a key={l.id + '-' + i} href={tabLink(l.id, i)}>
-                <span>
-                  <small>
-                    {l.lessonLabel} · {l.chapter.title} · {indices(b.range!).length} câu
-                  </small>
-                  {l.title}
-                </span>
-                <ChevronRight />
-              </a>
-            ))}
+          <h2>Homework các kỹ năng khác</h2>
+          <div className="lesson-sets">
+            {skills.map(({ bank, activity, link, label }) => {
+              const attempt = store.progress.skills?.[activityKey(bank, activity)]
+              return (
+                <section className="lesson-set" key={link}>
+                  <a href={link}>
+                    <span className={'set-number' + (attempt?.submitted ? ' is-complete' : '')}>
+                      <ClipboardCheck />
+                    </span>
+                    <span className="set-summary">
+                      <small>{label}</small>
+                      <strong>{activity.title}</strong>
+                      <span className="set-state">
+                        {activity.questions.length} câu ·{' '}
+                        {attempt?.submitted ? 'Xem lại' : attempt ? 'Tiếp tục' : 'Làm bài'}
+                      </span>
+                    </span>
+                    <ChevronRight />
+                  </a>
+                </section>
+              )
+            })}
           </div>
         </>
       )}
+    </div>
+  )
+}
+
+export function HomeworkRoom({
+  assignment: h,
+  store,
+  question,
+  teacher,
+}: {
+  assignment: Assignment
+  store: Store
+  question: number
+  teacher: boolean
+}) {
+  const l = lessons.find((l) => l.id === h.lesson)!
+  const stats = statsFor(h, store.progress)
+  const { previous, next } = exercisePage(l, h.tab, question)
+  const link = (q: number) => (teacher ? assignmentLink(h, q) : homeworkLink(l.id, q))
+  const name =
+    (l.essayGuides ? 'Task 2' : 'Task 1') + ' · ' + l.lessonLabel + ' · ' + l.chapter.title
+  return (
+    <div className={'guided hct-study studio home-room' + (l.essayGuides ? ' essay-study' : '')}>
+      <div className="between-row home-crumb">
+        <a href="#homework" className="text">
+          <ArrowLeft />
+          Về Homework
+        </a>
+        {teacher && (
+          <span>
+            <CalendarDays size={17} />
+            {formatDue(h.due)}
+          </span>
+        )}
+      </div>
+      <div className="home-banner">
+        <div>
+          <strong>
+            {teacher ? 'Giáo viên giao' : 'Homework'} · {name}
+          </strong>
+          <h1>{h.title}</h1>
+        </div>
+        <div className="home-meter">
+          <span>
+            {stats.complete ? 'Đã hoàn thành' : 'Đã nộp'}
+            <b>
+              {stats.done}/{stats.total} câu
+            </b>
+          </span>
+          <progress value={stats.done} max={stats.total} aria-label="Tiến độ Homework" />
+        </div>
+      </div>
+      {h.instructions && <p className="hw-instructions">{h.instructions}</p>}
+      <article className="lesson-block workbook">
+        <ExercisePanel lesson={l} store={store} tab={h.tab} q={question} atHome link={link} />
+      </article>
+      {stats.complete && (
+        <div className="lesson-celebration" role="status">
+          <Trophy />
+          <span>
+            <strong>Đã hoàn thành Homework</strong>
+            <small>Tải bài làm để gửi cho giáo viên.</small>
+          </span>
+          <DownloadAnswers assignment={h} store={store} />
+        </div>
+      )}
+      <div className="step-navigation">
+        {previous !== undefined ? (
+          <a className="text" href={link(previous)}>
+            <ArrowLeft />
+            Quay lại
+          </a>
+        ) : (
+          <small>
+            {store.failed ? 'Không thể lưu trên thiết bị này' : 'Tiến độ được lưu tự động'}
+          </small>
+        )}
+        <a className="primary" href={next !== undefined ? link(next) : '#homework'}>
+          {next !== undefined ? 'Tiếp tục' : 'Về Homework'}
+          <ArrowRight />
+        </a>
+      </div>
     </div>
   )
 }

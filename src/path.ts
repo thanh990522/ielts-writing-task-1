@@ -1,6 +1,8 @@
 import { answerKey, chapters, integratedTopics, readingKey, type CourseLesson } from './course.ts'
 import { lessons } from './catalog.ts'
-import { blocksFor } from './book/program.ts'
+import { guideFor } from './book/guides.ts'
+import type { Block } from './book/blocks.ts'
+import { blocksFor, questionFigure, needsAnalysis } from './book/program.ts'
 import type { Learning } from './progress.ts'
 
 export const paths = Object.fromEntries(lessons.map((l) => [l.id, blocksFor(l)]))
@@ -26,6 +28,123 @@ export function tabLink(id: string, tab: number, question?: number) {
     : '#tap/' + id + '/' + (question + 1)
 }
 
+// Storage indices also identify old links, assessments and submitted answers.
+// Class slides and the Homework directory are independent views over those keys.
+export function isHomework(block: Block) {
+  return (
+    block.workshop === 'homework' || (!!block.range && block.title.startsWith('Bài tập về nhà'))
+  )
+}
+
+export function homeworkTabs(id: string) {
+  return paths[id].flatMap((b, i) => (isHomework(b) ? [i] : []))
+}
+
+export type Slide = { tab: number; guide?: number; drill?: number }
+function makeSlides(l: CourseLesson): Slide[] {
+  const { id } = l
+  const blocks = paths[id]
+  const order = tabOrder(id).filter((i) => !isHomework(blocks[i]))
+  // Each essay lesson pairs its opening/check and its technique/application.
+  // The grammar drill bridges the two, regardless of where the older tab was stored.
+  if (l.essayGuides) {
+    const rule = order.find((i) => blocks[i].grammarBefore !== undefined)
+    return [
+      { tab: 0, guide: 0, drill: 1 },
+      ...(rule === undefined ? [] : [{ tab: rule, drill: rule }]),
+      { tab: 2, guide: 2, drill: order.find((i) => blocks[i].workshop === 'practice') },
+    ]
+  }
+  const slides: Slide[] = []
+  for (const tab of order) {
+    const b = blocks[tab]
+    if (!b.range) {
+      slides.push({ tab, guide: tab })
+      continue
+    }
+    // Combine a worked explanation and its short exercise only when they share the visual.
+    const prev = blocks[tab - 1]
+    const guideAt = slides.findIndex((s) => s.guide === tab - 1 && s.drill === undefined)
+    const [first, last] = b.range
+    const guide = guideAt >= 0 ? guideFor(l, tab - 1) : undefined
+    const chart = questionFigure(l, b, first - 1)
+    const sameChart =
+      (b.chart && prev?.chart === b.chart) ||
+      (guide?.charts?.length === 1 && guide.charts[0] === (chart.reference ?? chart.figure))
+    const closePair = ['2-1/1', '7-2/1', '8-3/4', '8-1/2'].includes(id + '/' + tab)
+    if (
+      guideAt >= 0 &&
+      !b.workshop &&
+      b.grammarBefore === undefined &&
+      last - first <= 1 &&
+      (sameChart || closePair) &&
+      !l.tasks.slice(first - 1, last).some((t) => t.report || t.paragraph) &&
+      batchesFor(l, tab).length === 1
+    ) {
+      // Preserve the opening slide. Never move the first explanation after grammar.
+      if (guideAt > 0 || slides.length === 1) {
+        const [s] = slides.splice(guideAt, 1)
+        slides.push({ ...s, drill: tab })
+        continue
+      }
+    }
+    slides.push({ tab, drill: tab })
+  }
+  return slides
+}
+
+// Show related prompts together. A change of source figure, a full writing
+// task or a separate analysis sheet always starts another screen.
+export function batchesFor(l: CourseLesson, tab: number) {
+  const b = paths[l.id][tab]
+  if (!b.range) return []
+  const runs: { key: string; items: number[]; limit: number }[] = []
+  for (const i of indices(b.range)) {
+    const t = l.tasks[i]
+    const picture = questionFigure(l, b, i)
+    const key = JSON.stringify([picture.reference ?? picture.figure, t.chart ?? b.chart])
+    const limit =
+      t.report || t.paragraph || needsAnalysis(l.id, i) ? 1 : t.short && !t.grammar ? 4 : 2
+    const tail = runs.at(-1)
+    if (!tail || tail.key !== key || tail.limit !== limit || limit === 1)
+      runs.push({ key, items: [i], limit })
+    else tail.items.push(i)
+  }
+  return runs.flatMap(({ items, limit }) => {
+    const count = Math.ceil(items.length / limit)
+    return Array.from({ length: count }, (_, i) =>
+      items.slice(
+        Math.ceil((i * items.length) / count),
+        Math.ceil(((i + 1) * items.length) / count),
+      ),
+    )
+  })
+}
+export const classSlides = Object.fromEntries(lessons.map((l) => [l.id, makeSlides(l)]))
+export function slideTabs(s: Slide) {
+  return [s.guide, s.drill].filter((t): t is number => t !== undefined)
+}
+export function classTabs(id: string) {
+  return classSlides[id].flatMap(slideTabs)
+}
+export function classQuestionCount(l: CourseLesson) {
+  return classTabs(l.id).reduce((n, i) => {
+    const r = paths[l.id][i].range
+    return n + (r ? r[1] - r[0] + 1 : 0)
+  }, 0)
+}
+export function firstPractice(l: CourseLesson, p: Learning) {
+  const index = p.question?.[l.id]
+  if (index !== undefined && l.tasks[index] && !isHomework(paths[l.id][tabFor(l, index)]))
+    return index
+  const tab = classTabs(l.id).find((i) => paths[l.id][i].range)!
+  return paths[l.id][tab].range![0] - 1
+}
+
+export function homeworkLink(id: string, q: number, assignment?: string) {
+  return '#homework/' + id + '/' + (q + 1) + (assignment ? '/hw/' + assignment : '')
+}
+
 export function currentStep(
   l: CourseLesson,
   route: string,
@@ -35,7 +154,7 @@ export function currentStep(
   const tabList = paths[l.id]
   const n = Number(option) - 1
   if (route === 'tap') {
-    const q = Number.isInteger(n) && l.tasks[n] ? n : (p.question?.[l.id] ?? 0)
+    const q = Number.isInteger(n) && l.tasks[n] ? n : firstPractice(l, p)
     const index = l.tasks[q] ? q : 0
     return { tab: tabFor(l, index), q: index }
   }
@@ -53,7 +172,8 @@ export function completed(l: CourseLesson, index: number, p: Learning) {
 export function lessonMeter(l: CourseLesson, p: Learning) {
   let total = 0,
     done = 0
-  paths[l.id].forEach(({ range }, index) => {
+  classTabs(l.id).forEach((index) => {
+    const { range } = paths[l.id][index]
     if (range) {
       for (const i of indices(range)) {
         total++
@@ -85,7 +205,8 @@ export function resumeLink(l: CourseLesson, p: Learning) {
     last &&
     last.startsWith('#') &&
     /^#(hoc|tap)\/\d+-\d+\/\d+$/.test(last) &&
-    last.split('/')[1] === l.id
+    last.split('/')[1] === l.id &&
+    canonicalLink(last) === last
   )
     return last
   return '#hoc/' + l.id
@@ -93,6 +214,26 @@ export function resumeLink(l: CourseLesson, p: Learning) {
 // Keep links from the previous edition usable, including already assigned homework.
 export function canonicalLink(hash: string) {
   const [route, id, option, ...suffix] = hash.split('/')
+  if (
+    (route === '#tap' || route === '#hoc') &&
+    paths[id] &&
+    Number.isInteger(Number(option)) &&
+    Number(option) > 0
+  ) {
+    const question = Number(option) - 1
+    const b =
+      route === '#tap'
+        ? paths[id].find((b) => b.range && b.range[0] <= question + 1 && question + 1 <= b.range[1])
+        : paths[id][question]
+    if (b?.range && (isHomework(b) || suffix[0] === 'hw')) {
+      if (suffix[0] === 'hw' && !suffix[1]) return '#homework'
+      return homeworkLink(
+        id,
+        route === '#tap' ? question : b.range[0] - 1,
+        suffix[0] === 'hw' ? suffix[1] : undefined,
+      )
+    }
+  }
   const t = integratedTopics.get(id)
   if (route === '#chuong' && +id > chapters.length) {
     const first = integratedTopics.get(id + '-1')
@@ -105,7 +246,7 @@ export function canonicalLink(hash: string) {
     route === '#tap'
       ? t.offset + (Number.isInteger(number) && number > 0 && number <= t.tasks.length ? number : 1)
       : t.tab + (number === 2 ? 2 : 1)
-  return [route, t.lessonId, target, ...suffix].join('/')
+  return canonicalLink([route, t.lessonId, target, ...suffix].join('/'))
 }
 
 export function restoreLearning(p: Learning) {
@@ -152,7 +293,7 @@ export function restoreLearning(p: Learning) {
 }
 export function reconcile(p: Learning) {
   const done = lessons
-    .filter((l) => paths[l.id].every((_, index) => completed(l, index, p)))
+    .filter((l) => classTabs(l.id).every((index) => completed(l, index, p)))
     .map((l) => l.id)
   return { ...p, done }
 }

@@ -215,11 +215,15 @@ function Pair({
 }
 
 export function Practice({
+  atHome = false,
+  compact = false,
   lesson,
   store,
   index,
   number,
 }: {
+  atHome?: boolean
+  compact?: boolean
   lesson: CourseLesson
   store: Store
   index: number
@@ -236,7 +240,7 @@ export function Practice({
   const flagged = submitted && reviewReason(task, response)
   const length = task.short ? words(draft).length : countWords(draft)
 
-  const [shown, show] = useState(!!submitted)
+  const [shown, show] = useState(!!submitted && !compact)
   const options = optionsFor(lesson.id, index)
   const paired = index < lesson.bookQuestions && (lesson.id === '7-1' || lesson.id === '4-1')
   const promptId = 'prompt-' + id
@@ -247,7 +251,7 @@ export function Practice({
   function save(text: string, submit = false) {
     if (submit || submitted) show(submit)
     update({
-      question: remember,
+      ...(atHome ? {} : { question: remember }),
       answers: { ...progress.answers, [id]: recordResponse(response, text, submit) },
       dates: submit ? recordDay(progress.dates) : progress.dates,
     })
@@ -306,7 +310,7 @@ export function Practice({
                 value={response?.analysis ?? ''}
                 onChange={(e) =>
                   update({
-                    question: remember,
+                    ...(atHome ? {} : { question: remember }),
                     answers: {
                       ...progress.answers,
                       [id]: { ...response, draft, analysis: e.target.value },
@@ -350,7 +354,9 @@ export function Practice({
                       ? task.answer.length > 48
                         ? 3
                         : 1
-                      : 4
+                      : compact
+                        ? 2
+                        : 4
               }
               placeholder={
                 task.grammar === 'edit'
@@ -498,7 +504,9 @@ export function TeachingPrompt({
   const id = 'prompt-' + answerKey(lesson.id, index)
   return (
     <section className="practice projected-task" aria-label={'Câu ' + number}>
-      <Level lesson={lesson} index={index} />
+      <div className="teach-number">
+        Câu {twoDigits(number)} <Level lesson={lesson} index={index} />
+      </div>
       <p id={id} className="question-prompt">
         {prompt}
       </p>

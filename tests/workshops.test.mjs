@@ -2,7 +2,15 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { lessons, answerKey } from '../src/course.ts'
 import { lessonHomework, statsFor, validate } from '../src/classroom.ts'
-import { paths, tabOrder, indices, currentStep, lessonMeter, restoreLearning } from '../src/path.ts'
+import {
+  paths,
+  homeworkTabs,
+  tabOrder,
+  indices,
+  currentStep,
+  lessonMeter,
+  restoreLearning,
+} from '../src/path.ts'
 import {
   questionText,
   optionsFor,
@@ -71,14 +79,15 @@ test('Completing the old course does not submit new answers. Homework and teache
     )
     const p = restoreLearning({ done: [l.id, ...l.topics.map((t) => t.sourceId)], answers })
     const meter = lessonMeter(l, p)
-    assert.equal(meter.total - meter.done, 6)
+    assert.equal(meter.total - meter.done, 4)
     const q = l.start + 2
     assert.equal(statsFor(h, p).question, q)
     answers[answerKey(l.id, q)] = { submitted: 'My answer.' }
     const steps = new Set(milestones(p))
     assert.equal(statsFor(h, p).question, q + 1)
-    assert.deepEqual(homeworkTally(l, steps), { submitted: 1, total: 2 })
-    assert.equal(tally([l.id], steps).count, meter.done + 1)
+    const total = homeworkTabs(l.id).flatMap((i) => indices(paths[l.id][i].range)).length
+    assert.deepEqual(homeworkTally(l, steps), { submitted: total - 1, total })
+    assert.equal(tally([l.id], steps).count, meter.done)
     answers[answerKey(l.id, q + 1)] = { submitted: 'Another answer.' }
     assert.ok(statsFor(h, p).complete)
   }

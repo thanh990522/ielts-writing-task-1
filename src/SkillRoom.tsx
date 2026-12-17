@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Eye } from 'lucide-react'
 import {
   activityKey,
   activityQuestions,
+  skillHomework,
   activityLink,
   begin,
   isComplete,
@@ -46,6 +47,8 @@ function Directory({ bank }: { bank: SkillBank }) {
   )
 }
 function ActivityRoom({ bank, a, store }: { bank: SkillBank; a: Activity; store: Store }) {
+  const back = a.mode === 'homework' ? '#homework' : activityLink(bank)
+  const backLabel = a.mode === 'homework' ? 'Về Homework' : 'Danh sách bài · ' + bank.title
   const mode = usePresentation(a.mode === 'lesson')
   const [preview, set] = useState<number[]>([])
   const [now, tick] = useState(Date.now)
@@ -86,12 +89,14 @@ function ActivityRoom({ bank, a, store }: { bank: SkillBank; a: Activity; store:
   return (
     <div className={'skill-room' + (mode.presenting ? ' projected' : '')}>
       <div className="between-row">
-        <a className="text" href={activityLink(bank)}>
+        <a className="text" href={back} onClick={mode.presenting ? mode.toggle : undefined}>
           <ArrowLeft />
-          {bank.title}
+          {backLabel}
         </a>
         {a.mode === 'lesson' ? (
           <PresentButton mode={mode} />
+        ) : a.mode === 'homework' ? (
+          <b>{done ? 'Đã nộp' : 'Homework'}</b>
         ) : (
           <b>
             {done
@@ -155,7 +160,7 @@ function ActivityRoom({ bank, a, store }: { bank: SkillBank; a: Activity; store:
                   }}
                 />
               )}
-              {a.mode === 'lesson' && (
+              {a.mode !== 'exam' && (
                 <button
                   className="text"
                   onClick={() =>
@@ -187,6 +192,14 @@ function ActivityRoom({ bank, a, store }: { bank: SkillBank; a: Activity; store:
           )}
         </section>
       </div>
+      {a.mode !== 'exam' && !mode.presenting && (
+        <div className="step-navigation">
+          <a href={back} className="secondary">
+            <ArrowLeft />
+            {backLabel}
+          </a>
+        </div>
+      )}
     </div>
   )
 }
@@ -194,12 +207,22 @@ export default function SkillRoom({
   bank,
   id,
   store,
+  atHome = false,
 }: {
   bank: SkillBank
   id?: string
+  atHome?: boolean
   store: Store
 }) {
-  const activity = bank.activities.find((a) => a.id === id)
+  const activity = atHome
+    ? skillHomework([bank]).find((s) => s.activity.id === id)?.activity
+    : bank.activities.find((a) => a.id === id)
+  if (atHome && !activity)
+    return (
+      <a href="#homework" className="secondary">
+        Về Homework
+      </a>
+    )
   return activity ? (
     <ActivityRoom key={activityKey(bank, activity)} bank={bank} a={activity} store={store} />
   ) : (

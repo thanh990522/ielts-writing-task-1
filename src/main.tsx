@@ -65,9 +65,21 @@ import Study, { ClosedLesson } from './Study'
 import ReviewList from './ReviewList'
 import { findReviews } from './attempts'
 import { School, useSchool } from './school'
-import { assigned, statsFor, formatDue, assignmentLink } from './classroom'
+import {
+  assigned,
+  statsFor,
+  formatDue,
+  assignmentLink,
+  resolveHomework,
+  homeSets,
+} from './classroom'
 import {
   canonicalLink,
+  paths,
+  classQuestionCount,
+  homeworkTabs,
+  homeworkLink,
+  indices,
   tabLink,
   nextLessonIn,
   resumeLink,
@@ -78,7 +90,7 @@ import {
 import { useEnrollment, loadAccess, profileId } from './Enrollment'
 import { SessionPlan } from './Meetings'
 import { planOf } from './schedule'
-import { Homework } from './Homework'
+import { Homework, HomeworkRoom } from './Homework'
 import '@fontsource/be-vietnam-pro/400.css'
 import '@fontsource/be-vietnam-pro/500.css'
 import '@fontsource/be-vietnam-pro/600.css'
@@ -97,7 +109,6 @@ import { ExamRoom, useDeadline } from './ExamRoom'
 import { usePresentation } from './Presentation'
 import { units, bookUnit } from './book/blocks'
 import { grammarText } from './grammar/schema'
-import { paths } from './path'
 import { searchText } from './book/program'
 
 const unitStyle = (index: number) => styleFor([0, 2, 3, 4][index])
@@ -256,7 +267,7 @@ function Hero({ store }: { store: Store }) {
           </span>
           <span>
             <PencilLine />
-            {reportLessons.reduce((sum, l) => sum + l.tasks.length, 0)} câu
+            {reportLessons.reduce((sum, l) => sum + classQuestionCount(l), 0)} câu
           </span>
         </div>
         {available.length > 0 && (
@@ -312,8 +323,8 @@ function UnitOverview({ store, index }: { store: Store; index: number }) {
           </strong>
           <h1>{unit.name}</h1>
           <p>
-            {members.length} bài học · {members.reduce((s, l) => s + l.tasks.length, 0)} câu luyện
-            tập
+            {members.length} bài học · {members.reduce((s, l) => s + classQuestionCount(l), 0)} câu
+            luyện tập
           </p>
           <progress
             className="unit-progress"
@@ -381,7 +392,7 @@ function UnitCards({ store }: { store: Store }) {
                   </span>
                   <span>
                     <PencilLine />
-                    {members.reduce((sum, l) => sum + l.tasks.length, 0)} câu
+                    {members.reduce((sum, l) => sum + classQuestionCount(l), 0)} câu
                   </span>
                 </div>
               </div>
@@ -498,7 +509,7 @@ function Overview({ store, bookmarks = false }: { store: Store; bookmarks?: bool
         pc,
         status,
         range: lessonRange(members),
-        count: members.reduce((total, l) => total + l.tasks.length, 0),
+        count: members.reduce((total, l) => total + classQuestionCount(l), 0),
       }
     })
     .filter(({ i, status }) =>
@@ -704,6 +715,9 @@ function Library({
   const available = members.filter((l) => !closed.includes(l.id))
   const items = available.filter((l) => !progress.done.includes(l.id))
   const submitted = Object.values(progress.answers).filter((v) => v.submitted).length
+  const home = homeSets({ closed: [] }).map(({ h }) => statsFor(h, progress))
+  const homeSubmitted = home.reduce((sum, h) => sum + h.done, 0)
+  const homeTotal = home.reduce((sum, h) => sum + h.total, 0)
   return (
     <>
       <a
@@ -763,9 +777,12 @@ function Library({
           <div>
             <Target />
             <b>
-              {submitted}/{taskCount}
+              {submitted - homeSubmitted}/{taskCount - homeTotal}
             </b>{' '}
-            bài tập đã nộp
+            câu trên lớp
+            <a className="text progress-hw" href="#homework">
+              Homework · {homeSubmitted}/{homeTotal} câu
+            </a>
           </div>
           <div>
             <Flame />
@@ -840,6 +857,20 @@ function SearchBox({ close }: { close: () => void }) {
   const results = lessons.flatMap<{ l: CourseLesson; topic?: { title: string }; href: string }>(
     (l) => {
       if (closed.includes(l.id)) return []
+      const homeTabs = homeworkTabs(l.id)
+      const homeQuery = term.startsWith('homework') || term.startsWith('bai tap ve nha')
+      if (homeQuery) {
+        const query = term.replace(/^(?:homework|bai tap ve nha)\s*/, '')
+        for (const tab of homeTabs) {
+          const block = paths[l.id][tab]
+          const question = indices(block.range!).find((i) =>
+            normalize([l.numberedTitle, block.title, l.tasks[i].prompt].join(' ')).includes(query),
+          )
+          if (question !== undefined)
+            return [{ l, topic: { title: block.title }, href: homeworkLink(l.id, question) }]
+        }
+        return []
+      }
       const matches = number
         ? l.lessonNumber === Number(number[1])
         : normalize(
@@ -941,14 +972,10 @@ function Workspace({
   const lesson = ['hoc', 'tap'].includes(route) ? lessons.find((l) => l.id === id) : undefined
   const step = lesson ? currentStep(lesson, route, option, progress) : undefined
   const homework =
-    flag === 'hw' && lesson
-      ? assigned(school).find(
-          (h) => h.id === assignmentId && h.lesson === id && h.tab === step?.tab,
-        )
+    route === 'homework' && id && option && (flag === undefined || (flag === 'hw' && assignmentId))
+      ? resolveHomework(school, id, Number(option) - 1, flag === 'hw' ? assignmentId : undefined)
       : undefined
-  const mode = usePresentation(
-    !!lesson && !school.closed.includes(lesson.id) && (flag !== 'hw' || !!homework),
-  )
+  const mode = usePresentation(!!lesson && !school.closed.includes(lesson.id))
   const unit = route === 'bai' ? units[Number(id) - 1] : undefined
   const chapterIndex = unit
     ? unit.chapters[0] - 1
@@ -956,7 +983,9 @@ function Workspace({
       ? chapterIndexFor(id)
       : (lesson?.chapterIndex ?? -1)
   const bank =
-    route === 'ky-nang' ? skillBank.find((s) => s.id === id && s.activities.length) : undefined
+    route === 'ky-nang' || route === 'homework'
+      ? skillBank.find((s) => s.id === id && s.activities.length)
+      : undefined
   const title =
     bank?.title ||
     unit?.name ||
@@ -1082,7 +1111,7 @@ function Workspace({
           )}
           {bank ? (
             <Suspense fallback={<p>Đang mở…</p>}>
-              <SkillRoom bank={bank} id={option} store={store} />
+              <SkillRoom bank={bank} id={option} store={store} atHome={route === 'homework'} />
             </Suspense>
           ) : route === 'task-2' ? (
             <EssayHome
@@ -1099,19 +1128,36 @@ function Workspace({
           ) : route === 'buoi-hoc' ? (
             <SessionPlan id={id} store={store} enrollment={enrollment} />
           ) : route === 'homework' ? (
-            <Homework store={store} />
+            homework ? (
+              <HomeworkRoom
+                key={path}
+                assignment={homework}
+                teacher={flag === 'hw'}
+                store={store}
+                question={Number(option) - 1}
+              />
+            ) : id ? (
+              <div className="panel empty locked-panel">
+                <h2>Homework không khả dụng</h2>
+                <p>Bài đã đóng hoặc liên kết không còn hiệu lực.</p>
+                <a className="primary" href="#homework">
+                  Về Homework
+                </a>
+              </div>
+            ) : (
+              <Homework store={store} />
+            )
           ) : unit ? (
             <UnitOverview index={Number(id) - 1} store={store} />
-          ) : lesson && (school.closed.includes(lesson.id) || (flag === 'hw' && !homework)) ? (
+          ) : lesson && (school.closed.includes(lesson.id) || flag === 'hw') ? (
             <ClosedLesson />
           ) : lesson ? (
             <Study
-              key={[id, step?.tab, option === 'ghi-chu', homework?.id].join('/')}
+              key={[id, step?.tab, flag, assignmentId, option === 'ghi-chu'].join('/')}
               lesson={lesson}
               store={store}
               route={route}
               option={option}
-              assignment={homework}
               meeting={
                 flag === 'buoi'
                   ? planOf(school).find(

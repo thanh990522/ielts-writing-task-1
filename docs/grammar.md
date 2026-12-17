@@ -19,8 +19,8 @@ Trên web, tìm **ngữ pháp** hoặc gõ một cụm như **provided that**. V
 ## Dữ liệu và tiến độ
 
 - Task 1 có 43 mục mới với 86 câu. Task 2 có 24 mục mới với 48 câu. Chín mục có nhãn nâng cao. Mỗi câu đã nộp tính một bước. Đọc công thức, xem đáp án và làm lại không làm tăng số bước.
-- Mỗi lesson giữ nguyên mã câu cũ và nhóm Homework mặc định. Hai câu ngữ pháp nối vào cuối dữ liệu lưu. Hàm `tabOrder` sắp xếp lại khi học, trình chiếu, phân bài và mở buổi học. Giáo viên có thể chọn nhóm ngữ pháp riêng trong **Quản trị → Homework**.
-- Tổng cộng 954 bước, gồm 738 ở Task 1 và 216 ở Task 2. Học viên đã hoàn thành bài trước khi cập nhật còn hai câu mới trong mỗi lesson. Để đồng bộ lên bảng lớp, triển khai phiên bản mới của [Code.gs](../apps-script/Code.gs) trên URL cũ theo [hướng dẫn](../README.md). Giữ nguyên bảng tính và khóa hiện tại.
+- Mỗi lesson giữ nguyên mã câu cũ và nhóm Homework mặc định. Hai câu ngữ pháp nối vào cuối dữ liệu lưu. Hàm `tabOrder` giữ thứ tự các khóa dữ liệu đã đồng bộ. `classSlides` ghép lý thuyết với câu luyện, còn `homeSets` tập hợp bài về nhà. Giáo viên có thể chọn nhóm ngữ pháp riêng trong **Quản trị → Homework**.
+- Vẫn có 954 mã đồng bộ. Tỷ lệ trên lớp tính theo 799 bước, gồm 631 ở Task 1 và 168 ở Task 2. Phần Homework tính riêng 155 câu. Nếu đã cập nhật Apps Script cho 954 mã thì không cần triển khai lại khi tách Homework. Để đồng bộ lên bảng lớp, triển khai phiên bản mới của [Code.gs](../apps-script/Code.gs) trên URL cũ theo [hướng dẫn](../README.md). Giữ nguyên bảng tính và khóa hiện tại.
 
 ## Thêm nội dung
 

@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 import { isEssayChapter, chapters, lessons, twoDigits } from './catalog'
 import { bookUnit, units } from './book/blocks'
-import { paths, tabOrder } from './path'
+import { paths, tabOrder, classQuestionCount, classSlides } from './path'
 import { setOpen, validate, formatDue, type Assignment, type Classroom } from './classroom'
 import { connect, type AdminSession } from './adminApi'
 import { useSchool } from './school'
@@ -100,7 +100,7 @@ function LessonManager({ data, change }: { data: Classroom; change: (next: Class
                   <div>
                     <b>{l.title}</b>
                     <small>
-                      {paths[l.id].length} mục · {l.tasks.length} câu
+                      {classSlides[l.id].length} mục · {classQuestionCount(l)} câu trên lớp
                     </small>
                   </div>
                   <button

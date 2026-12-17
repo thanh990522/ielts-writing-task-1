@@ -15,7 +15,7 @@ import {
   Timer,
 } from 'lucide-react'
 import { useSchool } from './school'
-import { nextLessonIn, resumeLink, progressOf } from './path'
+import { classQuestionCount, nextLessonIn, resumeLink, progressOf } from './path'
 import { skillBank, activityLink } from './skillBank'
 import {
   writingCourses as courses,
@@ -95,8 +95,8 @@ export function Academy({ store }: { store: Store }) {
               </a>
               <div className="between-row">
                 <span>
-                  {c.lessons.length} bài học · {c.lessons.reduce((n, l) => n + l.tasks.length, 0)}{' '}
-                  bài tập
+                  {c.lessons.length} bài học ·{' '}
+                  {c.lessons.reduce((n, l) => n + classQuestionCount(l), 0)} bài tập
                 </span>
                 <b>{pc}%</b>
               </div>
@@ -156,7 +156,7 @@ export function EssayHome({
   const first = nextLessonIn(open, p)
   const start = first ?? open[0]
   const pct = progressOf(essayLessons, p)
-  const count = essayLessons.reduce((n, l) => n + l.tasks.length, 0)
+  const count = essayLessons.reduce((n, l) => n + classQuestionCount(l), 0)
   return (
     <div className="essay-home">
       <section className="paper-head essay-heading">

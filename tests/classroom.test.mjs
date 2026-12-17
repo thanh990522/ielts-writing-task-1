@@ -12,6 +12,8 @@ import {
   validate,
 } from '../src/classroom.ts'
 import {
+  isHomework,
+  classTabs,
   completed,
   currentStep,
   indices,
@@ -54,7 +56,10 @@ test('Every step and question opens directly with its stable answer key', () => 
         tab,
         q: block.range ? block.range[0] - 1 : undefined,
       })
-      assert.equal(resumeLink(lesson, { ...empty, cursor: { [id]: url } }), url)
+      assert.equal(
+        resumeLink(lesson, { ...empty, cursor: { [id]: url } }),
+        isHomework(block) ? '#hoc/' + id : url,
+      )
       tabs++
       if (!block.range) continue
       for (const q of indices(block.range)) {
@@ -68,7 +73,10 @@ test('Every step and question opens directly with its stable answer key', () => 
       resumeLink(lesson, { ...empty, cursor: { [id]: 'https://example.com/' } }),
       '#hoc/' + id,
     )
-    assert.equal(currentStep(lesson, 'tap', '999', empty).q, 0)
+    assert.equal(
+      currentStep(lesson, 'tap', '999', empty).q,
+      blocks[classTabs(id).find((i) => blocks[i].range)].range[0] - 1,
+    )
   }
   assert.equal(tabs, 331)
   assert.equal(questions, 625)
@@ -77,7 +85,7 @@ test('Every step and question opens directly with its stable answer key', () => 
 test('Theory steps and submitted questions count once. Drafts, retries and older progress are preserved', () => {
   const l = lessons[0]
   const p = { ...empty, read: ['1-1-0', '1-1-0'], answers: { '1-1-0': { draft: 'table' } } }
-  assert.deepEqual(lessonMeter(l, p), { done: 1, total: 15, percent: 6 })
+  assert.deepEqual(lessonMeter(l, p), { done: 1, total: 13, percent: 7 })
   assert.ok(progressOf(lessons, p) > 0)
   const answers = Object.fromEntries(
     l.tasks.map((t, q) => ['1-1-' + q, { draft: t.answer, submitted: t.answer }]),
@@ -90,7 +98,7 @@ test('Theory steps and submitted questions count once. Drafts, retries and older
   assert.equal(nextLessonIn(lessons, done), lessons[1])
   const retry = reconcile({ ...done, answers: { ...answers, '1-1-0': { draft: 'retry' } } })
   assert.deepEqual(retry.done, [])
-  assert.equal(lessonMeter(l, retry).done, 14)
+  assert.equal(lessonMeter(l, retry).done, 12)
   assert.ok(completed(l, 0, retry))
   assert.ok(!completed(l, 2, retry))
   assert.equal(nextLessonIn(lessons, { ...retry, last: '2-2' }).id, '2-2')
@@ -131,7 +139,7 @@ test('Homework resumes at the next unsubmitted question and respects midnight in
   const p = { ...empty, answers: { '1-1-0': { submitted: 'test' } } }
   const stats = statsFor(assignment, p)
   assert.deepEqual(stats, { done: 1, total: 6, complete: false, question: 1, late: false })
-  assert.equal(assignmentLink(assignment, stats.question), '#tap/1-1/2/hw/test-01')
+  assert.equal(assignmentLink(assignment, stats.question), '#homework/1-1/2/hw/test-01')
   assert.equal(formatDue(assignment.due), '30/06/2026')
   clock.mock.mockImplementation(() => Date.parse('2026-06-30T17:00:00Z'))
   assert.equal(statsFor(assignment, p).late, true)

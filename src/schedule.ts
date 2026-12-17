@@ -1,5 +1,5 @@
 import { answerKey, readingKey, lessons, type CourseLesson } from './catalog.ts'
-import { indices, paths, tabLink, tabOrder } from './path.ts'
+import { classTabs, homeworkTabs, indices, paths, tabLink, tabOrder } from './path.ts'
 import type { Learning } from './progress.ts'
 import type { Classroom } from './classroom.ts'
 
@@ -46,7 +46,7 @@ export const members = (meeting: Meeting) => meeting.lessons.map((id) => lessonB
 export const meetingLink = (m: Meeting) => '#buoi-hoc/' + m.id
 export function meetingStep(m: Meeting, l: CourseLesson, steps: ReadonlySet<string>) {
   const blocks = paths[l.id]
-  for (const i of tabOrder(l.id)) {
+  for (const i of classTabs(l.id)) {
     const block = blocks[i]
     if (block.range) {
       const q = indices(block.range).find((k) => !steps.has('q' + answerKey(l.id, k)))
@@ -99,6 +99,11 @@ export const stepMap = Object.fromEntries(
     }),
   ]),
 )
+const homeworkIndexes = (id: string) =>
+  homeworkTabs(id).flatMap((tab) => indices(paths[id][tab].range!))
+const homeworkKeys = new Set(
+  lessons.flatMap((l) => homeworkIndexes(l.id).map((i) => 'q' + answerKey(l.id, i))),
+)
 export const allSteps = new Set(Object.values(stepMap).flat())
 export function milestones(p: Learning) {
   return [...allSteps].filter((code) => {
@@ -116,6 +121,7 @@ export function tally(ids: string[], done: ReadonlySet<string>) {
     submitted = 0
   for (const id of ids)
     for (const step of stepMap[id]) {
+      if (homeworkKeys.has(step)) continue
       if (step[0] === 'r') {
         theory++
         if (done.has(step)) read++
@@ -137,10 +143,9 @@ export function tally(ids: string[], done: ReadonlySet<string>) {
   }
 }
 
-// Homework is a subset of submitted questions, never an extra completion step.
+// Homework uses the same stable sync IDs but has a separate progress meter.
 export function homeworkTally(l: CourseLesson, done: ReadonlySet<string>) {
-  const block = paths[l.id].find((b) => b.workshop === 'homework')!
-  const questions = indices(block.range!)
+  const questions = homeworkIndexes(l.id)
   return {
     submitted: questions.filter((q) => done.has('q' + answerKey(l.id, q))).length,
     total: questions.length,

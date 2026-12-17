@@ -1,6 +1,6 @@
 import { validateSchedule, type Meeting } from './schedule.ts'
 import { answerKey, integratedTopics, lessons } from './catalog.ts'
-import { indices, paths } from './path.ts'
+import { indices, paths, homeworkTabs, homeworkLink } from './path.ts'
 import type { Learning } from './progress.ts'
 
 export interface Assignment {
@@ -99,8 +99,7 @@ export function statsFor(h: Assignment, p: Learning) {
 }
 export const formatDue = (date: string) =>
   date ? date.split('-').reverse().join('/') : 'Không thời hạn'
-export const assignmentLink = (h: Assignment, q: number) =>
-  '#tap/' + h.lesson + '/' + (q + 1) + '/hw/' + h.id
+export const assignmentLink = (h: Assignment, q: number) => homeworkLink(h.lesson, q, h.id)
 
 // These sets are part of the course, independent of dated assignments published by a teacher.
 export function lessonHomework(school: Pick<Classroom, 'closed'>) {
@@ -119,4 +118,27 @@ export function lessonHomework(school: Pick<Classroom, 'closed'>) {
       }
       return { l, h }
     })
+}
+
+export function homeSets(school: Pick<Classroom, 'closed'>) {
+  return lessonHomework(school).flatMap(({ l, h }) => [
+    { l, h },
+    ...homeworkTabs(l.id)
+      .filter((tab) => tab !== h.tab)
+      .map((tab) => ({
+        l,
+        h: {
+          ...h,
+          tab,
+          id: h.id + '-' + tab,
+          title: paths[l.id][tab].title.replace(/^Bài tập về nhà · /, 'Đề luyện · '),
+        },
+      })),
+  ])
+}
+export function resolveHomework(school: Classroom, lesson: string, q: number, teacherId?: string) {
+  const list = teacherId
+    ? assigned(school).filter((h) => h.id === teacherId)
+    : homeSets(school).map((s) => s.h)
+  return list.find((h) => h.lesson === lesson && indices(paths[lesson][h.tab].range!).includes(q))
 }

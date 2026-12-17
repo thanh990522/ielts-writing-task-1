@@ -6,26 +6,61 @@ export type Material =
   | { kind: 'recording'; src: string; transcript: string }
   | { kind: 'cue'; text: string; points: string[] }
 
+type Questions = { prompt: string; answer: string; why: string }[]
+export type HomeActivity = { title: string; material: Material; questions: Questions }
 export type Activity = {
   id: string
   title: string
   material: Material
-  questions: { prompt: string; answer: string; why: string }[]
+  questions: Questions
 } & (
-  | { mode: 'lesson'; rule: string; explanation: string; grammar?: Grammar }
+  | {
+      mode: 'lesson'
+      rule: string
+      explanation: string
+      grammar?: Grammar
+      homework?: HomeActivity
+    }
   | { mode: 'exam'; minutes: number }
+  | { mode: 'homework' }
 )
 
-export type SkillBank = { id: SkillId; title: string; activities: Activity[] }
+export type SkillBank = {
+  id: SkillId
+  title: string
+  activities: Exclude<Activity, { mode: 'homework' }>[]
+}
 export const skillBank: SkillBank[] = [
   { id: 'reading', title: 'Reading', activities: [] },
   { id: 'listening', title: 'Listening', activities: [] },
   { id: 'speaking', title: 'Speaking', activities: [] },
 ]
 export type SkillDraft = { answers: string[]; deadline?: number; submitted?: boolean }
-export const activityKey = (bank: SkillBank, a: Activity) => bank.id + '/' + a.id
+export const activityKey = (bank: SkillBank, a: Activity) =>
+  (a.mode === 'homework' ? 'homework/' : '') + bank.id + '/' + a.id
 export const activityLink = (bank: SkillBank, a?: Activity) =>
-  '#ky-nang/' + (a ? activityKey(bank, a) : bank.id)
+  a?.mode === 'homework'
+    ? '#' + activityKey(bank, a)
+    : '#ky-nang/' + (a ? activityKey(bank, a) : bank.id)
+export function skillHomework(banks = skillBank) {
+  return banks.flatMap((bank) =>
+    bank.activities
+      .filter((a) => a.mode === 'lesson')
+      .flatMap((a, i) => {
+        if (!a.homework?.questions.length) return []
+        const activity: Activity = { ...a.homework, id: a.id, mode: 'homework' }
+        return [
+          {
+            activity,
+            bank,
+            link: activityLink(bank, activity),
+            label: bank.title + ' · Lesson ' + String(i + 1).padStart(2, '0') + ' · ' + a.title,
+          },
+        ]
+      }),
+  )
+}
+
 export function activityQuestions(a: Activity) {
   return a.mode === 'lesson' && a.grammar ? [...a.grammar.questions, ...a.questions] : a.questions
 }
